@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover" />
   <title>חד-קווי פרו | שרטוט לוחות חשמל להגשה לחח"י</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -593,14 +593,19 @@
   </div>
 </div>
 
-<!-- PHOTO LIGHTBOX -->
-<div id="photo-lightbox" class="hidden fixed inset-0 bg-black/95 z-50 flex flex-col p-3">
-  <div class="safe-top flex items-center justify-between pb-2">
-    <span class="text-white font-bold text-xs">צילום הלוח (צבט להגדלה או סגור להמשך עריכה)</span>
-    <button onclick="$('photo-lightbox').classList.add('hidden')" class="px-3.5 py-1.5 rounded-xl bg-white/15 text-white font-bold text-xs">✕ סגור</button>
+<!-- PHOTO LIGHTBOX (INTERACTIVE PINCH-ZOOM, PAN & DOUBLE-TAP) -->
+<div id="photo-lightbox" class="hidden fixed inset-0 bg-black/95 z-50 flex flex-col p-3 select-none">
+  <div class="safe-top flex items-center justify-between gap-2 pb-2 shrink-0">
+    <span class="text-white font-bold text-xs truncate">צילום הלוח — צבוט או לחץ כפול להגדלה</span>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button onclick="lightboxZoom(-0.5)" class="w-8 h-8 rounded-xl bg-white/15 text-white font-extrabold text-sm">-</button>
+      <button onclick="resetLightboxZoom()" id="lightbox-zoom-lbl" class="px-2.5 h-8 rounded-xl bg-white/15 text-white font-bold text-xs">100%</button>
+      <button onclick="lightboxZoom(0.5)" class="w-8 h-8 rounded-xl bg-white/15 text-white font-extrabold text-sm">+</button>
+      <button onclick="closeLightbox()" class="px-3.5 h-8 rounded-xl bg-rose-600/90 text-white font-bold text-xs">✕ סגור</button>
+    </div>
   </div>
-  <div class="flex-1 overflow-auto flex items-center justify-center">
-    <img id="lightbox-img" class="max-w-full max-h-full object-contain rounded-lg" />
+  <div id="lightbox-stage" class="flex-1 overflow-hidden flex items-center justify-center relative" style="touch-action:none;">
+    <img id="lightbox-img" class="max-w-full max-h-full object-contain rounded-lg" style="transform-origin:center center;will-change:transform;" />
   </div>
 </div>
 
@@ -1414,12 +1419,107 @@ async function saveActivePhotoToDevice() {
     alert('לשמירה לגלריה באייפון: הקש על התמונה להגדלה, לחץ עליה לחיצה ארוכה ובחר "שמור בתמונות".');
   }
 }
+let lbState = { scale: 1, x: 0, y: 0, pointers: new Map(), startDist: 0, startScale: 1, startX: 0, startY: 0, lastTap: 0 };
+
+function applyLightboxTransform() {
+  const img = $('lightbox-img');
+  if (!img) return;
+  img.style.transform = `translate3d(${lbState.x}px, ${lbState.y}px, 0) scale(${lbState.scale})`;
+  const lbl = $('lightbox-zoom-lbl');
+  if (lbl) lbl.textContent = Math.round(lbState.scale * 100) + '%';
+}
+
+function resetLightboxZoom() {
+  lbState.scale = 1;
+  lbState.x = 0;
+  lbState.y = 0;
+  applyLightboxTransform();
+}
+
+function lightboxZoom(delta) {
+  lbState.scale = Math.min(5, Math.max(1, +(lbState.scale + delta).toFixed(2)));
+  if (lbState.scale === 1) { lbState.x = 0; lbState.y = 0; }
+  applyLightboxTransform();
+}
+
 function openLightbox() {
   const p = curPanel();
-  if (!ui.photos[p.id]) return;
-  $('lightbox-img').src = ui.photos[p.id];
+  const photo = ui.photos[p.id];
+  if (!photo) return;
+  $('lightbox-img').src = photo;
+  lbState.pointers.clear();
+  resetLightboxZoom();
   $('photo-lightbox').classList.remove('hidden');
 }
+
+function closeLightbox() {
+  lbState.pointers.clear();
+  $('photo-lightbox').classList.add('hidden');
+}
+
+(function initLightboxGestures() {
+  const stage = $('lightbox-stage');
+  if (!stage) return;
+
+  const getDist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const getMid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+
+  stage.addEventListener('pointerdown', (e) => {
+    stage.setPointerCapture?.(e.pointerId);
+    lbState.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (lbState.pointers.size === 1) {
+      const now = Date.now();
+      if (now - lbState.lastTap < 320) {
+        if (lbState.scale > 1.1) resetLightboxZoom();
+        else { lbState.scale = 2.6; applyLightboxTransform(); }
+        lbState.lastTap = 0;
+        return;
+      }
+      lbState.lastTap = now;
+      lbState.startX = e.clientX - lbState.x;
+      lbState.startY = e.clientY - lbState.y;
+    } else if (lbState.pointers.size === 2) {
+      const pts = Array.from(lbState.pointers.values());
+      lbState.startDist = Math.max(1, getDist(pts[0], pts[1]));
+      lbState.startScale = lbState.scale;
+      const mid = getMid(pts[0], pts[1]);
+      lbState.startX = mid.x - lbState.x;
+      lbState.startY = mid.y - lbState.y;
+    }
+  });
+
+  stage.addEventListener('pointermove', (e) => {
+    if (!lbState.pointers.has(e.pointerId)) return;
+    lbState.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (lbState.pointers.size === 2) {
+      const pts = Array.from(lbState.pointers.values());
+      const dist = Math.max(1, getDist(pts[0], pts[1]));
+      const nextScale = Math.min(5, Math.max(1, lbState.startScale * (dist / lbState.startDist)));
+      lbState.scale = nextScale;
+      if (nextScale <= 1.02) { lbState.x = 0; lbState.y = 0; }
+      applyLightboxTransform();
+    } else if (lbState.pointers.size === 1 && lbState.scale > 1) {
+      const pt = lbState.pointers.get(e.pointerId);
+      const maxPan = 260 * (lbState.scale - 1);
+      lbState.x = Math.min(maxPan, Math.max(-maxPan, pt.x - lbState.startX));
+      lbState.y = Math.min(maxPan, Math.max(-maxPan, pt.y - lbState.startY));
+      applyLightboxTransform();
+    }
+  });
+
+  const endPtr = (e) => {
+    lbState.pointers.delete(e.pointerId);
+    if (lbState.pointers.size === 1) {
+      const pt = Array.from(lbState.pointers.values())[0];
+      lbState.startX = pt.x - lbState.x;
+      lbState.startY = pt.y - lbState.y;
+    }
+  };
+  stage.addEventListener('pointerup', endPtr);
+  stage.addEventListener('pointercancel', endPtr);
+})();
 
 function openAIModal() {
   $('ai-key-input').value = localStorage.getItem('sld_pro_gemini_key') || '';
