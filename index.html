@@ -399,10 +399,28 @@
           <div id="report-panels-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
         </div>
 
-        <!-- Phase Balance (Active Panel) -->
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
-          <h3 class="font-bold text-sm mb-2.5">איזון פאזות — <span id="report-active-panel-lbl" class="text-sky-700"></span></h3>
+        <!-- Phase Balance & Diversity Factor (Active Panel) -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-sm">איזון פאזות והערכת עומס בפועל — <span id="report-active-panel-lbl" class="text-sky-700"></span></h3>
+              <p class="text-[11px] text-slate-500">מחשב עומס משוער בזרם (A) והספק (kW) לפי מקדם בו-זמניות (cos φ = 0.9)</p>
+            </div>
+            <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 bg-slate-100 px-2.5 py-1.5 rounded-xl shrink-0">
+              <span>מקדם בו-זמניות (Ks):</span>
+              <select id="report-ks-select" onchange="updatePanelDiversity(this.value)" class="bg-white border border-slate-300 rounded-lg px-2 py-0.5 font-extrabold text-sky-700 outline-none">
+                <option value="0.35">0.35 (ביתי קל)</option>
+                <option value="0.4">0.40 (דירתי)</option>
+                <option value="0.5" selected>0.50 (סטנדרטי)</option>
+                <option value="0.6">0.60 (עומס גבוה)</option>
+                <option value="0.7">0.70 (מסחרי)</option>
+                <option value="0.8">0.80 (כבד)</option>
+                <option value="1">1.00 (100% מלא)</option>
+              </select>
+            </label>
+          </div>
           <div id="report-phases" class="grid grid-cols-3 gap-2.5 text-center"></div>
+          <div id="report-load-summary" class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
         </div>
 
         <!-- Circuit Table (Active Panel) -->
@@ -592,6 +610,7 @@ function makePanel(o={}) {
     rcdSens: o.rcdSens || '30mA A',
     spdOn: o.spdOn ?? (!isSub),
     spdType: o.spdType || 'T2 4P 40kA',
+    diversityFactor: Number(o.diversityFactor) > 0 ? Number(o.diversityFactor) : 0.5,
     circuits: Array.isArray(o.circuits) ? o.circuits.map(c => makeCircuit(c)) : []
   };
 }
@@ -1238,6 +1257,35 @@ function calcPhaseLoads(panel) {
   return L;
 }
 
+function calcLoadSummary(panel) {
+  const installed = calcPhaseLoads(panel);
+  const ks = Number(panel.diversityFactor) > 0 ? Number(panel.diversityFactor) : 0.5;
+  const cosPhi = 0.9;
+  const est = {
+    L1: +(installed.L1 * ks).toFixed(1),
+    L2: +(installed.L2 * ks).toFixed(1),
+    L3: +(installed.L3 * ks).toFixed(1)
+  };
+  const kw = {
+    L1: +((230 * est.L1 * cosPhi) / 1000).toFixed(2),
+    L2: +((230 * est.L2 * cosPhi) / 1000).toFixed(2),
+    L3: +((230 * est.L3 * cosPhi) / 1000).toFixed(2)
+  };
+  const totalKw = +(kw.L1 + kw.L2 + kw.L3).toFixed(1);
+  const totalKva = +((230 * (est.L1 + est.L2 + est.L3)) / 1000).toFixed(1);
+  const mainA = Number(panel.mainAmps) || 40;
+  const vals = [installed.L1, installed.L2, installed.L3];
+  const maxV = Math.max(...vals), minV = Math.min(...vals);
+  const imbalancePct = maxV > 0 ? Math.round(((maxV - minV) / maxV) * 100) : 0;
+  return { installed, est, kw, ks, cosPhi, totalKw, totalKva, mainA, imbalancePct };
+}
+
+function updatePanelDiversity(val) {
+  const p = curPanel();
+  p.diversityFactor = Number(val) || 0.5;
+  renderAll();
+}
+
 function nextBalancedPhase(panel) {
   const L = calcPhaseLoads(panel);
   if (L.L1 <= L.L2 && L.L1 <= L.L3) return 'L1';
@@ -1287,9 +1335,9 @@ function formatControlText(c) {
 
 function renderCircuitsList() {
   const p = curPanel();
-  const L = calcPhaseLoads(p);
+  const S = calcLoadSummary(p);
   $('circ-panel-name').textContent = `${p.name} (${p.panelType === 'sub' ? 'משני' : 'ראשי'})`;
-  $('phase-summary-mini').textContent = `L1:${L.L1}A | L2:${L.L2}A | L3:${L.L3}A`;
+  $('phase-summary-mini').textContent = `משוער (Ks=${S.ks}): L1 ${S.est.L1}A | L2 ${S.est.L2}A | L3 ${S.est.L3}A`;
 
   if (!p.circuits.length) {
     $('circuits-list').innerHTML = `
@@ -1758,12 +1806,34 @@ function renderReport() {
       </div>`;
   }).join('');
 
-  const L = calcPhaseLoads(p);
-  $('report-phases').innerHTML = ['L1','L2','L3'].map(ph => `
-    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-      <div class="text-xs font-bold text-slate-500">פאזה ${ph}</div>
-      <div class="text-lg font-extrabold text-slate-900 mt-0.5">${L[ph]}A</div>
-    </div>`).join('');
+  const S = calcLoadSummary(p);
+  if ($('report-ks-select')) $('report-ks-select').value = String(S.ks);
+  $('report-phases').innerHTML = ['L1','L2','L3'].map(ph => {
+    const ratio = S.mainA > 0 ? Math.round((S.est[ph] / S.mainA) * 100) : 0;
+    const barW = Math.min(100, ratio);
+    const barCol = ratio > 100 ? 'bg-rose-500' : ratio > 85 ? 'bg-amber-500' : 'bg-emerald-500';
+    const txtCol = ratio > 100 ? 'text-rose-700' : ratio > 85 ? 'text-amber-700' : 'text-slate-900';
+    return `
+      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+        <div class="text-xs font-extrabold text-slate-500">פאזה ${ph}</div>
+        <div class="text-lg font-extrabold ${txtCol} leading-tight">${S.est[ph]}A</div>
+        <div class="text-xs font-bold text-sky-700">${S.kw[ph].toFixed(1)} kW</div>
+        <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden my-1">
+          <div class="h-full ${barCol} rounded-full" style="width:${barW}%"></div>
+        </div>
+        <div class="text-[10px] text-slate-500">מא"זים: ${S.installed[ph]}A (${ratio}% מ-${S.mainA}A)</div>
+      </div>`;
+  }).join('');
+
+  const balColor = S.imbalancePct <= 20 ? 'text-emerald-700 bg-emerald-100' : S.imbalancePct <= 35 ? 'text-amber-800 bg-amber-100' : 'text-rose-700 bg-rose-100';
+  const balLabel = S.imbalancePct <= 20 ? `איזון תקין (פער ${S.imbalancePct}%)` : `פער בין פאזות: ${S.imbalancePct}% (מומלץ לאזן)`;
+  $('report-load-summary').innerHTML = `
+    <div class="flex flex-wrap items-center gap-3">
+      <div><span class="text-slate-500 font-semibold">הספק משוער כולל:</span> <b class="text-slate-900 text-sm">${S.totalKw} kW</b> <span class="text-slate-500">(${S.totalKva} kVA)</span></div>
+      <div class="text-slate-400 hidden sm:inline">|</div>
+      <div><span class="text-slate-500 font-semibold">מפסק ראשי:</span> <b class="text-slate-900">${S.mainA}A</b></div>
+    </div>
+    <span class="px-2.5 py-1 rounded-lg font-extrabold text-[11px] ${balColor}">${balLabel}</span>`;
 
   $('report-tbody').innerHTML = p.circuits.map(c => `
     <tr class="border-b border-slate-100">
@@ -1819,7 +1889,14 @@ function buildPanelPrintSection(p, idx, total) {
       </thead>
       <tbody>${rows || '<tr><td colspan="7" style="border:1px solid #94a3b8;padding:8px;text-align:center;">אין מעגלים בלוח זה</td></tr>'}</tbody>
     </table>
-    <div style="margin-top:22px;display:flex;justify-content:space-between;font-size:12px;border-top:1px solid #94a3b8;padding-top:10px;">
+    ${(() => {
+      const S = calcLoadSummary(p);
+      return `<div style="margin-top:10px;padding:7px 10px;border:1px solid #cbd5e1;background:#f8fafc;font-size:11px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <div><b>איזון פאזות משוער (Ks=${S.ks}, cos φ=${S.cosPhi}):</b> L1: ${S.est.L1}A (${S.kw.L1.toFixed(1)} kW) | L2: ${S.est.L2}A (${S.kw.L2.toFixed(1)} kW) | L3: ${S.est.L3}A (${S.kw.L3.toFixed(1)} kW)</div>
+        <div><b>הספק משוער כולל:</b> ${S.totalKw} kW (${S.totalKva} kVA) | <b>סכום מא"זים:</b> ${S.installed.L1}/${S.installed.L2}/${S.installed.L3}A</div>
+      </div>`;
+    })()}
+    <div style="margin-top:18px;display:flex;justify-content:space-between;font-size:12px;border-top:1px solid #94a3b8;padding-top:10px;">
       <div><b>חשמלאי מתכנן / מבצע:</b> ${esc(elec.name || '________________')} | <b>דרגה:</b> ${esc(elec.grade || '')} | <b>מס' רישיון:</b> ${esc(elec.license || '________')}</div>
       <div><b>חתימה וחותמת:</b> ___________________ | <b>תאריך:</b> ${new Date().toLocaleDateString('he-IL')}</div>
     </div>`;
