@@ -113,7 +113,9 @@
           <div id="photo-preview-box" class="hidden mt-3 space-y-2">
             <div class="relative rounded-xl overflow-hidden border border-slate-300 bg-slate-950">
               <img id="main-photo-preview" onclick="openLightbox()" class="w-full max-h-60 object-contain mx-auto cursor-pointer" />
-              <button onclick="removePhoto()" class="absolute top-2 left-2 w-7 h-7 rounded-full bg-rose-600/90 text-white font-bold text-xs shadow">✕</button>
+              <button onclick="removePhoto()" title="הסר תמונה" class="absolute top-2 left-2 w-7 h-7 rounded-full bg-rose-600/90 text-white font-bold text-xs shadow">✕</button>
+              <button onclick="saveActivePhotoToDevice()" title="שמור עותק לגלריה" class="absolute top-2 right-2 px-2.5 h-7 rounded-full bg-slate-900/85 border border-white/25 text-white font-bold text-[11px] shadow flex items-center gap-1">💾 שמור תמונה</button>
+              <span id="photo-saved-badge" class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-emerald-600/90 text-white font-bold text-[10px] shadow">✓ נשמר אוטומטית בלוח</span>
             </div>
             <div class="grid grid-cols-2 gap-2">
               <button id="ai-scan-btn" onclick="runAIAnalysis()" class="py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs flex items-center justify-center gap-1.5">
@@ -882,6 +884,10 @@ function duplicateActivePanel() {
   copy.id = uid();
   copy.name = (src.name || 'לוח') + ' (עותק)';
   copy.circuits.forEach(c => c.id = uid());
+  if (ui.photos[src.id]) {
+    ui.photos[copy.id] = ui.photos[src.id];
+    savePhotoDB(copy.id, ui.photos[copy.id]);
+  }
   project.panels.push(copy);
   ui.activePanelId = copy.id;
   populateSetupForm();
@@ -897,6 +903,7 @@ function deleteActivePanel() {
   const p = curPanel();
   if (!confirm(`למחוק את "${p.name}" וכל המעגלים שבו?`)) return;
   delete ui.photos[p.id];
+  deletePhotoDB(p.id);
   project.panels = project.panels.filter(x => x.id !== p.id);
   ui.activePanelId = project.panels[0].id;
   populateSetupForm();
@@ -1234,6 +1241,98 @@ function saveElectricianProfile() {
   localStorage.setItem('sld_pro_elec_v1', JSON.stringify(e));
 }
 
+/* ===== PERSISTENT PHOTO STORAGE (IndexedDB + localStorage fallback) ===== */
+const PHOTO_DB_NAME = 'sld_pro_photos_db';
+const PHOTO_STORE = 'photos';
+let photoDbPromise = null;
+
+function openPhotoDB() {
+  if (photoDbPromise) return photoDbPromise;
+  photoDbPromise = new Promise((resolve) => {
+    try {
+      if (!window.indexedDB) { resolve(null); return; }
+      const req = indexedDB.open(PHOTO_DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(PHOTO_STORE)) {
+          db.createObjectStore(PHOTO_STORE);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    } catch (_) {
+      resolve(null);
+    }
+  });
+  return photoDbPromise;
+}
+
+async function savePhotoDB(panelId, dataUrl) {
+  if (!panelId || !dataUrl) return false;
+  try {
+    const db = await openPhotoDB();
+    if (db) {
+      await new Promise((res, rej) => {
+        const tx = db.transaction(PHOTO_STORE, 'readwrite');
+        tx.objectStore(PHOTO_STORE).put(dataUrl, panelId);
+        tx.oncomplete = () => res(true);
+        tx.onerror = () => rej(tx.error);
+      });
+      return true;
+    }
+  } catch (_) {}
+  try { localStorage.setItem('sld_photo_' + panelId, dataUrl); return true; } catch (_) { return false; }
+}
+
+async function getPhotoDB(panelId) {
+  if (!panelId) return null;
+  try {
+    const db = await openPhotoDB();
+    if (db) {
+      const val = await new Promise((res) => {
+        const tx = db.transaction(PHOTO_STORE, 'readonly');
+        const req = tx.objectStore(PHOTO_STORE).get(panelId);
+        req.onsuccess = () => res(req.result || null);
+        req.onerror = () => res(null);
+      });
+      if (val) return val;
+    }
+  } catch (_) {}
+  try { return localStorage.getItem('sld_photo_' + panelId) || null; } catch (_) { return null; }
+}
+
+async function deletePhotoDB(panelId) {
+  if (!panelId) return;
+  try {
+    const db = await openPhotoDB();
+    if (db) {
+      await new Promise((res) => {
+        const tx = db.transaction(PHOTO_STORE, 'readwrite');
+        tx.objectStore(PHOTO_STORE).delete(panelId);
+        tx.oncomplete = () => res();
+        tx.onerror = () => res();
+      });
+    }
+  } catch (_) {}
+  try { localStorage.removeItem('sld_photo_' + panelId); } catch (_) {}
+}
+
+async function restorePanelPhotos(panels) {
+  if (!Array.isArray(panels)) return;
+  let foundAny = false;
+  for (const pn of panels) {
+    if (!pn || !pn.id) continue;
+    if (!ui.photos[pn.id]) {
+      const saved = await getPhotoDB(pn.id);
+      if (saved) {
+        ui.photos[pn.id] = saved;
+        foundAny = true;
+      }
+    }
+  }
+  if (foundAny) showPhotoUI();
+}
+
 /* ===== PHOTO HANDLING (PER PANEL) & GEMINI VISION AI ===== */
 function onPhotoSelected(ev) {
   const file = ev.target.files && ev.target.files[0];
@@ -1242,7 +1341,7 @@ function onPhotoSelected(ev) {
   const reader = new FileReader();
   reader.onload = () => {
     const img = new Image();
-    img.onload = () => {
+    img.onload = async () => {
       const maxDim = 1400;
       let w = img.width, h = img.height;
       if (w > maxDim || h > maxDim) {
@@ -1252,7 +1351,11 @@ function onPhotoSelected(ev) {
       const cv = document.createElement('canvas');
       cv.width = w; cv.height = h;
       cv.getContext('2d').drawImage(img, 0, 0, w, h);
-      ui.photos[p.id] = cv.toDataURL('image/jpeg', 0.82);
+      const dataUrl = cv.toDataURL('image/jpeg', 0.82);
+      ui.photos[p.id] = dataUrl;
+      const ok = await savePhotoDB(p.id, dataUrl);
+      const badge = $('photo-saved-badge');
+      if (badge) badge.textContent = ok ? '✓ נשמר אוטומטית בלוח' : 'צילום זמני (הזיכרון מלא)';
       showPhotoUI();
     };
     img.src = reader.result;
@@ -1275,11 +1378,41 @@ function showPhotoUI() {
     $('lightbox-img').src = photo;
   }
 }
+
 function removePhoto() {
   const p = curPanel();
   delete ui.photos[p.id];
+  deletePhotoDB(p.id);
   $('ai-status-msg').classList.add('hidden');
   showPhotoUI();
+}
+
+async function saveActivePhotoToDevice() {
+  const p = curPanel();
+  const dataUrl = ui.photos[p.id];
+  if (!dataUrl) return;
+  try {
+    const b64 = dataUrl.split(',')[1];
+    const binStr = atob(b64);
+    const bytes = new Uint8Array(binStr.length);
+    for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+    const fname = `Panel-${sanitizeFileName(p.name, 'photo').replace(/[^A-Za-z0-9_-]/g, '') || 'Board'}.jpg`;
+    const file = new File([bytes], fname, { type: 'image/jpeg' });
+    if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+      await navigator.share({ files: [file] });
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fname;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 3000);
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+    alert('לשמירה לגלריה באייפון: הקש על התמונה להגדלה, לחץ עליה לחיצה ארוכה ובחר "שמור בתמונות".');
+  }
 }
 function openLightbox() {
   const p = curPanel();
@@ -2770,17 +2903,22 @@ function renderAll() {
 const PROJ_KEY = 'sld_iec_projects_v1';
 const getSavedList = () => { try { return JSON.parse(localStorage.getItem(PROJ_KEY) || '[]'); } catch { return []; } };
 
-function saveCurrentProject() {
+async function saveCurrentProject() {
   const defaultName = project.client || 'פרויקט ללא שם';
-  const name = prompt('שם לשמירת הפרויקט (כולל כל הלוחות) במכשיר:', defaultName);
+  const name = prompt('שם לשמירת הפרויקט (כולל כל הלוחות והצילומים) במכשיר:', defaultName);
   if (!name) return;
   project.client = name.trim();
   $('p-client').value = project.client;
+  // Ensure every panel photo currently in memory is persisted in IndexedDB
+  for (const pn of project.panels) {
+    if (ui.photos[pn.id]) await savePhotoDB(pn.id, ui.photos[pn.id]);
+  }
   const list = getSavedList().filter(p => p.name !== project.client);
   list.unshift({ name: project.client, date: new Date().toLocaleDateString('he-IL'), data: JSON.parse(JSON.stringify(project)) });
   localStorage.setItem(PROJ_KEY, JSON.stringify(list));
   updateHeader();
-  alert(`הפרויקט נשמר בהצלחה (${project.panels.length} לוחות)!`);
+  const photoCount = project.panels.filter(pn => !!ui.photos[pn.id]).length;
+  alert(`הפרויקט נשמר בהצלחה (${project.panels.length} לוחות${photoCount ? ', כולל ' + photoCount + ' צילומי לוח' : ''})!`);
 }
 
 function openProjectsModal() {
@@ -2802,7 +2940,7 @@ function openProjectsModal() {
   $('projects-modal').classList.remove('hidden');
 }
 
-function loadSavedProject(i) {
+async function loadSavedProject(i) {
   const list = getSavedList();
   if (!list[i]) return;
   ui.photos = {};
@@ -2812,10 +2950,15 @@ function loadSavedProject(i) {
   populateSetupForm();
   showPhotoUI();
   renderAll();
+  await restorePanelPhotos(project.panels);
 }
 
 function deleteSavedProject(i) {
   const list = getSavedList();
+  const item = list[i];
+  if (item && item.data && Array.isArray(item.data.panels)) {
+    item.data.panels.forEach(pn => { if (pn && pn.id) deletePhotoDB(pn.id); });
+  }
   list.splice(i, 1);
   localStorage.setItem(PROJ_KEY, JSON.stringify(list));
   openProjectsModal();
@@ -2826,8 +2969,14 @@ function autoSaveDraft() {
   try { localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(project)); } catch (_) {}
 }
 
-function exportJSON() {
-  const blob = new Blob([JSON.stringify(project, null, 2)], { type:'application/json' });
+async function exportJSON() {
+  const photosMap = {};
+  for (const pn of project.panels) {
+    const ph = ui.photos[pn.id] || await getPhotoDB(pn.id);
+    if (ph) photosMap[pn.id] = ph;
+  }
+  const payload = { ...project, _photos: photosMap };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type:'application/json' });
   const fname = sanitizeFileName(project.client, 'sld-iec') + '.json';
   try {
     const file = new File([blob], fname, { type:'application/json' });
@@ -2846,11 +2995,19 @@ function onImportJSON(ev) {
   const file = ev.target.files && ev.target.files[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = () => {
+  reader.onload = async () => {
     try {
       const parsed = JSON.parse(reader.result);
       project = migrateProject(parsed);
       ui.photos = {};
+      if (parsed && parsed._photos && typeof parsed._photos === 'object') {
+        for (const pn of project.panels) {
+          if (parsed._photos[pn.id]) {
+            ui.photos[pn.id] = parsed._photos[pn.id];
+            await savePhotoDB(pn.id, parsed._photos[pn.id]);
+          }
+        }
+      }
       ui.activePanelId = project.panels[0].id;
       $('projects-modal').classList.add('hidden');
       populateSetupForm();
@@ -2865,9 +3022,9 @@ function onImportJSON(ev) {
   ev.target.value = '';
 }
 
-// INIT: Restore autosave or latest saved project so work is never lost!
+// INIT: Restore autosave or latest saved project + persisted panel photos!
 loadElectricianProfile();
-(function initLoad() {
+(async function initLoad() {
   try {
     const draft = localStorage.getItem(AUTOSAVE_KEY);
     if (draft) {
@@ -2878,6 +3035,7 @@ loadElectricianProfile();
         populateSetupForm();
         showPhotoUI();
         renderAll();
+        await restorePanelPhotos(project.panels);
         return;
       }
     }
@@ -2888,6 +3046,7 @@ loadElectricianProfile();
       populateSetupForm();
       showPhotoUI();
       renderAll();
+      await restorePanelPhotos(project.panels);
       return;
     }
   } catch (_) {}
