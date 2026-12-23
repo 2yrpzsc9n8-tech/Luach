@@ -94,6 +94,12 @@
       <option value="4">4 ממ"ר</option>
       <option value="6">6 ממ"ר</option>
       <option value="10">10 ממ"ר</option>
+      <option value="16">16 ממ"ר</option>
+      <option value="25">25 ממ"ר</option>
+      <option value="35">35 ממ"ר</option>
+      <option value="50">50 ממ"ר</option>
+      <option value="70">70 ממ"ר</option>
+      <option value="95">95 ממ"ר</option>
     </select>
     <span id="wire-status" class="text-amber-300 text-[11px] shrink-0">הקש על הדק מקור ואז על הדק יעד (הקשה על חוט מוחקת)</span>
   </div>
@@ -620,7 +626,7 @@ function drawWires() {
     const x2 = (r2.left + r2.width/2 - br.left) / sc, y2 = (r2.top + r2.height/2 - br.top) / sc;
     const my = (y1 + y2) / 2 + ((i % 5) - 2) * 7;
     const live = sim && sim.pOk && w.c !== '#2563eb' && w.c !== '#16a34a' && (sim.coil || w.c !== '#ea580c');
-    p += `<path d="M${x1} ${y1} L${x1} ${my} L${x2} ${my} L${x2} ${y2}" fill="none" stroke="${w.c}" stroke-width="${Math.max(2.5,parseFloat(w.g)*0.7)}" stroke-linecap="round" class="${live?'wire-live':''}" style="pointer-events:stroke;cursor:pointer" onclick="delWire('${w.id}',event)"/>`;
+    p += `<path d="M${x1} ${y1} L${x1} ${my} L${x2} ${my} L${x2} ${y2}" fill="none" stroke="${w.c}" stroke-width="${Math.min(7.5,Math.max(2.5,1.8+Math.log2(parseFloat(w.g)||1.5)*0.9)).toFixed(1)}" stroke-linecap="round" class="${live?'wire-live':''}" style="pointer-events:stroke;cursor:pointer" onclick="delWire('${w.id}',event)"/>`;
   });
   svg.innerHTML = p;
 }
@@ -751,7 +757,17 @@ function renderProps() {
   const c = state.components.find(x => x.id === ui.selId);
   if (!c) { $('props-content').innerHTML = '<div class="text-center text-slate-400 py-6">בחר רכיב על הלוח</div>'; return; }
   const phOpts = ['L1','L2','L3','3P'].map(p => `<option ${c.phase===p?'selected':''}>${p}</option>`).join('');
-  const cbOpts = ['3x1.5','3x2.5','3x4','5x2.5','5x4','5x6','1x1.5'].map(k => `<option ${c.cable===k?'selected':''}>${k}</option>`).join('');
+  const cbGroups = [
+    ['תלת-פאזי (5 גידים)', ['5x1.5','5x2.5','5x4','5x6','5x10','5x16','5x25','5x35','5x50','5x70','5x95','5x120']],
+    ['חד-פאזי (3 גידים)', ['3x1.5','3x2.5','3x4','3x6','3x10','3x16']],
+    ['הזנה ראשית (4 גידים)', ['4x10','4x16','4x25','4x35','4x50','4x70','4x95','4x120']],
+    ['מוליך בודד / הארקה (1 גיד)', ['1x1.5','1x2.5','1x4','1x6','1x10','1x16','1x25','1x35','1x50','1x70','1x95']]
+  ];
+  const allStd = cbGroups.flatMap(g => g[1]);
+  const extraOpt = (!allStd.includes(c.cable) && c.cable) ? `<option value="${esc(c.cable)}" selected>${esc(c.cable)}</option>` : '';
+  const cbOpts = extraOpt + cbGroups.map(([lbl, arr]) =>
+    `<optgroup label="${lbl}">${arr.map(k => `<option value="${k}" ${c.cable===k?'selected':''}>${k}</option>`).join('')}</optgroup>`
+  ).join('') + `<option value="__custom__">אחר (הזנה ידנית)...</option>`;
   $('props-content').innerHTML = `<div class="space-y-3">
     <div class="grid grid-cols-2 gap-2">
       <label>שם מעגל<input value="${esc(c.name)}" oninput="updProp('${c.id}','name',this.value)" class="mt-1 w-full border rounded-xl px-2.5 py-1.5 font-bold"/></label>
@@ -760,7 +776,7 @@ function renderProps() {
     <div class="grid grid-cols-3 gap-2">
       <label>זרם (A)<input type="number" value="${c.amps}" oninput="updProp('${c.id}','amps',+this.value)" class="mt-1 w-full border rounded-xl px-2 py-1.5 font-bold"/></label>
       <label>פאזה<select onchange="updProp('${c.id}','phase',this.value)" class="mt-1 w-full border rounded-xl px-2 py-1.5 font-bold">${phOpts}</select></label>
-      <label>כבל<select onchange="updProp('${c.id}','cable',this.value)" class="mt-1 w-full border rounded-xl px-2 py-1.5 font-bold">${cbOpts}</select></label>
+      <label>כבל / מוליך<select onchange="updCable('${c.id}',this.value)" class="mt-1 w-full border rounded-xl px-2 py-1.5 font-bold">${cbOpts}</select></label>
     </div>
     <div class="flex gap-2">
       <button onclick="mvComp('${c.id}',-1)" class="flex-1 py-2 rounded-xl bg-slate-100 font-bold">ימינה ➔</button>
@@ -771,6 +787,18 @@ function renderProps() {
   </div>`;
 }
 function updProp(id, f, v) { const c = state.components.find(x => x.id === id); if (c) { c[f] = v; renderRails(); } }
+function updCable(id, v) {
+  const c = state.components.find(x => x.id === id);
+  if (!c) return;
+  if (v === '__custom__') {
+    const custom = prompt('הזן חתך כבל או מוליך (למשל 4x50+25 או 5x16):', c.cable || '');
+    if (custom && custom.trim()) c.cable = custom.trim();
+    renderProps();
+  } else {
+    c.cable = v;
+  }
+  renderRails();
+}
 function mvComp(id, d) {
   const i = state.components.findIndex(x => x.id === id), t = i + d;
   if (i < 0 || t < 0 || t >= state.components.length) return;
@@ -798,7 +826,8 @@ function buildSLD() {
   s += `<line x1="${cx}" y1="56" x2="${cx}" y2="104" stroke="#0f172a" stroke-width="2.4"/><polygon points="${cx-5},62 ${cx+5},62 ${cx},53" fill="#0f172a"/>`;
   s += `<line x1="${cx-5}" y1="99" x2="${cx+5}" y2="109" stroke="#0f172a" stroke-width="2"/><line x1="${cx+5}" y1="99" x2="${cx-5}" y2="109" stroke="#0f172a" stroke-width="2"/>`;
   s += `<line x1="${cx}" y1="104" x2="${cx-11}" y2="132" stroke="#0f172a" stroke-width="2.4"/><line x1="${cx}" y1="134" x2="${cx}" y2="${rcd?170:bY}" stroke="#0f172a" stroke-width="2.4"/>`;
-  s += `<text x="${cx+15}" y="120" font-size="11" font-weight="700" fill="#0f172a">${main?`${esc(main.tag)} ${main.phase} ${main.amps}A`:'Q0 ראשי'}</text>`;
+  s += `<text x="${cx+15}" y="118" font-size="11" font-weight="700" fill="#0f172a">${main?`${esc(main.tag)} ${main.phase} ${main.amps}A`:'Q0 ראשי'}</text>`;
+  if (main && main.cable) s += `<text x="${cx+15}" y="133" font-size="10" fill="#475569">כבל הזנה: ${esc(main.cable)} mm²</text>`;
   if (spd) {
     const sx = cx - 120;
     s += `<line x1="${cx}" y1="152" x2="${sx}" y2="152" stroke="#0f172a" stroke-width="1.8"/><line x1="${sx}" y1="152" x2="${sx}" y2="172" stroke="#0f172a" stroke-width="1.8"/>`;
@@ -826,8 +855,8 @@ function buildSLD() {
       s += `<polygon points="${fx-4},${bY+114} ${fx+4},${bY+114} ${fx},${bY+123}" fill="${col}"/>`;
       s += `<rect x="${fx-52}" y="${bY+128}" width="104" height="64" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>`;
       s += `<text x="${fx}" y="${bY+143}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0f172a">${esc(f.tag)} (${f.phase})</text>`;
-      s += `<text x="${fx}" y="${bY+157}" text-anchor="middle" font-size="10" font-weight="700" fill="#0369a1">${f.curve}${f.amps?f.amps+'A':''}</text>`;
-      s += `<text x="${fx}" y="${bY+171}" text-anchor="middle" font-size="9.5" fill="#475569">${f.cable} mm²</text>`;
+      s += `<text x="${fx}" y="${bY+157}" text-anchor="middle" font-size="10" font-weight="700" fill="#0369a1">${esc(f.curve)}${f.amps?' '+f.amps+'A':''}</text>`;
+      s += `<text x="${fx}" y="${bY+171}" text-anchor="middle" font-size="9.5" fill="#475569">${esc(f.cable)} mm²</text>`;
       s += `<text x="${fx}" y="${bY+185}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">${esc(f.name.slice(0,15))}</text>`;
     });
   }
