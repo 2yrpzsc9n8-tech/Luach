@@ -254,10 +254,57 @@
           </div>
         </div>
 
-        <!-- 3. IEC ORDER DETAILS (SHARED ACROSS ALL PANELS IN PROJECT) -->
+        <!-- 3. EARTHING METHOD & ELECTRICAL TEST MEASUREMENTS (PER PANEL) -->
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="font-extrabold text-sm text-slate-900">3. שיטת הארקה ומדידות בדיקה (מגר + LT)</h2>
+              <p class="text-[11px] text-slate-500">נתוני הארקה ומדידות עבור הלוח הנוכחי — מופיעים בשרטוט החד-קווי וב-PDF</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="field-lbl">שיטת הגנה בפני חשמול</label>
+              <select id="p-earthing" onchange="onProtectionMethodChange(this.value)" class="field-inp"></select>
+            </div>
+            <div>
+              <label class="field-lbl">שיטת / אמצעי הארקה</label>
+              <select id="m-groundtype" onchange="onGroundTypeChange(this.value)" class="field-inp"></select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <!-- Insulation Resistance (Megger) -->
+            <div class="p-2.5 rounded-xl bg-sky-50/70 border border-sky-200 space-y-1.5">
+              <label class="field-lbl text-sky-900">מדידת טיב בידוד — מגר (MΩ)</label>
+              <div class="flex items-center gap-1.5">
+                <input id="m-insulation" type="text" inputmode="decimal" oninput="syncPanelFields()" placeholder="למשל: >200 או 500" class="field-inp flex-1" />
+                <select id="m-insulation-v" onchange="syncPanelFields()" class="field-inp w-24 text-xs px-1.5 shrink-0">
+                  <option value="500V DC" selected>500V DC</option>
+                  <option value="250V DC">250V DC</option>
+                  <option value="1000V DC">1000V DC</option>
+                </select>
+              </div>
+              <div class="text-[10px] text-sky-800">תקין: מעל 1.5MΩ במתקן חדש (מעל 0.25MΩ במתקן קיים)</div>
+            </div>
+
+            <!-- Fault Loop Impedance (LT) -->
+            <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1.5">
+              <label class="field-lbl text-emerald-900">מדידת לולאת תקלה — LT (Ω)</label>
+              <div class="flex items-center gap-1.5">
+                <input id="m-loop-lt" type="text" inputmode="decimal" oninput="syncPanelFields()" placeholder="למשל: 0.42" class="field-inp flex-1" />
+                <span class="px-2.5 py-2 rounded-lg bg-white border border-emerald-200 text-xs font-extrabold text-emerald-800 shrink-0">Ω</span>
+              </div>
+              <div id="lt-ik-hint" class="text-[10px] text-emerald-800">הזן ערך נמדד באוהם (Ω) — יוצג בשרטוט ובדוח ה-PDF</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. IEC ORDER DETAILS (SHARED ACROSS ALL PANELS IN PROJECT) -->
         <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 space-y-3">
           <div class="flex items-center justify-between">
-            <h2 class="font-extrabold text-sm text-slate-900">3. פרטי הזמנה להגדלת חיבור (משותף לכל הלוחות)</h2>
+            <h2 class="font-extrabold text-sm text-slate-900">4. פרטי הזמנה להגדלת חיבור (משותף לכל הלוחות)</h2>
           </div>
           <div class="grid grid-cols-2 gap-2.5">
             <div>
@@ -273,7 +320,7 @@
             <label class="field-lbl">כתובת הנכס</label>
             <input id="p-address" oninput="syncProjectMeta()" placeholder="רחוב, מספר בית, עיר" class="field-inp" />
           </div>
-          <div class="grid grid-cols-3 gap-2">
+          <div class="grid grid-cols-2 gap-2.5">
             <div>
               <label class="field-lbl">חיבור קיים</label>
               <select id="p-existing" onchange="syncProjectMeta()" class="field-inp">
@@ -286,21 +333,13 @@
                 <option>1x40A</option><option>3x25A</option><option selected>3x40A</option><option>3x63A</option><option>3x80A</option><option>3x100A</option><option>3x125A</option><option>3x160A</option><option>3x250A</option>
               </select>
             </div>
-            <div>
-              <label class="field-lbl">שיטת הגנה</label>
-              <select id="p-earthing" onchange="syncProjectMeta()" class="field-inp">
-                <option value="TN-C-S">איפוס TN-C-S</option>
-                <option value="TN-S">TN-S</option>
-                <option value="TT">הארקת הגנה TT</option>
-              </select>
-            </div>
           </div>
         </div>
 
-        <!-- 4. ELECTRICIAN DETAILS (SAVED AUTOMATICALLY) -->
+        <!-- 5. ELECTRICIAN DETAILS (SAVED AUTOMATICALLY) -->
         <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 space-y-2.5">
           <div class="flex items-center justify-between">
-            <h2 class="font-extrabold text-sm text-slate-900">4. פרטי החשמלאי המתכנן (להדפסה ב-PDF)</h2>
+            <h2 class="font-extrabold text-sm text-slate-900">5. פרטי החשמלאי המתכנן (להדפסה ב-PDF)</h2>
             <span class="text-[10px] text-emerald-600 font-bold">נשמר אוטומטית</span>
           </div>
           <div class="grid grid-cols-2 gap-2">
@@ -423,6 +462,15 @@
           <div id="report-load-summary" class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
         </div>
 
+        <!-- Earthing & Electrical Measurements Summary (Active Panel) -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-bold text-sm">שיטת הארקה ותוצאות מדידות — <span id="report-tests-panel-lbl" class="text-sky-700"></span></h3>
+            <button onclick="switchTab('setup')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold text-[11px]">✏️ ערוך מדידות</button>
+          </div>
+          <div id="report-tests-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
+        </div>
+
         <!-- Circuit Table (Active Panel) -->
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 overflow-x-auto">
           <h3 class="font-bold text-sm mb-2.5">מקרא מעגלים מפורט (לוח פעיל)</h3>
@@ -539,6 +587,22 @@ const CONDUIT_SIZES = ['3x1.5','3x2.5','3x4','3x6','3x10','5x1.5','5x2.5','5x4',
 const CABLE_SIZES = ['3x1.5','3x2.5','3x4','3x6','3x10','3x16','5x1.5','5x2.5','5x4','5x6','5x10','5x16','5x25','5x35','5x50','4x10','4x16','4x25','4x35','4x50','4x70','4x95'];
 const PIPE_DIAMS = ['Ø16','Ø20','Ø23','Ø25','Ø29','Ø32','ללא'];
 
+const PROTECTION_METHODS = [
+  { v:'TN-C-S', lbl:'איפוס (TN-C-S)' },
+  { v:'TN-S', lbl:'איפוס ישיר (TN-S)' },
+  { v:'TT', lbl:'הארקת הגנה (TT)' },
+  { v:'TT + RCD', lbl:'הגנה בלעדית ע"י פחת (TT+RCD)' },
+  { v:'IT', lbl:'זינה צפה / הפרד מגן (IT)' }
+];
+
+const GROUNDING_TYPES = [
+  'הארקת יסוד + פה"פ',
+  'איפוס (TN-C-S) דרך פה"פ',
+  'אלקטרודת הארקה (מוט)',
+  'צנרת מים מתכתית',
+  'מפס הארקות בלוח ראשי (לוח משני)'
+];
+
 const CTRL_TYPES = [
   { v:'none', lbl:'ללא (ישיר לצרכן)' },
   { v:'timer', lbl:'שעון שבת (KT) בטור' },
@@ -610,6 +674,10 @@ function makePanel(o={}) {
     rcdSens: o.rcdSens || '30mA A',
     spdOn: o.spdOn ?? (!isSub),
     spdType: o.spdType || 'T2 4P 40kA',
+    groundingType: o.groundingType || (isSub ? 'מפס הארקות בלוח ראשי (לוח משני)' : 'הארקת יסוד + פה"פ'),
+    insulationVal: o.insulationVal ?? '',
+    insulationVolt: o.insulationVolt || '500V DC',
+    loopLT: o.loopLT ?? '',
     diversityFactor: Number(o.diversityFactor) > 0 ? Number(o.diversityFactor) : 0.5,
     circuits: Array.isArray(o.circuits) ? o.circuits.map(c => makeCircuit(c)) : []
   };
@@ -893,6 +961,92 @@ function onFeedSizeChange(val) {
   renderAll();
 }
 
+function formatProtectionLabel(val) {
+  const found = PROTECTION_METHODS.find(x => x.v === val);
+  return found ? found.lbl : (val || 'איפוס (TN-C-S)');
+}
+
+function renderEarthingSelects() {
+  const p = curPanel();
+  const curProt = project.earthing || 'TN-C-S';
+  const protKnown = PROTECTION_METHODS.some(x => x.v === curProt);
+  const extraProt = !protKnown ? `<option value="${esc(curProt)}" selected>${esc(curProt)}</option>` : '';
+  $('p-earthing').innerHTML = extraProt +
+    PROTECTION_METHODS.map(x => `<option value="${esc(x.v)}" ${x.v===curProt?'selected':''}>${esc(x.lbl)}</option>`).join('') +
+    `<option value="__custom__">אחר (הזנה ידנית)...</option>`;
+
+  const curGnd = p.groundingType || (p.panelType === 'sub' ? 'מפס הארקות בלוח ראשי (לוח משני)' : 'הארקת יסוד + פה"פ');
+  const gndKnown = GROUNDING_TYPES.includes(curGnd);
+  const extraGnd = !gndKnown ? `<option value="${esc(curGnd)}" selected>${esc(curGnd)}</option>` : '';
+  $('m-groundtype').innerHTML = extraGnd +
+    GROUNDING_TYPES.map(g => `<option value="${esc(g)}" ${g===curGnd?'selected':''}>${esc(g)}</option>`).join('') +
+    `<option value="__custom__">אחר (הזנה ידנית)...</option>`;
+}
+
+function onProtectionMethodChange(val) {
+  if (val === '__custom__') {
+    const custom = prompt('הזן שיטת הגנה בפני חשמול:', project.earthing || '');
+    if (custom && custom.trim()) project.earthing = custom.trim();
+    renderEarthingSelects();
+  } else {
+    project.earthing = val;
+  }
+  renderAll();
+}
+
+function onGroundTypeChange(val) {
+  const p = curPanel();
+  if (val === '__custom__') {
+    const custom = prompt('הזן שיטת / אמצעי הארקה:', p.groundingType || '');
+    if (custom && custom.trim()) p.groundingType = custom.trim();
+    renderEarthingSelects();
+  } else {
+    p.groundingType = val;
+  }
+  renderAll();
+}
+
+function parseNumericVal(txt) {
+  const m = String(txt ?? '').replace(',', '.').match(/\d+(?:\.\d+)?/);
+  return m ? parseFloat(m[0]) : NaN;
+}
+
+function formatLTInfo(ltVal) {
+  const raw = String(ltVal ?? '').trim();
+  if (!raw) return { text: 'לא הוזן', short: '—', ik: null };
+  const num = parseNumericVal(raw);
+  const ik = (!isNaN(num) && num > 0) ? Math.round(230 / num) : null;
+  const clean = raw.replace(/Ω/g, '').trim();
+  return {
+    text: ik ? `${clean} Ω (Ik ≈ ${ik}A)` : `${clean} Ω`,
+    short: `${clean} Ω`,
+    ik
+  };
+}
+
+function formatInsulationInfo(val, volt) {
+  const raw = String(val ?? '').trim();
+  if (!raw) return { text: 'לא הוזן', short: '—' };
+  const clean = raw.replace(/MΩ|מגה\s*אוהם/gi, '').trim();
+  const v = volt || '500V DC';
+  return {
+    text: `${clean} MΩ (${v})`,
+    short: `${clean} MΩ`
+  };
+}
+
+function updateLtHint() {
+  const p = curPanel();
+  const info = formatLTInfo(p.loopLT);
+  const el = $('lt-ik-hint');
+  if (!el) return;
+  if (info.ik) {
+    el.textContent = `זרם קצר משוער: Ik ≈ ${info.ik}A (לפי 230V / ${info.short})`;
+  } else {
+    el.textContent = 'הזן ערך נמדד באוהם (Ω) — יוצג בשרטוט ובדוח ה-PDF';
+  }
+}
+
 function populateSetupForm() {
   const p = curPanel();
   // Project meta
@@ -901,7 +1055,7 @@ function populateSetupForm() {
   $('p-address').value = project.address || '';
   $('p-existing').value = project.existing || '3x25A';
   $('p-requested').value = project.requested || '3x40A';
-  $('p-earthing').value = project.earthing || 'TN-C-S';
+  renderEarthingSelects();
 
   // Panel specifics
   $('setup-panel-title').textContent = p.name || 'לוח';
@@ -934,6 +1088,10 @@ function populateSetupForm() {
   $('m-rcd-sens').value = p.rcdSens || '30mA A';
   $('m-spd-on').checked = !!p.spdOn;
   $('m-spd-type').value = p.spdType || 'T2 4P 40kA';
+  $('m-insulation').value = p.insulationVal || '';
+  $('m-insulation-v').value = p.insulationVolt || '500V DC';
+  $('m-loop-lt').value = p.loopLT || '';
+  updateLtHint();
 }
 
 function syncPanelFields() {
@@ -951,6 +1109,10 @@ function syncPanelFields() {
   p.rcdSens = $('m-rcd-sens').value;
   p.spdOn = $('m-spd-on').checked;
   p.spdType = $('m-spd-type').value;
+  p.insulationVal = $('m-insulation').value;
+  p.insulationVolt = $('m-insulation-v').value;
+  p.loopLT = $('m-loop-lt').value;
+  updateLtHint();
 
   $('setup-panel-title').textContent = p.name || 'לוח';
   if (p.panelType === 'sub') {
@@ -968,7 +1130,6 @@ function syncProjectMeta() {
   project.address = $('p-address').value;
   project.existing = $('p-existing').value;
   project.requested = $('p-requested').value;
-  project.earthing = $('p-earthing').value;
   updateHeader();
   if (ui.tab === 'sld') renderSLD();
   if (ui.tab === 'report') renderReport();
@@ -1547,11 +1708,21 @@ function buildSLDSVG(panel) {
   s += `<text x="${W-26}" y="55" text-anchor="end" font-size="11.5" font-weight="700" fill="#0369a1">לקוח: ${esc(project.client || '—')} ${project.address ? '| ' + esc(project.address) : ''}</text>`;
   s += `<text x="${W-26}" y="72" text-anchor="end" font-size="10.5" fill="#334155">הגדלת חיבור: ${esc(project.existing)} ➔ ${esc(project.requested)} | שיטת הגנה: ${esc(project.earthing)} ${project.orderNo ? '| הזמנה/מונה: ' + esc(project.orderNo) : ''}</text>`;
 
-  // Top Left Earthing / PE Bar Info
-  s += `<rect x="26" y="24" width="192" height="54" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.3"/>`;
-  s += `<text x="205" y="42" text-anchor="end" font-size="11" font-weight="800" fill="#166534">פס הארקות ${isSub ? 'בלוח משני' : '/ פה"פ'} (PE)</text>`;
-  s += `<text x="205" y="58" text-anchor="end" font-size="10" font-weight="700" fill="#15803d">הארקה: ${esc(p.peSize)}${p.peSize !== 'בכבל ההזנה' ? ' mm²' : ''}</text>`;
-  s += `<text x="205" y="72" text-anchor="end" font-size="9.5" fill="#166534">שיטת הגנה: ${esc(project.earthing)}</text>`;
+  // Top Left Earthing / PE Bar & Measurements Info
+  const insInfo = formatInsulationInfo(p.insulationVal, p.insulationVolt);
+  const ltInfo = formatLTInfo(p.loopLT);
+  const gndShort = (p.groundingType || 'הארקת יסוד + פה"פ').slice(0, 26);
+  s += `<rect x="24" y="22" width="222" height="66" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.3"/>`;
+  s += `<text x="235" y="38" text-anchor="end" font-size="10.5" font-weight="800" fill="#166534">הארקה והגנה (${isSub ? 'לוח משני' : 'פה"פ / PE'})</text>`;
+  s += `<text x="235" y="53" text-anchor="end" font-size="9.5" font-weight="700" fill="#15803d">שיטת הגנה: ${esc(formatProtectionLabel(project.earthing))}</text>`;
+  s += `<text x="235" y="67" text-anchor="end" font-size="9.5" fill="#166534">אמצעי: ${esc(gndShort)}</text>`;
+  s += `<text x="235" y="81" text-anchor="end" font-size="9.5" font-weight="700" fill="#15803d">מוליך PE: ${esc(p.peSize)}${p.peSize !== 'בכבל ההזנה' ? ' mm²' : ''}</text>`;
+
+  // Electrical Test Measurements Box (Megger + LT)
+  s += `<rect x="24" y="94" width="222" height="44" rx="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.2"/>`;
+  s += `<text x="235" y="109" text-anchor="end" font-size="10" font-weight="800" fill="#0369a1">בדיקות חשמל (מגר + LT)</text>`;
+  s += `<text x="235" y="123" text-anchor="end" font-size="9.5" font-weight="700" fill="#0f172a">טיב בידוד: ${esc(p.insulationVal ? insInfo.text : '___ MΩ')}</text>`;
+  s += `<text x="235" y="135" text-anchor="end" font-size="9.5" font-weight="700" fill="#0f172a">לולאת תקלה LT: ${esc(p.loopLT ? ltInfo.text : '___ Ω')}</text>`;
 
   // Incoming Feeder Line
   const supplyTopY = 56;
@@ -1835,6 +2006,28 @@ function renderReport() {
     </div>
     <span class="px-2.5 py-1 rounded-lg font-extrabold text-[11px] ${balColor}">${balLabel}</span>`;
 
+  const insInfo = formatInsulationInfo(p.insulationVal, p.insulationVolt);
+  const ltInfo = formatLTInfo(p.loopLT);
+  $('report-tests-panel-lbl').textContent = p.name;
+  $('report-tests-grid').innerHTML = `
+    <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+      <div class="text-[10px] font-bold text-emerald-700">שיטת הגנה</div>
+      <div class="font-extrabold text-slate-900 mt-0.5">${esc(formatProtectionLabel(project.earthing))}</div>
+    </div>
+    <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+      <div class="text-[10px] font-bold text-emerald-700">שיטת הארקה / PE</div>
+      <div class="font-extrabold text-slate-900 mt-0.5">${esc(p.groundingType || 'הארקת יסוד + פה"פ')}</div>
+      <div class="text-[10px] text-slate-500">PE: ${esc(p.peSize)}</div>
+    </div>
+    <div class="p-2.5 rounded-xl bg-sky-50/70 border border-sky-200">
+      <div class="text-[10px] font-bold text-sky-700">מדידת טיב בידוד (מגר)</div>
+      <div class="font-extrabold text-slate-900 mt-0.5">${esc(insInfo.text)}</div>
+    </div>
+    <div class="p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-200">
+      <div class="text-[10px] font-bold text-indigo-700">לולאת תקלה (LT)</div>
+      <div class="font-extrabold text-slate-900 mt-0.5">${esc(ltInfo.text)}</div>
+    </div>`;
+
   $('report-tbody').innerHTML = p.circuits.map(c => `
     <tr class="border-b border-slate-100">
       <td class="p-2 font-extrabold text-sky-700">${esc(c.tag)}</td>
@@ -1871,10 +2064,19 @@ function buildPanelPrintSection(p, idx, total) {
     <div style="margin-bottom:8px;">${svgScaled}</div>
     <div class="page-break"></div>
     <h2 style="margin:0 0 6px;font-size:16px;">מקרא מעגלים — ${esc(p.name)} (${idx + 1}/${total})</h2>
-    <div style="font-size:12px;margin-bottom:10px;padding:8px;border:1px solid #cbd5e1;background:#f8fafc;">
-      <b>לקוח:</b> ${esc(project.client)} | <b>כתובת:</b> ${esc(project.address || '—')} | <b>מס' הזמנה/מונה:</b> ${esc(project.orderNo || '—')}<br/>
-      <b>מקור הזנה:</b> ${esc(supplyTxt)} | <b>מוליכי הזנה:</b> ${esc(p.feedType)} ${esc(p.feedSize)} mm² | <b>הארקה (PE):</b> ${esc(p.peSize)} (${esc(project.earthing)})
-    </div>
+    ${(() => {
+      const insInfo = formatInsulationInfo(p.insulationVal, p.insulationVolt);
+      const ltInfo = formatLTInfo(p.loopLT);
+      return `<div style="font-size:12px;margin-bottom:10px;padding:8px;border:1px solid #cbd5e1;background:#f8fafc;line-height:1.6;">
+        <div><b>לקוח:</b> ${esc(project.client)} | <b>כתובת:</b> ${esc(project.address || '—')} | <b>מס' הזמנה/מונה:</b> ${esc(project.orderNo || '—')}</div>
+        <div><b>מקור הזנה:</b> ${esc(supplyTxt)} | <b>מוליכי הזנה:</b> ${esc(p.feedType)} ${esc(p.feedSize)} mm²</div>
+        <div><b>שיטת הגנה:</b> ${esc(formatProtectionLabel(project.earthing))} | <b>שיטת הארקה:</b> ${esc(p.groundingType || 'הארקת יסוד + פה"פ')} | <b>מוליך PE:</b> ${esc(p.peSize)}</div>
+        <div style="margin-top:4px;padding-top:4px;border-top:1px dashed #cbd5e1;">
+          <b>מדידת טיב בידוד (מגר):</b> ${esc(p.insulationVal ? insInfo.text : '________ MΩ (500V DC)')} &nbsp;|&nbsp;
+          <b>מדידת לולאת תקלה (LT):</b> ${esc(p.loopLT ? ltInfo.text : '________ Ω')}
+        </div>
+      </div>`;
+    })()}
     <table style="width:100%;border-collapse:collapse;font-size:11.5px;text-align:right;">
       <thead>
         <tr style="background:#e2e8f0;">
