@@ -3,2170 +3,682 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>לוח סטודיו פרו | תכנון לוחות חשמל ופיקוד</title>
-
-  <!-- iOS PWA Meta Tags -->
+  <title>לוח סטודיו פרו | תכנון לוחות חשמל, חד-קווי ופיקוד</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="לוח סטודיו" />
   <meta name="theme-color" content="#0f172a" />
-
-  <!-- Inline App Icon & Web App Manifest (Data URI for zero-dependency iPhone PWA install) -->
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230f172a'/%3E%3Crect x='22' y='26' width='136' height='128' rx='16' fill='%231e293b' stroke='%2338bdf8' stroke-width='6'/%3E%3Crect x='34' y='74' width='112' height='12' fill='%2394a3b8'/%3E%3Crect x='42' y='48' width='26' height='64' rx='4' fill='%23f8fafc'/%3E%3Crect x='77' y='48' width='26' height='64' rx='4' fill='%23f8fafc'/%3E%3Crect x='112' y='48' width='26' height='64' rx='4' fill='%23f8fafc'/%3E%3Crect x='47' y='74' width='16' height='10' rx='2' fill='%23ef4444'/%3E%3Crect x='82' y='74' width='16' height='10' rx='2' fill='%2322c55e'/%3E%3Crect x='117' y='74' width='16' height='10' rx='2' fill='%233b82f6'/%3E%3C/svg%3E" />
-  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%D7%9C%D7%95%D7%97%20%D7%A1%D7%98%D7%95%D7%93%D7%99%D7%95%20%D7%A4%D7%A8%D7%95%22%2C%22short_name%22%3A%22%D7%9C%D7%95%D7%97%20%D7%A1%D7%98%D7%95%D7%93%D7%99%D7%95%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f172a%22%2C%22theme_color%22%3A%22%230f172a%22%2C%22dir%22%3A%22rtl%22%2C%22lang%22%3A%22he%22%7D" />
-
-  <!-- Fonts & Tailwind CSS -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%230f172a'/%3E%3Crect x='22' y='22' width='136' height='136' rx='24' fill='none' stroke='%2338bdf8' stroke-width='6'/%3E%3Cpath d='M98 36L56 98h30l-8 46 46-66H92l6-42z' fill='%2338bdf8'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%D7%9C%D7%95%D7%97%20%D7%A1%D7%98%D7%95%D7%93%D7%99%D7%95%20%D7%A4%D7%A8%D7%95%22%2C%22short_name%22%3A%22%D7%9C%D7%95%D7%97%20%D7%A1%D7%98%D7%95%D7%93%D7%99%D7%95%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f172a%22%2C%22theme_color%22%3A%22%230f172a%22%7D" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
-
   <style>
-    :root {
-      --safe-top: env(safe-area-inset-top, 0px);
-      --safe-bottom: env(safe-area-inset-bottom, 0px);
-    }
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-    body {
-      font-family: 'Heebo', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #f1f5f9;
-      color: #0f172a;
-      margin: 0;
-      padding: 0;
-      overflow-x: hidden;
-      overscroll-behavior-y: none;
-    }
-
-    /* Custom Scrollbars */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 99px; }
-    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 99px; }
-    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
-
-    /* Realistic Enclosure & DIN Rail Styling */
-    .enclosure-bg {
-      background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
-      box-shadow: inset 0 2px 16px rgba(0, 0, 0, 0.7), 0 10px 25px rgba(15, 23, 42, 0.25);
-    }
-    .din-rail-metal {
-      background: linear-gradient(180deg, #94a3b8 0%, #e2e8f0 18%, #cbd5e1 50%, #64748b 88%, #475569 100%);
-      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.45);
-    }
-    .din-slot-guide {
-      background-image: repeating-linear-gradient(
-        to left,
-        rgba(148, 163, 184, 0.14) 0px,
-        rgba(148, 163, 184, 0.14) 1px,
-        transparent 1px,
-        transparent 44px
-      );
-    }
-
-    /* Energized Wire Flow Animation */
-    @keyframes wireFlow {
-      from { stroke-dashoffset: 24; }
-      to { stroke-dashoffset: 0; }
-    }
-    .wire-energized-overlay {
-      stroke-dasharray: 6 6;
-      animation: wireFlow 0.7s linear infinite;
-      pointer-events: none;
-    }
-
-    /* Terminal Pulse in Wiring Mode */
-    @keyframes termPulse {
-      0%, 100% { r: 5.5; opacity: 0.95; }
-      50% { r: 7.5; opacity: 0.5; }
-    }
-    .terminal-active-ring {
-      animation: termPulse 1.1s ease-in-out infinite;
-    }
-
-    /* Component Selection Glow */
-    .comp-selected {
-      outline: 2.5px solid #38bdf8;
-      outline-offset: 2px;
-      border-radius: 6px;
-      z-index: 20;
-    }
-
-    /* Safe Area Padding for iPhone */
-    .pb-safe {
-      padding-bottom: calc(0.5rem + var(--safe-bottom));
-    }
-    .pt-safe {
-      padding-top: var(--safe-top);
-    }
-
-    /* Print / PDF Export Styles */
-    #print-sheet { display: none; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; margin: 0; font-family: 'Heebo', sans-serif; background: #0f172a; color: #f8fafc; overflow: hidden; }
+    .safe-top { padding-top: max(8px, env(safe-area-inset-top)); }
+    .safe-bottom { padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+    .din-rail { background: linear-gradient(180deg, #94a3b8 0%, #cbd5e1 25%, #e2e8f0 50%, #94a3b8 75%, #64748b 100%); box-shadow: inset 0 2px 3px rgba(0,0,0,.35); }
+    .terminal-btn { width: 22px; height: 22px; border-radius: 9999px; border: 2px solid #475569; background: #f1f5f9; color: #0f172a; font-size: 9px; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform .12s, box-shadow .12s; position: relative; z-index: 15; }
+    .terminal-btn:active, .terminal-btn.selected { transform: scale(1.22); border-color: #2563eb; box-shadow: 0 0 0 4px rgba(59,130,246,.45); background: #dbeafe; }
+    .wire-energized { stroke-dasharray: 8 4; animation: flow 0.7s linear infinite; filter: drop-shadow(0 0 4px currentColor); }
+    @keyframes flow { to { stroke-dashoffset: -24; } }
+    .scroll-thin::-webkit-scrollbar { height: 6px; width: 6px; }
+    .scroll-thin::-webkit-scrollbar-thumb { background: #475569; border-radius: 999px; }
     @media print {
-      @page { size: A4 portrait; margin: 12mm; }
-      body { background: #ffffff !important; color: #0f172a !important; }
-      #app-shell, .no-print { display: none !important; }
-      #print-sheet {
-        display: block !important;
-        width: 100%;
-        direction: rtl;
-      }
-      .print-break-avoid { page-break-inside: avoid; break-inside: avoid; }
+      body { background: #fff !important; color: #000 !important; overflow: visible !important; height: auto !important; }
+      #app-shell { display: none !important; }
+      #print-area { display: block !important; padding: 12px; color: #000; background: #fff; }
+      .page-break { page-break-before: always; }
     }
+    #print-area { display: none; }
   </style>
 </head>
-<body class="h-screen flex flex-col overflow-hidden select-none">
+<body>
+<div id="app-shell" class="h-full flex flex-col bg-slate-900">
 
-  <!-- MAIN APPLICATION SHELL -->
-  <div id="app-shell" class="flex flex-col h-full w-full overflow-hidden">
-
-    <!-- TOP NAVIGATION BAR -->
-    <header class="pt-safe bg-slate-900 text-white border-b border-slate-700 shadow-md z-30 shrink-0">
-      <div class="flex items-center justify-between px-3 py-2 gap-2">
-        <!-- Brand & Project Title -->
-        <div class="flex items-center gap-2 min-w-0">
-          <div class="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-400/40 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-            </svg>
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <span class="font-bold text-sm sm:text-base tracking-tight truncate" id="header-project-name">לוח פיקוד משאבה</span>
-              <span class="hidden sm:inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">PRO</span>
-            </div>
-            <div class="text-[11px] text-slate-400 truncate hidden sm:block" id="header-stats-mini">0 רכיבים • 0/36 מודולים</div>
-          </div>
-        </div>
-
-        <!-- Primary Action Controls -->
-        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <!-- Undo / Redo -->
-          <button onclick="undo()" id="btn-undo" title="בטל (Undo)" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 disabled:opacity-35 transition">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a5 5 0 015 5v2M3 10l5-5m-5 5l5 5"/></svg>
-          </button>
-          <button onclick="redo()" id="btn-redo" title="בצע שוב (Redo)" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 disabled:opacity-35 transition">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 10H11a5 5 0 00-5 5v2m15-7l-5-5m5 5l-5 5"/></svg>
-          </button>
-
-          <!-- Wiring Mode Toggle -->
-          <button onclick="toggleWiringMode()" id="btn-wiring-mode" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 17l6-6 4 4 6-6"/></svg>
-            <span class="hidden sm:inline">חיווט</span>
-          </button>
-
-          <!-- Simulation Mode Toggle -->
-          <button onclick="toggleSimMode()" id="btn-sim-mode" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 transition">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            <span>הדמיה</span>
-          </button>
-
-          <!-- Projects / Templates Modal Button -->
-          <button onclick="openModal('projects-modal')" title="פרויקטים ותבניות" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
-            <span class="hidden md:inline">פרויקטים</span>
-          </button>
-
-          <!-- PDF Export Button -->
-          <button onclick="openModal('pdf-modal')" title="ייצוא PDF" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-sky-600 hover:bg-sky-500 text-white shadow transition">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-            <span class="hidden md:inline">PDF</span>
-          </button>
-        </div>
+  <!-- TOP HEADER -->
+  <header class="safe-top bg-slate-950 border-b border-slate-800 px-3 pb-2 flex items-center justify-between gap-2 shrink-0">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-400/40 flex items-center justify-center shrink-0">
+        <svg class="w-5 h-5 text-sky-400" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>
       </div>
-
-      <!-- CONTEXTUAL SUB-BAR: WIRING OR SIMULATION BANNER -->
-      <div id="wiring-toolbar" class="hidden bg-slate-800 border-t border-slate-700 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div class="flex items-center gap-1.5 flex-wrap">
-          <span class="text-slate-300 font-semibold ml-1">צבע מוליך:</span>
-          <div id="wire-color-picker" class="flex items-center gap-1.5 flex-wrap"></div>
-        </div>
-        <div class="flex items-center gap-2">
-          <label class="text-slate-300 font-medium">חתך:</label>
-          <select id="wire-section-select" onchange="state.wireSection = this.value" class="bg-slate-900 text-white border border-slate-600 rounded-md px-2 py-1 text-xs">
-            <option value="1.5">1.5 ממ"ר</option>
-            <option value="2.5" selected>2.5 ממ"ר</option>
-            <option value="4">4 ממ"ר</option>
-            <option value="6">6 ממ"ר</option>
-            <option value="10">10 ממ"ר</option>
-            <option value="16">16 ממ"ר</option>
-          </select>
-          <button onclick="clearPendingWire()" id="btn-cancel-wire" class="hidden px-2 py-1 rounded bg-rose-600 text-white font-medium">בטל חיבור</button>
-        </div>
+      <div class="min-w-0">
+        <div id="header-title" class="font-bold text-sm text-white truncate">לוח פיקוד משאבה</div>
+        <div id="header-sub" class="text-[11px] text-slate-400 truncate">3x400V | 2 שורות × 18 מודולים</div>
       </div>
+    </div>
 
-      <div id="sim-toolbar" class="hidden bg-emerald-950/90 border-t border-emerald-700/60 px-3 py-1.5 flex items-center justify-between gap-2 text-xs text-emerald-200">
-        <div class="flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span class="font-semibold">מצב הדמיה פעיל:</span>
-          <span class="text-emerald-100/90">לחץ על מפסקים, לחצני Start/Stop, בורר מצבים וכפתור T בפחת כדי לבדוק את זרימת המתח והפיקוד.</span>
-        </div>
-        <button onclick="toggleSimMode()" class="px-2.5 py-1 rounded bg-emerald-800 hover:bg-emerald-700 text-white font-semibold shrink-0">סיום הדמיה</button>
-      </div>
-    </header>
-
-    <!-- MAIN 3-COLUMN WORKSPACE (Responsive: Tabs on Mobile, 3-Pane on Desktop) -->
-    <main class="flex-1 flex overflow-hidden relative">
-
-      <!-- RIGHT PANE (RTL First): COMPONENT LIBRARY (37 IEC Components) -->
-      <aside id="pane-library" class="hidden lg:flex flex-col w-full lg:w-80 bg-white border-l border-slate-200 shrink-0 overflow-hidden z-20">
-        <div class="p-3 border-b border-slate-200 bg-slate-50 space-y-2">
-          <div class="flex items-center justify-between">
-            <h2 class="font-bold text-slate-800 text-sm">ספריית רכיבים תקניים (<span id="lib-count">37</span>)</h2>
-            <span class="text-[11px] bg-sky-100 text-sky-800 font-semibold px-2 py-0.5 rounded-full">IEC / EN</span>
-          </div>
-          <div class="relative">
-            <input type="text" id="lib-search" oninput="renderLibrary()" placeholder="חפש מא&quot;ז, מגען, שעון שבת, לחצן..." class="w-full pr-8 pl-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
-            <svg class="w-4 h-4 text-slate-400 absolute right-2.5 top-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-          </div>
-          <!-- Category Filter Pills -->
-          <div id="lib-categories" class="flex gap-1 overflow-x-auto pb-1 no-scrollbar"></div>
-        </div>
-
-        <!-- Active Row Selector for Quick Add -->
-        <div class="px-3 py-2 bg-sky-50 border-b border-sky-100 flex items-center justify-between text-xs">
-          <span class="text-sky-900 font-medium">הוספה לשורה פעילה:</span>
-          <div id="active-row-pills" class="flex gap-1"></div>
-        </div>
-
-        <!-- Component List -->
-        <div id="lib-list" class="flex-1 overflow-y-auto p-2.5 space-y-2"></div>
-      </aside>
-
-      <!-- CENTER PANE: INTERACTIVE DIN RAIL PANEL CANVAS -->
-      <section id="pane-board" class="flex-1 flex flex-col bg-slate-200/80 overflow-hidden relative">
-
-        <!-- Board Top Controls Bar (Enclosure Config, Zoom, Wire Visibility, Quick Stats) -->
-        <div class="bg-white/95 backdrop-blur border-b border-slate-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
-          <div class="flex items-center gap-2 flex-wrap">
-            <div class="flex items-center gap-1 bg-slate-100 rounded-lg p-1 border border-slate-200">
-              <span class="text-slate-600 px-1 font-medium">שורות:</span>
-              <select id="cfg-rows" onchange="updateBoardConfig()" class="bg-white border border-slate-300 rounded px-1.5 py-0.5 font-semibold text-slate-800">
-                <option value="1">1</option>
-                <option value="2" selected>2</option>
-                <option value="3">3</option>
-                <option value="4">4</option>
-              </select>
-              <span class="text-slate-600 px-1 font-medium">מודולים:</span>
-              <select id="cfg-cols" onchange="updateBoardConfig()" class="bg-white border border-slate-300 rounded px-1.5 py-0.5 font-semibold text-slate-800">
-                <option value="12">12</option>
-                <option value="18" selected>18</option>
-                <option value="24">24</option>
-              </select>
-            </div>
-
-            <button onclick="toggleWiresVisible()" id="btn-toggle-wires" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 font-medium flex items-center gap-1">
-              <span>הסתר חיווט</span>
-            </button>
-          </div>
-
-          <!-- Zoom Controls -->
-          <div class="flex items-center gap-1.5">
-            <button onclick="adjustZoom(-0.1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 font-bold text-slate-700">-</button>
-            <span id="zoom-label" class="w-10 text-center font-semibold text-slate-700">100%</span>
-            <button onclick="adjustZoom(0.1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 font-bold text-slate-700">+</button>
-            <button onclick="resetZoom()" class="px-2 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-[11px] font-medium text-slate-600">איפוס</button>
-          </div>
-        </div>
-
-        <!-- Scrollable Canvas Area -->
-        <div id="board-scroll-container" class="flex-1 overflow-auto p-3 sm:p-6 flex items-start justify-center">
-          <div id="board-zoom-wrapper" style="transform-origin: top center; transition: transform 0.15s ease;">
-            <!-- Realistic Metal Electrical Enclosure -->
-            <div id="enclosure-frame" class="enclosure-bg rounded-2xl p-4 sm:p-5 border-2 border-slate-700 relative inline-block">
-              <!-- Enclosure Top Header Plate -->
-              <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-700/80 text-slate-300 text-xs">
-                <div class="flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
-                  <span class="font-bold text-white" id="board-title-plate">לוח פיקוד משאבה</span>
-                </div>
-                <div class="flex items-center gap-3 text-[11px] text-slate-400">
-                  <span id="board-dim-label">2 שורות × 18 מודולים</span>
-                  <span id="board-sim-badge" class="hidden px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold">LIVE 230/400V</span>
-                </div>
-              </div>
-
-              <!-- Interactive Canvas Container (Busbars + DIN Rails + SVG Wire Overlay) -->
-              <div id="panel-canvas" class="relative select-none">
-                <!-- Top Neutral Busbar (Blue N) -->
-                <div id="busbar-n" class="mb-5"></div>
-
-                <!-- DIN Rails Container -->
-                <div id="din-rails-container" class="space-y-10 relative z-10"></div>
-
-                <!-- Bottom Earth Busbar (Yellow-Green PE) -->
-                <div id="busbar-pe" class="mt-6"></div>
-
-                <!-- SVG Overlay for Orthogonal Wires & Terminal Hitboxes -->
-                <svg id="wires-svg" class="absolute inset-0 w-full h-full pointer-events-none z-20 overflow-visible"></svg>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Bottom Live Analytics Strip (Desktop/Tablet) -->
-        <div class="hidden sm:flex bg-white border-t border-slate-200 px-4 py-2 items-center justify-between gap-4 text-xs shrink-0">
-          <div class="flex items-center gap-4">
-            <div>
-              <span class="text-slate-500">מודולים:</span>
-              <strong id="stat-modules" class="text-slate-800 mr-1">0 / 36</strong>
-              <span id="stat-reserve" class="text-emerald-600 font-semibold mr-1">(100% רזרבה)</span>
-            </div>
-            <div>
-              <span class="text-slate-500">רכיבים:</span>
-              <strong id="stat-components" class="text-slate-800 mr-1">0</strong>
-            </div>
-            <div>
-              <span class="text-slate-500">חיווט:</span>
-              <strong id="stat-wires" class="text-slate-800 mr-1">0 קווים</strong>
-            </div>
-          </div>
-          <!-- Phase Balance Mini Bars -->
-          <div class="flex items-center gap-3" id="phase-balance-mini"></div>
-        </div>
-      </section>
-
-      <!-- LEFT PANE (RTL Last): INSPECTOR / PROPERTIES & LEGEND -->
-      <aside id="pane-inspector" class="hidden lg:flex flex-col w-full lg:w-80 bg-white border-r border-slate-200 shrink-0 overflow-hidden z-20">
-        <!-- Inspector Tabs -->
-        <div class="flex border-b border-slate-200 bg-slate-50 text-xs font-semibold">
-          <button onclick="setInspectorTab('props')" id="itab-props" class="flex-1 py-2.5 text-center border-b-2 border-sky-600 text-sky-700 bg-white">מאפיינים</button>
-          <button onclick="setInspectorTab('legend')" id="itab-legend" class="flex-1 py-2.5 text-center border-b-2 border-transparent text-slate-500 hover:text-slate-700">מקרא ואיזון</button>
-          <button onclick="setInspectorTab('bom')" id="itab-bom" class="flex-1 py-2.5 text-center border-b-2 border-transparent text-slate-500 hover:text-slate-700">כתב כמויות</button>
-        </div>
-
-        <div id="inspector-content" class="flex-1 overflow-y-auto p-3"></div>
-      </aside>
-
-    </main>
-
-    <!-- MOBILE BOTTOM TAB NAVIGATION (iPhone Friendly) -->
-    <nav class="lg:hidden bg-white border-t border-slate-200 flex items-center justify-around pt-1.5 pb-safe z-30 shrink-0 text-[11px] font-medium text-slate-500">
-      <button onclick="setMobileTab('board')" id="mtab-board" class="flex flex-col items-center gap-0.5 px-3 py-1 text-sky-600">
-        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
-        <span>לוח</span>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button onclick="undo()" title="בטל" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center text-sm">↶</button>
+      <button onclick="redo()" title="בצע שוב" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center text-sm">↷</button>
+      <button id="sim-btn" onclick="toggleSim()" class="px-2.5 h-8 rounded-lg bg-emerald-600/25 border border-emerald-500/50 text-emerald-300 font-semibold text-xs flex items-center gap-1">
+        <span>▶</span><span>הדמיה</span>
       </button>
-      <button onclick="setMobileTab('library')" id="mtab-library" class="flex flex-col items-center gap-0.5 px-3 py-1">
-        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-        <span>רכיבים</span>
-      </button>
-      <button onclick="setMobileTab('wiring')" id="mtab-wiring" class="flex flex-col items-center gap-0.5 px-3 py-1">
-        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 17l6-6 4 4 6-6"/></svg>
-        <span>חיווט</span>
-      </button>
-      <button onclick="setMobileTab('props')" id="mtab-props" class="flex flex-col items-center gap-0.5 px-3 py-1">
-        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
-        <span>מאפיינים</span>
-      </button>
-      <button onclick="setMobileTab('legend')" id="mtab-legend" class="flex flex-col items-center gap-0.5 px-3 py-1">
-        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-        <span>מקרא/PDF</span>
-      </button>
-    </nav>
-  </div>
+      <button onclick="openProjectsModal()" title="פרויקטים ותבניות" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center text-sm">📁</button>
+      <button onclick="saveProjectPrompt()" title="שמור פרויקט" class="w-8 h-8 rounded-lg bg-sky-600 hover:bg-sky-500 text-white flex items-center justify-center text-sm">💾</button>
+    </div>
+  </header>
 
-  <!-- TOAST NOTIFICATION -->
-  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-xl border border-slate-700 text-xs sm:text-sm font-medium z-50 hidden transition-all"></div>
-
-  <!-- PROJECTS & TEMPLATES MODAL -->
-  <div id="projects-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden">
-      <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-        <h3 class="font-bold text-slate-800 text-base">פרויקטים ותבניות מוכנות</h3>
-        <button onclick="closeModal('projects-modal')" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500">✕</button>
-      </div>
-      <div class="p-4 overflow-y-auto space-y-5 text-sm">
-        <!-- Templates -->
-        <div>
-          <h4 class="font-bold text-slate-700 text-xs uppercase tracking-wider mb-2">תבניות מוכנות לטעינה מיידית</h4>
-          <div class="grid grid-cols-1 gap-2">
-            <button onclick="loadTemplate('pump_control')" class="text-right p-3 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100/70 transition flex items-center justify-between">
-              <div>
-                <div class="font-bold text-emerald-900">לוח פיקוד משאבה (Start / Stop)</div>
-                <div class="text-xs text-emerald-700">מגען תלת-פאזי, תרמי, לחצני הפעלה/עצירה, נורות חיווי וחיווט פיקוד מלא להדמיה</div>
-              </div>
-              <span class="text-xs font-bold bg-emerald-600 text-white px-2.5 py-1 rounded-lg shrink-0">טען</span>
-            </button>
-            <button onclick="loadTemplate('residential_3p')" class="text-right p-3 rounded-xl border border-sky-200 bg-sky-50/70 hover:bg-sky-100/70 transition flex items-center justify-between">
-              <div>
-                <div class="font-bold text-sky-900">לוח דירתי תלת-פאזי</div>
-                <div class="text-xs text-sky-700">ראשי 3P, פחת 4P, מגן ברקים, מא"זים, שעון שבת + מגען לדוד וחיווט ראשי</div>
-              </div>
-              <span class="text-xs font-bold bg-sky-600 text-white px-2.5 py-1 rounded-lg shrink-0">טען</span>
-            </button>
-            <button onclick="loadTemplate('commercial_lighting')" class="text-right p-3 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100/70 transition flex items-center justify-between">
-              <div>
-                <div class="font-bold text-indigo-900">לוח תאורה מסחרי אוטומטי</div>
-                <div class="text-xs text-indigo-700">שעון אסטרונומי, בורר 1-0-2, 2 מגענים, ממסר פיקוד ונורות סימון עם חיווט</div>
-              </div>
-              <span class="text-xs font-bold bg-indigo-600 text-white px-2.5 py-1 rounded-lg shrink-0">טען</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Save Current / New Blank -->
-        <div class="border-t border-slate-200 pt-4">
-          <h4 class="font-bold text-slate-700 text-xs mb-2">שמירת הפרויקט הנוכחי במכשיר</h4>
-          <div class="flex gap-2">
-            <input type="text" id="save-project-name" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm" placeholder="שם הפרויקט..." />
-            <button onclick="saveCurrentProject()" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs">שמור</button>
-            <button onclick="createNewBlankProject()" class="px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-xs">לוח ריק</button>
-          </div>
-        </div>
-
-        <!-- Saved Projects List -->
-        <div>
-          <h4 class="font-bold text-slate-700 text-xs mb-2">פרויקטים שמורים</h4>
-          <div id="saved-projects-list" class="space-y-2"></div>
-        </div>
-
-        <!-- JSON Backup -->
-        <div class="border-t border-slate-200 pt-4 flex items-center justify-between gap-2">
-          <button onclick="exportProjectJSON()" class="flex-1 py-2 px-3 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700">ייצוא גיבוי JSON</button>
-          <label class="flex-1 py-2 px-3 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 text-center cursor-pointer">
-            ייבוא קובץ JSON
-            <input type="file" accept=".json" onchange="importProjectJSON(event)" class="hidden" />
-          </label>
-        </div>
-      </div>
+  <!-- CONTEXT TOOLBAR -->
+  <div id="panel-toolbar" class="bg-white text-slate-800 border-b border-slate-200 px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 shrink-0 text-xs">
+    <div class="flex items-center gap-2 flex-wrap">
+      <label class="flex items-center gap-1 bg-slate-100 px-2 py-1 rounded-lg font-medium">
+        <span>שורות:</span>
+        <select id="rows-select" onchange="updateGridConfig()" class="bg-transparent font-bold outline-none">
+          <option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </label>
+      <label class="flex items-center gap-1 bg-slate-100 px-2 py-1 rounded-lg font-medium">
+        <span>מודולים:</span>
+        <select id="mods-select" onchange="updateGridConfig()" class="bg-transparent font-bold outline-none">
+          <option value="12">12</option><option value="18" selected>18</option><option value="24">24</option>
+        </select>
+      </label>
+      <button id="toggle-wires-btn" onclick="toggleHideWires()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold">הסתר חיווט</button>
+    </div>
+    <div class="flex items-center gap-1">
+      <button onclick="adjustZoom(-0.15)" class="w-7 h-7 rounded-lg bg-slate-100 font-bold text-sm">-</button>
+      <span id="zoom-label" class="w-11 text-center font-bold">85%</span>
+      <button onclick="adjustZoom(0.15)" class="w-7 h-7 rounded-lg bg-slate-100 font-bold text-sm">+</button>
+      <button onclick="resetZoom()" class="px-2 h-7 rounded-lg bg-slate-100 font-semibold">התאם</button>
     </div>
   </div>
 
-  <!-- PDF EXPORT MODAL -->
-  <div id="pdf-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
-      <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-        <h3 class="font-bold text-slate-800 text-base">ייצוא תוכנית לוח ומקרא ל-PDF</h3>
-        <button onclick="closeModal('pdf-modal')" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500">✕</button>
-      </div>
-      <div class="p-4 space-y-3 text-sm">
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">שם הפרויקט / הלוח</label>
-          <input type="text" id="pdf-project" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">שם הלקוח / אתר</label>
-          <input type="text" id="pdf-client" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" placeholder="לדוגמה: בית משפחת כהן / מפעל צפון" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">שם החשמלאי / החברה</label>
-          <input type="text" id="pdf-electrician" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" placeholder="לדוגמה: יוסי חשמל מוסמך בע&quot;מ" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">תאריך</label>
-          <input type="date" id="pdf-date" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
-        </div>
-        <div class="pt-2 flex gap-2">
-          <button onclick="generateAndPrintPDF()" class="flex-1 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold shadow">הדפס / שמור כ-PDF</button>
-          <button onclick="closeModal('pdf-modal')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">ביטול</button>
-        </div>
-      </div>
-    </div>
+  <!-- WIRE MODE BAR -->
+  <div id="wire-bar" class="hidden bg-slate-800 border-b border-slate-700 px-3 py-2 flex items-center gap-2 overflow-x-auto shrink-0 text-xs">
+    <span class="font-bold text-sky-300 shrink-0">חיווט:</span>
+    <div id="wire-color-btns" class="flex items-center gap-1.5 shrink-0"></div>
+    <select id="wire-gauge" class="bg-slate-900 border border-slate-600 rounded-lg px-2 py-1 text-white font-semibold shrink-0">
+      <option value="1.5">1.5 ממ"ר</option>
+      <option value="2.5" selected>2.5 ממ"ר</option>
+      <option value="4">4 ממ"ר</option>
+      <option value="6">6 ממ"ר</option>
+      <option value="10">10 ממ"ר</option>
+    </select>
+    <span id="wire-status" class="text-amber-300 text-[11px] shrink-0">הקש על הדק מקור ואז על הדק יעד (הקשה על חוט מוחקת)</span>
   </div>
 
-  <!-- PRINT-ONLY A4 REPORT SHEET -->
-  <div id="print-sheet" class="p-4"></div>
+  <!-- SIM STATUS BANNER -->
+  <div id="sim-banner" class="hidden bg-emerald-950/90 border-b border-emerald-600/50 px-3 py-1.5 flex items-center justify-between gap-2 text-xs text-emerald-200 shrink-0">
+    <span id="sim-banner-text">⚡ מצב הדמיה פעיל — הפעל מא"זים, לחץ START/STOP או בדוק תרמי</span>
+    <div id="sim-quick-controls" class="flex items-center gap-1.5"></div>
+  </div>
 
-  <script>
-    // =========================================================================
-    // 1. CONSTANTS, WIRE STANDARDS & 37 IEC/EN DIN-RAIL COMPONENT DEFINITIONS
-    // =========================================================================
-    const MODULE_W = 44; // px per 1M module on DIN rail
-    const COMP_H = 114;  // px height of DIN component body
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 relative overflow-hidden bg-slate-900">
 
-    const WIRE_COLORS = [
-      { id: 'L1', name: 'פאזה L1 (חום)', hex: '#8B4513', dashed: false },
-      { id: 'L2', name: 'פאזה L2 (שחור)', hex: '#1E293B', dashed: false },
-      { id: 'L3', name: 'פאזה L3 (אפור)', hex: '#64748B', dashed: false },
-      { id: 'N',  name: 'אפס N (כחול)', hex: '#2563EB', dashed: false },
-      { id: 'PE', name: 'הארקה PE (צהוב-ירוק)', hex: '#16A34A', dashed: true, dashHex: '#FACC15' },
-      { id: 'C1', name: 'פיקוד 1 (אדום)', hex: '#DC2626', dashed: false },
-      { id: 'C2', name: 'פיקוד 2 / חוזר (כתום)', hex: '#EA580C', dashed: false },
-      { id: 'C24', name: 'פיקוד 24V (סגול)', hex: '#7C3AED', dashed: false }
-    ];
-
-    const CATEGORIES = [
-      { id: 'all', name: 'הכל' },
-      { id: 'main', name: 'הזנה והגנה' },
-      { id: 'mcb', name: 'מא"זים' },
-      { id: 'control', name: 'פיקוד ובקרה' },
-      { id: 'hmi', name: 'הפעלה ומדידה' }
-    ];
-
-    // 37 Realistic IEC/EN Components
-    const COMPONENT_CATALOG = [
-      // --- 1. הזנה והגנה ראשית (8) ---
-      { id: 'main_1p', name: 'מפסק ראשי 1P', short: 'ראשי 1P', cat: 'main', modules: 1, type: 'main', amps: 40, curve: 'C', phase: 'L1', top: ['1'], bot: ['2'] },
-      { id: 'main_2p', name: 'מפסק ראשי 2P', short: 'ראשי 2P', cat: 'main', modules: 2, type: 'main', amps: 40, curve: 'C', phase: 'L1', top: ['1','N'], bot: ['2','N'] },
-      { id: 'main_3p', name: 'מפסק ראשי תלת-פאזי 3P', short: 'ראשי 3P', cat: 'main', modules: 3, type: 'main', amps: 40, curve: 'C', phase: '3P', top: ['1','3','5'], bot: ['2','4','6'] },
-      { id: 'main_4p', name: 'מפסק ראשי 4P', short: 'ראשי 4P', cat: 'main', modules: 4, type: 'main', amps: 40, curve: 'C', phase: '3P', top: ['1','3','5','N'], bot: ['2','4','6','N'] },
-      { id: 'rcd_2p',  name: 'ממסר פחת חד-פאזי 2P', short: 'פחת 2P', cat: 'main', modules: 2, type: 'rcd', amps: 40, curve: '30mA', phase: 'L1', top: ['1','N'], bot: ['2','N'] },
-      { id: 'rcd_4p',  name: 'ממסר פחת תלת-פאזי 4P', short: 'פחת 4P', cat: 'main', modules: 4, type: 'rcd', amps: 40, curve: '30mA', phase: '3P', top: ['1','3','5','N'], bot: ['2','4','6','N'] },
-      { id: 'spd_2p',  name: 'מגן ברקים ונחשולי מתח 2P', short: 'SPD 2P', cat: 'main', modules: 2, type: 'spd', amps: 40, curve: 'T2', phase: 'L1', top: ['L','N'], bot: ['PE'] },
-      { id: 'spd_4p',  name: 'מגן ברקים ונחשולי מתח 4P', short: 'SPD 4P', cat: 'main', modules: 4, type: 'spd', amps: 40, curve: 'T2', phase: '3P', top: ['L1','L2','L3','N'], bot: ['PE'] },
-
-      // --- 2. מא"זים והגנת מעגלים (8) ---
-      { id: 'mcb_1p_10', name: 'מא"ז 1P 10A (תאורה/פיקוד)', short: 'C10', cat: 'mcb', modules: 1, type: 'mcb', amps: 10, curve: 'C', phase: 'L1', top: ['1'], bot: ['2'] },
-      { id: 'mcb_1p_16', name: 'מא"ז 1P 16A (שקעים)', short: 'C16', cat: 'mcb', modules: 1, type: 'mcb', amps: 16, curve: 'C', phase: 'L1', top: ['1'], bot: ['2'] },
-      { id: 'mcb_1p_20', name: 'מא"ז 1P 20A (מזגן/דוד)', short: 'C20', cat: 'mcb', modules: 1, type: 'mcb', amps: 20, curve: 'C', phase: 'L2', top: ['1'], bot: ['2'] },
-      { id: 'mcb_1p_25', name: 'מא"ז 1P 25A (כוח)', short: 'C25', cat: 'mcb', modules: 1, type: 'mcb', amps: 25, curve: 'C', phase: 'L3', top: ['1'], bot: ['2'] },
-      { id: 'mcb_2p_16', name: 'מא"ז דו-קוטבי 2P 16A', short: '2P C16', cat: 'mcb', modules: 2, type: 'mcb', amps: 16, curve: 'C', phase: 'L1', top: ['1','3'], bot: ['2','4'] },
-      { id: 'mcb_3p_16', name: 'מא"ז תלת-פאזי 3P 16A', short: '3P C16', cat: 'mcb', modules: 3, type: 'mcb', amps: 16, curve: 'C', phase: '3P', top: ['1','3','5'], bot: ['2','4','6'] },
-      { id: 'mcb_3p_25', name: 'מא"ז תלת-פאזי 3P 25A', short: '3P C25', cat: 'mcb', modules: 3, type: 'mcb', amps: 25, curve: 'C', phase: '3P', top: ['1','3','5'], bot: ['2','4','6'] },
-      { id: 'rcbo_1pn',  name: 'משולב מא"ז+פחת RCBO', short: 'RCBO 16A', cat: 'mcb', modules: 2, type: 'rcbo', amps: 16, curve: 'C/30mA', phase: 'L1', top: ['1','N'], bot: ['2','N'] },
-
-      // --- 3. פיקוד ובקרה (11) ---
-      { id: 'cont_2p',   name: 'מגען חד-פאזי Contactor 2P', short: 'מגען 2P', cat: 'control', modules: 1, type: 'contactor', amps: 25, curve: 'AC-1', phase: 'פיקוד', voltage: '230V AC', top: ['1','A1'], bot: ['2','A2'] },
-      { id: 'cont_3p',   name: 'מגען תלת-פאזי 3P+NO', short: 'מגען 3P', cat: 'control', modules: 3, type: 'contactor', amps: 40, curve: 'AC-3', phase: '3P', voltage: '230V AC', top: ['1','3','5','13','A1'], bot: ['2','4','6','14','A2'] },
-      { id: 'cont_4p',   name: 'מגען 4P תלת-פאזי', short: 'מגען 4P', cat: 'control', modules: 3, type: 'contactor', amps: 40, curve: 'AC-1', phase: '3P', voltage: '230V AC', top: ['1','3','5','7','A1'], bot: ['2','4','6','8','A2'] },
-      { id: 'relay_2co', name: 'ממסר עזר / פיקוד 2CO', short: 'ממסר 2CO', cat: 'control', modules: 1, type: 'relay', amps: 10, curve: '2CO', phase: 'פיקוד', voltage: '230V AC', top: ['11','A1'], bot: ['14','A2'] },
-      { id: 'overload',  name: 'ממסר תרמי / עומס יתר', short: 'תרמי OL', cat: 'control', modules: 3, type: 'overload', amps: 25, curve: '10A', phase: '3P', voltage: '230V AC', top: ['1','3','5','95'], bot: ['2','4','6','96','98'] },
-      { id: 'timer_del', name: 'טיימר השהיה On/Off Delay', short: 'טיימר', cat: 'control', modules: 1, type: 'timer', amps: 10, curve: '0.1-60s', phase: 'פיקוד', voltage: '230V AC', top: ['15','A1'], bot: ['18','A2'] },
-      { id: 'shabbat_a', name: 'שעון שבת אנלוגי 24h', short: 'שעון אנלוגי', cat: 'control', modules: 2, type: 'timer_clock', amps: 16, curve: '24h', phase: 'פיקוד', voltage: '230V AC', top: ['L','N'], bot: ['1','2'] },
-      { id: 'shabbat_d', name: 'שעון שבת דיגיטלי / אסטרונומי', short: 'שעון דיגיטלי', cat: 'control', modules: 2, type: 'timer_digital', amps: 16, curve: 'Astro', phase: 'פיקוד', voltage: '230V AC', top: ['L','N'], bot: ['1','2'] },
-      { id: 'impulse',   name: 'ממסר צעד / אימפולס', short: 'ממסר צעד', cat: 'control', modules: 1, type: 'relay', amps: 16, curve: '1NO', phase: 'פיקוד', voltage: '230V AC', top: ['1','A1'], bot: ['2','A2'] },
-      { id: 'phase_mon', name: 'ממסר חוסר פאזה ובקרת מתח', short: 'בקר פאזות', cat: 'control', modules: 2, type: 'phase_monitor', amps: 6, curve: '3P', phase: '3P', voltage: '400V AC', top: ['L1','L2','L3'], bot: ['11','14'] },
-      { id: 'trafo_24v', name: 'שנאי פיקוד 230V/24V AC', short: 'שנאי 24V', cat: 'control', modules: 2, type: 'transformer', amps: 2, curve: '40VA', phase: 'פיקוד', voltage: '24V AC', top: ['230L','230N'], bot: ['24+','24-'] },
-
-      // --- 4. הפעלה, חיווי, מדידה ואביזרים (10) ---
-      { id: 'btn_start', name: 'לחצן הפעלה ירוק NO', short: 'Start NO', cat: 'hmi', modules: 1, type: 'button_no', amps: 6, curve: 'NO', phase: 'פיקוד', voltage: '230V AC', top: ['13'], bot: ['14'] },
-      { id: 'btn_stop',  name: 'לחצן עצירה אדום NC', short: 'Stop NC', cat: 'hmi', modules: 1, type: 'button_nc', amps: 6, curve: 'NC', phase: 'פיקוד', voltage: '230V AC', top: ['11'], bot: ['12'] },
-      { id: 'selector',  name: 'בורר מצבים 1-0-2', short: 'בורר 1-0-2', cat: 'hmi', modules: 1, type: 'selector', amps: 10, curve: '1-0-2', phase: 'פיקוד', voltage: '230V AC', top: ['C'], bot: ['1','2'] },
-      { id: 'led_3p',    name: 'נורת סימון תלת-פאזית L1/L2/L3', short: 'נורות 3P', cat: 'hmi', modules: 1, type: 'led_3p', amps: 0, curve: 'LED', phase: '3P', top: ['L1','L2','L3'], bot: ['N'] },
-      { id: 'led_green', name: 'נורת חיווי ירוקה (הפעלה)', short: 'נורה ירוקה', cat: 'hmi', modules: 1, type: 'led_green', amps: 0, curve: 'LED', phase: 'פיקוד', top: ['X1'], bot: ['X2'] },
-      { id: 'led_red',   name: 'נורת חיווי אדומה (תקלה)', short: 'נורה אדומה', cat: 'hmi', modules: 1, type: 'led_red', amps: 0, curve: 'LED', phase: 'פיקוד', top: ['X1'], bot: ['X2'] },
-      { id: 'meter_va',  name: 'מד מתח/זרם דיגיטלי', short: 'מד V/A', cat: 'hmi', modules: 2, type: 'meter_va', amps: 0, curve: 'LCD', phase: 'L1', top: ['L','N'], bot: ['IN','OUT'] },
-      { id: 'meter_kwh', name: 'מונה אנרגיה תלת-פאזי kWh', short: 'מונה kWh', cat: 'hmi', modules: 4, type: 'meter_kwh', amps: 63, curve: '3P', phase: '3P', top: ['1','3','5','N'], bot: ['2','4','6','N'] },
-      { id: 'din_sock',  name: 'שקע שירות לפס DIN', short: 'שקע שירות', cat: 'hmi', modules: 3, type: 'socket', amps: 16, curve: '230V', phase: 'L1', top: ['L','N','PE'], bot: [] },
-      { id: 'terminals', name: 'סט מהדקי חיבור L/N/PE', short: 'מהדקים', cat: 'hmi', modules: 1, type: 'terminal', amps: 24, curve: '4mm²', phase: 'פיקוד', top: ['T1','T2'], bot: ['B1','B2'] }
-    ];
-
-    // =========================================================================
-    // 2. APPLICATION STATE
-    // =========================================================================
-    const state = {
-      projectName: 'לוח פיקוד משאבה (Start/Stop)',
-      rows: 2,
-      cols: 18,
-      activeRow: 0,
-      components: [], // { uid, defId, row, col, label, amps, curve, phase, loadAmps, voltage, notes, simOn, simSelector, simTripped }
-      wires: [],      // { id, from, to, colorId, section }
-      selectedCompId: null,
-      selectedWireId: null,
-      wiringMode: false,
-      wireColorId: 'C1',
-      wireSection: '2.5',
-      pendingTerminal: null,
-      wiresVisible: true,
-      simMode: false,
-      zoom: 1,
-      activeCategory: 'all',
-      inspectorTab: 'props',
-      mobileTab: 'board',
-      history: [],
-      historyIndex: -1,
-      simResults: { energizedTerminals: new Set(), energizedWires: new Set(), energizedCoils: new Set() }
-    };
-
-    let uidCounter = 1;
-    function nextUid(prefix = 'c') { return `${prefix}_${Date.now().toString(36)}_${uidCounter++}`; }
-    function getDef(defId) { return COMPONENT_CATALOG.find(c => c.id === defId); }
-
-    // =========================================================================
-    // 3. HISTORY (UNDO / REDO)
-    // =========================================================================
-    function pushHistory() {
-      const snapshot = JSON.stringify({
-        projectName: state.projectName,
-        rows: state.rows,
-        cols: state.cols,
-        components: state.components,
-        wires: state.wires
-      });
-      if (state.historyIndex < state.history.length - 1) {
-        state.history = state.history.slice(0, state.historyIndex + 1);
-      }
-      state.history.push(snapshot);
-      if (state.history.length > 35) state.history.shift();
-      state.historyIndex = state.history.length - 1;
-      updateUndoRedoButtons();
-    }
-
-    function undo() {
-      if (state.historyIndex <= 0) return;
-      state.historyIndex--;
-      restoreSnapshot(state.history[state.historyIndex]);
-    }
-
-    function redo() {
-      if (state.historyIndex >= state.history.length - 1) return;
-      state.historyIndex++;
-      restoreSnapshot(state.history[state.historyIndex]);
-    }
-
-    function restoreSnapshot(jsonStr) {
-      const snap = JSON.parse(jsonStr);
-      state.projectName = snap.projectName;
-      state.rows = snap.rows;
-      state.cols = snap.cols;
-      state.components = snap.components;
-      state.wires = snap.wires;
-      state.selectedCompId = null;
-      state.selectedWireId = null;
-      state.pendingTerminal = null;
-      updateUndoRedoButtons();
-      renderAll();
-    }
-
-    function updateUndoRedoButtons() {
-      document.getElementById('btn-undo').disabled = state.historyIndex <= 0;
-      document.getElementById('btn-redo').disabled = state.historyIndex >= state.history.length - 1;
-    }
-
-    // =========================================================================
-    // 4. REAL-TIME SIMULATION ENGINE (POWER & CONTROL PROPAGATION)
-    // =========================================================================
-    function runSimulation() {
-      const energizedTerminals = new Set();
-      const energizedWires = new Set();
-      const energizedCoils = new Set();
-
-      if (!state.simMode) {
-        state.simResults = { energizedTerminals, energizedWires, energizedCoils };
-        return;
-      }
-
-      // Build adjacency list from wires
-      const adj = new Map();
-      const addEdge = (a, b, wireId) => {
-        if (!adj.has(a)) adj.set(a, []);
-        if (!adj.has(b)) adj.set(b, []);
-        adj.get(a).push({ to: b, wireId });
-        adj.get(b).push({ to: a, wireId });
-      };
-      state.wires.forEach(w => addEdge(w.from, w.to, w.id));
-
-      // Seed power from Main Breakers that are ON
-      const queue = [];
-      const markEnergized = (tid) => {
-        if (!energizedTerminals.has(tid)) {
-          energizedTerminals.add(tid);
-          queue.push(tid);
-        }
-      };
-
-      state.components.forEach(c => {
-        const def = getDef(c.defId);
-        if (def.type === 'main' && c.simOn) {
-          def.top.forEach(t => { if (t !== 'N') markEnergized(`${c.uid}:top:${t}`); });
-          def.bot.forEach(t => { if (t !== 'N') markEnergized(`${c.uid}:bot:${t}`); });
-        }
-      });
-
-      // Iterative propagation (up to 6 passes to handle coil-energized contacts & latching)
-      for (let pass = 0; pass < 6; pass++) {
-        // BFS across wires & internal closed paths
-        while (queue.length > 0) {
-          const curr = queue.shift();
-
-          // 1. Propagate along connected wires
-          const edges = adj.get(curr) || [];
-          edges.forEach(e => {
-            energizedWires.add(e.wireId);
-            markEnergized(e.to);
-          });
-
-          // 2. Propagate internally through component if closed
-          const [uid, side, label] = curr.split(':');
-          if (!uid || uid === 'bus') continue;
-          const comp = state.components.find(x => x.uid === uid);
-          if (!comp) continue;
-          const def = getDef(comp.defId);
-
-          // MCB / RCD / RCBO / Main: pass top <-> bot when ON
-          if (['main', 'rcd', 'mcb', 'rcbo'].includes(def.type) && comp.simOn) {
-            const idx = (side === 'top' ? def.top : def.bot).indexOf(label);
-            if (idx !== -1) {
-              const otherSide = side === 'top' ? 'bot' : 'top';
-              const otherList = side === 'top' ? def.bot : def.top;
-              if (otherList[idx]) markEnergized(`${uid}:${otherSide}:${otherList[idx]}`);
-            }
-          }
-
-          // Start Button NO: closed when pressed (simOn)
-          if (def.type === 'button_no' && comp.simOn) {
-            if (side === 'top') markEnergized(`${uid}:bot:14`);
-            if (side === 'bot') markEnergized(`${uid}:top:13`);
-          }
-
-          // Stop Button NC: closed when NOT pressed (!simOn)
-          if (def.type === 'button_nc' && !comp.simOn) {
-            if (side === 'top') markEnergized(`${uid}:bot:12`);
-            if (side === 'bot') markEnergized(`${uid}:top:11`);
-          }
-
-          // Selector Switch 1-0-2
-          if (def.type === 'selector') {
-            const mode = comp.simSelector ?? 1; // 1, 0, or 2
-            if (mode === 1) {
-              if (curr === `${uid}:top:C`) markEnergized(`${uid}:bot:1`);
-              if (curr === `${uid}:bot:1`) markEnergized(`${uid}:top:C`);
-            } else if (mode === 2) {
-              if (curr === `${uid}:top:C`) markEnergized(`${uid}:bot:2`);
-              if (curr === `${uid}:bot:2`) markEnergized(`${uid}:top:C`);
-            }
-          }
-
-          // Thermal Overload: 95-96 closed when NOT tripped, 95-98 closed when tripped; power 1-2, 3-4, 5-6 always pass
-          if (def.type === 'overload') {
-            if (!comp.simTripped) {
-              if (curr === `${uid}:top:95`) markEnergized(`${uid}:bot:96`);
-              if (curr === `${uid}:bot:96`) markEnergized(`${uid}:top:95`);
-            } else {
-              if (curr === `${uid}:top:95`) markEnergized(`${uid}:bot:98`);
-            }
-            const pIdx = ['1','3','5'].indexOf(label);
-            if (side === 'top' && pIdx !== -1) markEnergized(`${uid}:bot:${['2','4','6'][pIdx]}`);
-          }
-
-          // Timers (Analog / Digital / Delay): pass when simOn
-          if (['timer', 'timer_clock', 'timer_digital'].includes(def.type) && comp.simOn) {
-            if (def.type === 'timer') {
-              if (curr === `${uid}:top:15`) markEnergized(`${uid}:bot:18`);
-            } else {
-              if (curr === `${uid}:top:L` || curr === `${uid}:bot:1`) {
-                markEnergized(`${uid}:bot:2`);
-              }
-            }
-          }
-
-          // Phase Monitor: 11-14 closed when L1/L2/L3 ok (simOn)
-          if (def.type === 'phase_monitor' && comp.simOn) {
-            if (curr === `${uid}:bot:11`) markEnergized(`${uid}:bot:14`);
-          }
-
-          // Control Transformer: if 230L energized -> energize 24+
-          if (def.type === 'transformer' && curr === `${uid}:top:230L`) {
-            markEnergized(`${uid}:bot:24+`);
-          }
-
-          // Terminal block passthrough
-          if (def.type === 'terminal') {
-            if (curr === `${uid}:top:T1`) markEnergized(`${uid}:bot:B1`);
-            if (curr === `${uid}:top:T2`) markEnergized(`${uid}:bot:B2`);
-          }
-
-          // Contactor / Relay contacts when coil is energized
-          if (['contactor', 'relay'].includes(def.type) && energizedCoils.has(uid)) {
-            if (side === 'top' && label !== 'A1') {
-              const idx = def.top.indexOf(label);
-              if (def.bot[idx] && def.bot[idx] !== 'A2') markEnergized(`${uid}:bot:${def.bot[idx]}`);
-            }
-            if (side === 'bot' && label !== 'A2') {
-              const idx = def.bot.indexOf(label);
-              if (def.top[idx] && def.top[idx] !== 'A1') markEnergized(`${uid}:top:${def.top[idx]}`);
-            }
-          }
-        }
-
-        // Check if any Contactor/Relay coil A1 is now energized
-        let newlyEnergized = false;
-        state.components.forEach(c => {
-          const def = getDef(c.defId);
-          if (['contactor', 'relay'].includes(def.type)) {
-            if (energizedTerminals.has(`${c.uid}:top:A1`) && !energizedCoils.has(c.uid)) {
-              energizedCoils.add(c.uid);
-              newlyEnergized = true;
-              // Re-queue any energized top/bot terminals of this contactor so its contacts close!
-              def.top.forEach(t => { if (energizedTerminals.has(`${c.uid}:top:${t}`)) queue.push(`${c.uid}:top:${t}`); });
-              def.bot.forEach(t => { if (energizedTerminals.has(`${c.uid}:bot:${t}`)) queue.push(`${c.uid}:bot:${t}`); });
-            }
-          }
-        });
-        if (!newlyEnergized) break;
-      }
-
-      state.simResults = { energizedTerminals, energizedWires, energizedCoils };
-    }
-
-    // =========================================================================
-    // 5. COMPONENT SVG GENERATOR (REALISTIC IEC DIN-RAIL VISUALS)
-    // =========================================================================
-    function renderComponentSVG(comp) {
-      const def = getDef(comp.defId);
-      const w = def.modules * MODULE_W;
-      const h = COMP_H;
-      const isSim = state.simMode;
-      const isCoilOn = state.simResults.energizedCoils.has(comp.uid);
-      const isOn = comp.simOn;
-
-      // Helper for screw terminals
-      const drawTerminals = (list, yPos, side) => {
-        if (!list || !list.length) return '';
-        const step = w / list.length;
-        return list.map((lbl, i) => {
-          const cx = step * i + step / 2;
-          const tid = `${comp.uid}:${side}:${lbl}`;
-          const isPending = state.pendingTerminal === tid;
-          const isEnergized = isSim && state.simResults.energizedTerminals.has(tid);
-          return `
-            <g class="terminal-node" data-tid="${tid}">
-              <circle cx="${cx}" cy="${yPos}" r="5.5" fill="#cbd5e1" stroke="#475569" stroke-width="1.2" />
-              <line x1="${cx - 3.5}" y1="${yPos}" x2="${cx + 3.5}" y2="${yPos}" stroke="#475569" stroke-width="1.2" />
-              <text x="${cx}" y="${side === 'top' ? yPos + 13 : yPos - 8}" text-anchor="middle" font-size="7.5" font-weight="700" fill="#475569">${lbl}</text>
-              ${isEnergized ? `<circle cx="${cx}" cy="${yPos}" r="7" fill="none" stroke="#facc15" stroke-width="2" />` : ''}
-              ${state.wiringMode ? `
-                <circle cx="${cx}" cy="${yPos}" r="9" fill="${isPending ? 'rgba(56,189,248,0.45)' : 'rgba(56,189,248,0.18)'}" stroke="${isPending ? '#0ea5e9' : '#38bdf8'}" stroke-width="${isPending ? 2.5 : 1.5}" class="cursor-pointer ${isPending ? 'terminal-active-ring' : ''}" onclick="handleTerminalClick(event, '${tid}')" />
-              ` : ''}
-            </g>
-          `;
-        }).join('');
-      };
-
-      // Body specific graphics
-      let innerSVG = '';
-
-      if (['main', 'mcb', 'rcd', 'rcbo'].includes(def.type)) {
-        const leverColor = isOn ? '#0f172a' : '#475569';
-        const statusColor = isOn ? '#dc2626' : '#16a34a'; // IEC standard: Red = Closed/Live, Green = Open/Safe
-        const leverY = isOn ? 46 : 60;
-        innerSVG = `
-          <rect x="4" y="24" width="${w - 8}" height="12" rx="2" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="0.8"/>
-          <text x="${w/2}" y="33" text-anchor="middle" font-size="8.5" font-weight="800" fill="#0f172a">${comp.curve || ''}${comp.amps}A</text>
-          <!-- Status Window -->
-          <rect x="${w/2 - 7}" y="39" width="14" height="5" rx="1" fill="${statusColor}" />
-          <!-- Toggle Lever -->
-          <rect x="${w/2 - Math.min(w*0.32, 24)}" y="${leverY}" width="${Math.min(w*0.64, 48)}" height="14" rx="3" fill="${leverColor}" stroke="#020617" stroke-width="1" />
-          <line x1="${w/2 - 6}" y1="${leverY + 7}" x2="${w/2 + 6}" y2="${leverY + 7}" stroke="#94a3b8" stroke-width="1.5" />
-          ${(def.type === 'rcd' || def.type === 'rcbo') ? `
-            <rect x="${w - 22}" y="42" width="16" height="14" rx="3" fill="#eab308" stroke="#a16207" stroke-width="1" class="cursor-pointer" onclick="handleRcdTest(event, '${comp.uid}')" />
-            <text x="${w - 14}" y="52" text-anchor="middle" font-size="9" font-weight="800" fill="#422006" pointer-events="none">T</text>
-          ` : ''}
-          <text x="${w/2}" y="87" text-anchor="middle" font-size="7.5" font-weight="600" fill="#64748b">${def.short}</text>
-        `;
-      } else if (def.type === 'spd') {
-        innerSVG = `
-          <rect x="6" y="28" width="${w - 12}" height="52" rx="4" fill="#fee2e2" stroke="#ef4444" stroke-width="1.2"/>
-          <rect x="${w/2 - 10}" y="35" width="20" height="8" rx="2" fill="#22c55e" />
-          <text x="${w/2}" y="56" text-anchor="middle" font-size="10" font-weight="800" fill="#991b1b">SPD</text>
-          <text x="${w/2}" y="70" text-anchor="middle" font-size="7.5" font-weight="600" fill="#b91c1c">275V T2</text>
-        `;
-      } else if (def.type === 'contactor' || def.type === 'relay') {
-        innerSVG = `
-          <rect x="4" y="26" width="${w - 8}" height="58" rx="3" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
-          <rect x="${w/2 - 12}" y="32" width="24" height="14" rx="2" fill="${isCoilOn ? '#22c55e' : '#334155'}" stroke="#0f172a" stroke-width="1"/>
-          <text x="${w/2}" y="42" text-anchor="middle" font-size="7.5" font-weight="800" fill="#ffffff">${isCoilOn ? 'ON' : 'OFF'}</text>
-          <text x="${w/2}" y="60" text-anchor="middle" font-size="8.5" font-weight="800" fill="#0f172a">${def.short}</text>
-          <text x="${w/2}" y="72" text-anchor="middle" font-size="7.5" font-weight="600" fill="#475569">${comp.voltage || '230V'}</text>
-          ${isCoilOn ? `<circle cx="${w - 10}" cy="34" r="3.5" fill="#4ade80" />` : ''}
-        `;
-      } else if (def.type === 'overload') {
-        const tripped = comp.simTripped;
-        innerSVG = `
-          <rect x="4" y="26" width="${w - 8}" height="58" rx="3" fill="#f8fafc" stroke="#64748b" stroke-width="1"/>
-          <circle cx="${w*0.32}" cy="52" r="11" fill="#e2e8f0" stroke="#475569" stroke-width="1.2"/>
-          <line x1="${w*0.32}" y1="52" x2="${w*0.32 + 7}" y2="45" stroke="#dc2626" stroke-width="2"/>
-          <rect x="${w*0.58}" y="40" width="22" height="12" rx="2" fill="${tripped ? '#ef4444' : '#3b82f6'}"/>
-          <text x="${w*0.58 + 11}" y="49" text-anchor="middle" font-size="7" font-weight="800" fill="#fff">${tripped ? 'TRIP' : 'RST'}</text>
-          <text x="${w/2}" y="77" text-anchor="middle" font-size="7.5" font-weight="700" fill="#334155">תרמי ${comp.amps}A</text>
-        `;
-      } else if (def.type === 'timer' || def.type === 'timer_clock' || def.type === 'timer_digital') {
-        if (def.type === 'timer_clock') {
-          innerSVG = `
-            <circle cx="${w/2}" cy="55" r="22" fill="#ffffff" stroke="#334155" stroke-width="2"/>
-            <circle cx="${w/2}" cy="55" r="16" fill="none" stroke="#38bdf8" stroke-width="3" stroke-dasharray="18 82"/>
-            <line x1="${w/2}" y1="55" x2="${w/2}" y2="41" stroke="#0f172a" stroke-width="2"/>
-            <line x1="${w/2}" y1="55" x2="${w/2 + 9}" y2="59" stroke="#dc2626" stroke-width="1.5"/>
-            <circle cx="${w - 11}" cy="31" r="3.5" fill="${isOn ? '#22c55e' : '#94a3b8'}"/>
-          `;
-        } else if (def.type === 'timer_digital') {
-          innerSVG = `
-            <rect x="8" y="29" width="${w - 16}" height="24" rx="3" fill="${isOn ? '#bbf7d0' : '#dcfce7'}" stroke="#15803d" stroke-width="1.2"/>
-            <text x="${w/2}" y="44" text-anchor="middle" font-size="10" font-weight="800" font-family="monospace" fill="#14532d">${isOn ? 'ON 18:00' : '18:00'}</text>
-            <circle cx="${w*0.28}" cy="68" r="5" fill="#cbd5e1" stroke="#64748b"/>
-            <circle cx="${w*0.5}" cy="68" r="5" fill="#cbd5e1" stroke="#64748b"/>
-            <circle cx="${w*0.72}" cy="68" r="5" fill="#cbd5e1" stroke="#64748b"/>
-          `;
-        } else {
-          innerSVG = `
-            <circle cx="${w/2}" cy="52" r="12" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
-            <line x1="${w/2}" y1="52" x2="${w/2 + 7}" y2="45" stroke="#0284c7" stroke-width="2"/>
-            <circle cx="${w/2}" cy="32" r="3.5" fill="${isOn ? '#22c55e' : '#f59e0b'}"/>
-            <text x="${w/2}" y="77" text-anchor="middle" font-size="7.5" font-weight="700" fill="#334155">טיימר</text>
-          `;
-        }
-      } else if (def.type === 'button_no' || def.type === 'button_nc') {
-        const isGreen = def.type === 'button_no';
-        const btnFill = isGreen ? (isOn ? '#16a34a' : '#22c55e') : (isOn ? '#b91c1c' : '#ef4444');
-        innerSVG = `
-          <rect x="6" y="34" width="${w - 12}" height="42" rx="6" fill="#e2e8f0" stroke="#94a3b8"/>
-          <circle cx="${w/2}" cy="55" r="${isOn ? 12 : 14}" fill="${btnFill}" stroke="#0f172a" stroke-width="1.5"/>
-          <text x="${w/2}" y="58" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">${isGreen ? 'START' : 'STOP'}</text>
-        `;
-      } else if (def.type === 'selector') {
-        const mode = comp.simSelector ?? 1;
-        const angle = mode === 1 ? -40 : (mode === 2 ? 40 : 0);
-        innerSVG = `
-          <text x="11" y="38" font-size="8" font-weight="800" fill="#0f172a">1</text>
-          <text x="${w/2}" y="35" text-anchor="middle" font-size="8" font-weight="800" fill="#64748b">0</text>
-          <text x="${w - 11}" y="38" text-anchor="end" font-size="8" font-weight="800" fill="#0f172a">2</text>
-          <circle cx="${w/2}" cy="58" r="14" fill="#334155" stroke="#0f172a" stroke-width="1.5"/>
-          <g transform="rotate(${angle} ${w/2} 58)">
-            <rect x="${w/2 - 3}" y="45" width="6" height="26" rx="2" fill="#f8fafc"/>
-          </g>
-        `;
-      } else if (def.type === 'led_green' || def.type === 'led_red' || def.type === 'led_3p') {
-        if (def.type === 'led_3p') {
-          const l1 = isSim && state.simResults.energizedTerminals.has(`${comp.uid}:top:L1`);
-          const l2 = isSim && state.simResults.energizedTerminals.has(`${comp.uid}:top:L2`);
-          const l3 = isSim && state.simResults.energizedTerminals.has(`${comp.uid}:top:L3`);
-          innerSVG = `
-            <circle cx="${w/2}" cy="38" r="6" fill="${l1 ? '#ef4444' : '#7f1d1d'}" stroke="#450a0a"/>
-            <circle cx="${w/2}" cy="55" r="6" fill="${l2 ? '#facc15' : '#713f12'}" stroke="#422006"/>
-            <circle cx="${w/2}" cy="72" r="6" fill="${l3 ? '#22c55e' : '#14532d'}" stroke="#052e16"/>
-          `;
-        } else {
-          const lit = isSim && state.simResults.energizedTerminals.has(`${comp.uid}:top:X1`);
-          const col = def.type === 'led_green' ? (lit ? '#22c55e' : '#166534') : (lit ? '#ef4444' : '#7f1d1d');
-          innerSVG = `
-            <circle cx="${w/2}" cy="55" r="13" fill="${col}" stroke="#1e293b" stroke-width="2"/>
-            ${lit ? `<circle cx="${w/2}" cy="55" r="17" fill="none" stroke="${col}" stroke-width="2.5" opacity="0.6"/>` : ''}
-            <text x="${w/2}" y="82" text-anchor="middle" font-size="7.5" font-weight="700" fill="#475569">${def.type === 'led_green' ? 'פועל' : 'תקלה'}</text>
-          `;
-        }
-      } else if (def.type === 'meter_va' || def.type === 'meter_kwh') {
-        const totalAmps = calcPhaseLoads().total.toFixed(1);
-        const volts = isSim ? (def.type === 'meter_kwh' ? '400V' : '230V') : '000V';
-        innerSVG = `
-          <rect x="8" y="28" width="${w - 16}" height="46" rx="4" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
-          <text x="${w/2}" y="47" text-anchor="middle" font-size="11" font-weight="800" font-family="monospace" fill="#38bdf8">${volts}</text>
-          <text x="${w/2}" y="64" text-anchor="middle" font-size="10" font-weight="700" font-family="monospace" fill="#4ade80">${isSim ? totalAmps + 'A' : '0.0A'}</text>
-          <text x="${w/2}" y="85" text-anchor="middle" font-size="7.5" font-weight="700" fill="#475569">${def.short}</text>
-        `;
-      } else if (def.type === 'socket') {
-        innerSVG = `
-          <circle cx="${w/2}" cy="58" r="24" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
-          <circle cx="${w/2 - 9}" cy="54" r="3.5" fill="#0f172a"/>
-          <circle cx="${w/2 + 9}" cy="54" r="3.5" fill="#0f172a"/>
-          <circle cx="${w/2}" cy="67" r="3.5" fill="#16a34a"/>
-        `;
-      } else if (def.type === 'transformer') {
-        innerSVG = `
-          <rect x="6" y="28" width="${w - 12}" height="52" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
-          <circle cx="${w/2 - 7}" cy="50" r="9" fill="none" stroke="#b45309" stroke-width="2"/>
-          <circle cx="${w/2 + 7}" cy="50" r="9" fill="none" stroke="#b45309" stroke-width="2"/>
-          <text x="${w/2}" y="73" text-anchor="middle" font-size="7.5" font-weight="800" fill="#92400e">230V / 24V</text>
-        `;
-      } else if (def.type === 'phase_monitor') {
-        innerSVG = `
-          <rect x="6" y="28" width="${w - 12}" height="52" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2"/>
-          <circle cx="${w/2 - 10}" cy="42" r="4" fill="${isOn ? '#22c55e' : '#ef4444'}"/>
-          <circle cx="${w/2 + 10}" cy="42" r="4" fill="#38bdf8"/>
-          <text x="${w/2}" y="62" text-anchor="middle" font-size="8.5" font-weight="800" fill="#0369a1">L1-L2-L3</text>
-          <text x="${w/2}" y="74" text-anchor="middle" font-size="7" font-weight="700" fill="#0c4a6e">בקר פאזות</text>
-        `;
-      } else {
-        // Terminal block
-        innerSVG = `
-          <rect x="6" y="28" width="${w - 12}" height="54" rx="2" fill="#e2e8f0" stroke="#64748b"/>
-          <line x1="${w/2}" y1="28" x2="${w/2}" y2="82" stroke="#94a3b8" stroke-width="1.5"/>
-          <text x="${w/2}" y="58" text-anchor="middle" font-size="7.5" font-weight="700" fill="#334155">מהדק</text>
-        `;
-      }
-
-      return `
-        <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="block drop-shadow-md">
-          <!-- Main Plastic Housing -->
-          <rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="5" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4" />
-          <!-- Top & Bottom Terminal Shrouds -->
-          <rect x="2" y="2" width="${w - 4}" height="18" rx="4" fill="#e2e8f0" />
-          <rect x="2" y="${h - 20}" width="${w - 4}" height="18" rx="4" fill="#e2e8f0" />
-          ${innerSVG}
-          ${drawTerminals(def.top, 11, 'top')}
-          ${drawTerminals(def.bot, h - 11, 'bot')}
-        </svg>
-      `;
-    }
-
-    // =========================================================================
-    // 6. PANEL RENDERING (BUSBARS, DIN RAILS, COMPONENTS, WIRES)
-    // =========================================================================
-    function renderBoard() {
-      const boardWidth = state.cols * MODULE_W;
-      document.getElementById('board-title-plate').textContent = state.projectName;
-      document.getElementById('header-project-name').textContent = state.projectName;
-      document.getElementById('board-dim-label').textContent = `${state.rows} שורות × ${state.cols} מודולים`;
-      document.getElementById('board-sim-badge').classList.toggle('hidden', !state.simMode);
-      document.getElementById('cfg-rows').value = state.rows;
-      document.getElementById('cfg-cols').value = state.cols;
-
-      // 1. Render Top Neutral Busbar (Blue N)
-      const nCount = Math.min(state.cols, 16);
-      document.getElementById('busbar-n').innerHTML = renderBusbarHTML('N', 'פס אפסים (N)', '#1d4ed8', '#3b82f6', nCount, boardWidth);
-
-      // 2. Render Bottom Earth Busbar (Yellow-Green PE)
-      document.getElementById('busbar-pe').innerHTML = renderBusbarHTML('PE', 'פס הארקות (PE)', '#15803d', '#eab308', nCount, boardWidth);
-
-      // 3. Render DIN Rails
-      const railsContainer = document.getElementById('din-rails-container');
-      railsContainer.innerHTML = '';
-
-      for (let r = 0; r < state.rows; r++) {
-        const rowComps = state.components.filter(c => c.row === r);
-        const rowDiv = document.createElement('div');
-        rowDiv.className = 'relative';
-        rowDiv.style.width = `${boardWidth}px`;
-        rowDiv.style.height = `${COMP_H + 22}px`;
-
-        // Row label badge
-        const isRowActive = state.activeRow === r;
-        rowDiv.innerHTML = `
-          <div class="flex items-center justify-between text-[10px] text-slate-400 mb-1 px-1">
-            <button onclick="setActiveRow(${r})" class="px-2 py-0.5 rounded ${isRowActive ? 'bg-sky-500 text-white font-bold' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">
-              שורה ${r + 1} ${isRowActive ? '(פעילה)' : ''}
-            </button>
-            <span>${getRowUsedModules(r)} / ${state.cols} מודולים</span>
+    <!-- VIEW 1: PANEL CANVAS -->
+    <section id="view-panel" class="w-full h-full overflow-auto scroll-thin p-3">
+      <div id="panel-zoom-wrapper" style="transform-origin: top right; transition: transform .15s;">
+        <div id="panel-board" class="relative bg-slate-950 border-2 border-slate-700 rounded-2xl p-4 shadow-2xl inline-block min-w-full">
+          <!-- Neutral Busbar -->
+          <div class="mb-4 bg-blue-700/90 border border-blue-400/50 rounded-xl px-3 py-1.5 flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-white shrink-0">פס אפסים (N)</span>
+            <div id="bus-N" class="flex items-center gap-2 flex-wrap"></div>
           </div>
-          <div class="relative din-slot-guide rounded-lg" style="width:${boardWidth}px; height:${COMP_H}px;" data-row="${r}">
-            <!-- Metal DIN Rail Strip -->
-            <div class="din-rail-metal absolute left-0 right-0 top-1/2 -translate-y-1/2 h-8 rounded-sm"></div>
+
+          <!-- DIN Rails -->
+          <div id="rails-container" class="flex flex-col gap-5 relative"></div>
+
+          <!-- Earth Busbar -->
+          <div class="mt-4 bg-emerald-700/90 border border-emerald-400/50 rounded-xl px-3 py-1.5 flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-white shrink-0">פס הארקות (PE)</span>
+            <div id="bus-PE" class="flex items-center gap-2 flex-wrap"></div>
           </div>
-        `;
 
-        const track = rowDiv.querySelector(`[data-row="${r}"]`);
-
-        // Place components (RTL: col 0 is on the RIGHT)
-        rowComps.forEach(comp => {
-          const def = getDef(comp.defId);
-          const compEl = document.createElement('div');
-          const isSelected = state.selectedCompId === comp.uid;
-          compEl.className = `absolute top-0 cursor-pointer transition-transform ${isSelected ? 'comp-selected' : ''}`;
-          compEl.style.right = `${comp.col * MODULE_W}px`;
-          compEl.style.width = `${def.modules * MODULE_W}px`;
-          compEl.style.height = `${COMP_H}px`;
-          compEl.dataset.uid = comp.uid;
-          compEl.onclick = (e) => handleComponentClick(e, comp.uid);
-
-          compEl.innerHTML = `
-            ${renderComponentSVG(comp)}
-            <div class="text-[9.5px] leading-tight text-center text-slate-200 font-semibold mt-1 px-0.5 truncate bg-slate-900/75 rounded" title="${comp.label}">
-              ${comp.label || def.short}
-            </div>
-          `;
-          track.appendChild(compEl);
-        });
-
-        railsContainer.appendChild(rowDiv);
-      }
-
-      // 4. Render Orthogonal Wires SVG after DOM layout
-      requestAnimationFrame(renderWiresSVG);
-    }
-
-    function renderBusbarHTML(type, title, bgHex, accentHex, count, boardWidth) {
-      let holes = '';
-      for (let i = 1; i <= count; i++) {
-        const tid = `bus:${type}:${i}`;
-        const isPending = state.pendingTerminal === tid;
-        holes += `
-          <div class="relative flex flex-col items-center">
-            <button data-tid="${tid}" onclick="handleTerminalClick(event, '${tid}')"
-              class="w-5 h-5 rounded-full bg-slate-200 border-2 ${isPending ? 'border-sky-400 ring-2 ring-sky-300' : 'border-slate-600'} flex items-center justify-center text-[8px] font-bold text-slate-800 hover:scale-110 transition">
-              ${i}
-            </button>
-          </div>
-        `;
-      }
-      return `
-        <div class="rounded-lg px-3 py-1.5 flex items-center justify-between gap-3 border border-slate-600/80 shadow" style="width:${boardWidth}px; background:${bgHex};">
-          <span class="text-[11px] font-bold text-white shrink-0 px-1.5 py-0.5 rounded" style="background:rgba(0,0,0,0.25); border-right: 3px solid ${accentHex};">${title}</span>
-          <div class="flex items-center gap-2 flex-1 justify-around">${holes}</div>
+          <!-- SVG Wire Overlay -->
+          <svg id="wire-svg" class="absolute inset-0 w-full h-full pointer-events-none" style="z-index: 20;"></svg>
         </div>
-      `;
-    }
-
-    // =========================================================================
-    // 7. ORTHOGONAL (MANHATTAN) WIRE ROUTING & SVG OVERLAY
-    // =========================================================================
-    function getTerminalCoords(tid) {
-      const canvas = document.getElementById('panel-canvas');
-      if (!canvas) return null;
-      const el = canvas.querySelector(`[data-tid="${tid}"]`);
-      if (!el) return null;
-      const cRect = canvas.getBoundingClientRect();
-      const eRect = el.getBoundingClientRect();
-      return {
-        x: (eRect.left + eRect.width / 2 - cRect.left) / state.zoom,
-        y: (eRect.top + eRect.height / 2 - cRect.top) / state.zoom
-      };
-    }
-
-    function renderWiresSVG() {
-      const svg = document.getElementById('wires-svg');
-      if (!svg) return;
-      if (!state.wiresVisible) {
-        svg.innerHTML = '';
-        return;
-      }
-
-      let pathsHTML = '';
-      state.wires.forEach((w, idx) => {
-        const p1 = getTerminalCoords(w.from);
-        const p2 = getTerminalCoords(w.to);
-        if (!p1 || !p2) return;
-
-        const colorObj = WIRE_COLORS.find(c => c.id === w.colorId) || WIRE_COLORS[0];
-        const isSelected = state.selectedWireId === w.id;
-        const isEnergized = state.simMode && state.simResults.energizedWires.has(w.id);
-
-        // Route neatly in cable duct offset above/below components
-        const ductOffset = 14 + (idx % 5) * 4.5;
-        const y1Out = w.from.includes(':top:') || w.from.startsWith('bus:PE') ? p1.y - ductOffset : p1.y + ductOffset;
-        const y2Out = w.to.includes(':top:') || w.to.startsWith('bus:PE') ? p2.y - ductOffset : p2.y + ductOffset;
-
-        let d = '';
-        if (Math.abs(y1Out - y2Out) < 28) {
-          // Same duct level
-          const midY = (y1Out + y2Out) / 2;
-          d = `M ${p1.x} ${p1.y} L ${p1.x} ${midY} L ${p2.x} ${midY} L ${p2.x} ${p2.y}`;
-        } else {
-          // Cross-row routing: go to side duct or intermediate horizontal channel
-          const midY = (y1Out + y2Out) / 2;
-          d = `M ${p1.x} ${p1.y} L ${p1.x} ${y1Out} L ${(p1.x + p2.x)/2} ${y1Out} L ${(p1.x + p2.x)/2} ${y2Out} L ${p2.x} ${y2Out} L ${p2.x} ${p2.y}`;
-        }
-
-        const strokeW = isSelected ? 5 : 3.2;
-
-        pathsHTML += `
-          <g class="pointer-events-auto cursor-pointer" onclick="handleWireClick(event, '${w.id}')">
-            <!-- Invisible wider hitbox for easy iPhone tapping -->
-            <path d="${d}" fill="none" stroke="transparent" stroke-width="14" stroke-linejoin="round" />
-            <!-- Selection glow -->
-            ${isSelected ? `<path d="${d}" fill="none" stroke="#38bdf8" stroke-width="8" stroke-linejoin="round" opacity="0.7" />` : ''}
-            <!-- Main Wire -->
-            <path d="${d}" fill="none" stroke="${colorObj.hex}" stroke-width="${strokeW}" stroke-linejoin="round" stroke-linecap="round" />
-            ${colorObj.dashed ? `<path d="${d}" fill="none" stroke="${colorObj.dashHex}" stroke-width="${strokeW}" stroke-dasharray="6 6" stroke-linejoin="round" />` : ''}
-            <!-- Simulation Energized Flow -->
-            ${isEnergized ? `<path d="${d}" fill="none" stroke="#fef08a" stroke-width="2.2" class="wire-energized-overlay" stroke-linejoin="round" />` : ''}
-          </g>
-        `;
-      });
-
-      svg.innerHTML = pathsHTML;
-    }
-
-    // =========================================================================
-    // 8. INTERACTIONS: ADD, SELECT, WIRE, SIMULATE
-    // =========================================================================
-    function getRowUsedModules(rowIdx) {
-      return state.components
-        .filter(c => c.row === rowIdx)
-        .reduce((sum, c) => sum + getDef(c.defId).modules, 0);
-    }
-
-    function findFreeSlot(rowIdx, width) {
-      const occupied = new Array(state.cols).fill(false);
-      state.components.filter(c => c.row === rowIdx).forEach(c => {
-        const w = getDef(c.defId).modules;
-        for (let i = c.col; i < c.col + w; i++) occupied[i] = true;
-      });
-      for (let col = 0; col <= state.cols - width; col++) {
-        let fits = true;
-        for (let k = 0; k < width; k++) {
-          if (occupied[col + k]) { fits = false; break; }
-        }
-        if (fits) return col;
-      }
-      return -1;
-    }
-
-    function addComponent(defId) {
-      const def = getDef(defId);
-      let targetRow = state.activeRow;
-      let col = findFreeSlot(targetRow, def.modules);
-
-      // Try other rows if active row is full
-      if (col === -1) {
-        for (let r = 0; r < state.rows; r++) {
-          col = findFreeSlot(r, def.modules);
-          if (col !== -1) { targetRow = r; break; }
-        }
-      }
-
-      if (col === -1) {
-        showToast('אין מספיק מקום פנוי בלוח! הגדל את מספר השורות או המודולים.');
-        return;
-      }
-
-      const comp = {
-        uid: nextUid('c'),
-        defId: def.id,
-        row: targetRow,
-        col: col,
-        label: def.short,
-        amps: def.amps,
-        curve: def.curve,
-        phase: def.phase,
-        loadAmps: def.type === 'mcb' ? Math.round(def.amps * 0.4) : 0,
-        voltage: def.voltage || '230V AC',
-        notes: '',
-        simOn: ['main', 'rcd', 'mcb', 'rcbo', 'phase_monitor'].includes(def.type),
-        simSelector: 1,
-        simTripped: false
-      };
-
-      state.components.push(comp);
-      state.selectedCompId = comp.uid;
-      state.selectedWireId = null;
-      pushHistory();
-      renderAll();
-      showToast(`נוסף: ${def.name} (שורה ${targetRow + 1})`);
-      if (window.innerWidth < 1024) setMobileTab('board');
-    }
-
-    function handleComponentClick(e, uid) {
-      if (state.wiringMode) return;
-      e.stopPropagation();
-      const comp = state.components.find(c => c.uid === uid);
-      if (!comp) return;
-      const def = getDef(comp.defId);
-
-      // In Simulation Mode: interact with component directly
-      if (state.simMode) {
-        if (['main', 'rcd', 'mcb', 'rcbo', 'timer', 'timer_clock', 'timer_digital', 'phase_monitor'].includes(def.type)) {
-          comp.simOn = !comp.simOn;
-          showToast(`${comp.label}: ${comp.simOn ? 'מופעל (ON)' : 'כבוי (OFF)'}`);
-        } else if (def.type === 'button_no' || def.type === 'button_nc') {
-          comp.simOn = !comp.simOn;
-          showToast(`${comp.label}: ${comp.simOn ? 'לחוץ' : 'משוחרר'}`);
-        } else if (def.type === 'selector') {
-          comp.simSelector = comp.simSelector === 1 ? 0 : (comp.simSelector === 0 ? 2 : 1);
-          const names = { 1: '1 (ידני)', 0: '0 (כבוי)', 2: '2 (אוטומטי)' };
-          showToast(`${comp.label}: מצב ${names[comp.simSelector]}`);
-        } else if (def.type === 'overload') {
-          comp.simTripped = !comp.simTripped;
-          showToast(`${comp.label}: ${comp.simTripped ? 'קפץ (תקלת עומס!)' : 'מאופס (תקין)'}`);
-        }
-        runSimulation();
-        renderBoard();
-        renderInspector();
-        return;
-      }
-
-      state.selectedCompId = uid;
-      state.selectedWireId = null;
-      state.inspectorTab = 'props';
-      renderBoard();
-      renderInspector();
-    }
-
-    function handleRcdTest(e, uid) {
-      if (!state.simMode) return;
-      e.stopPropagation();
-      const comp = state.components.find(c => c.uid === uid);
-      if (comp && comp.simOn) {
-        comp.simOn = false;
-        showToast(`בדיקת פחת (T): ${comp.label} קפץ בהצלחה!`);
-        runSimulation();
-        renderBoard();
-      }
-    }
-
-    function handleTerminalClick(e, tid) {
-      if (!state.wiringMode) return;
-      e.stopPropagation();
-
-      if (!state.pendingTerminal) {
-        state.pendingTerminal = tid;
-        document.getElementById('btn-cancel-wire').classList.remove('hidden');
-        renderBoard();
-        showToast('בחר הדק יעד להשלמת החיווט');
-      } else {
-        if (state.pendingTerminal === tid) {
-          clearPendingWire();
-          return;
-        }
-        state.wires.push({
-          id: nextUid('w'),
-          from: state.pendingTerminal,
-          to: tid,
-          colorId: state.wireColorId,
-          section: state.wireSection
-        });
-        state.pendingTerminal = null;
-        document.getElementById('btn-cancel-wire').classList.add('hidden');
-        pushHistory();
-        renderAll();
-        showToast('קו חיווט חובר בהצלחה');
-      }
-    }
-
-    function clearPendingWire() {
-      state.pendingTerminal = null;
-      document.getElementById('btn-cancel-wire').classList.add('hidden');
-      renderBoard();
-    }
-
-    function handleWireClick(e, wireId) {
-      e.stopPropagation();
-      state.selectedWireId = state.selectedWireId === wireId ? null : wireId;
-      state.selectedCompId = null;
-      state.inspectorTab = 'props';
-      renderBoard();
-      renderInspector();
-    }
-
-    function deleteSelectedWire() {
-      if (!state.selectedWireId) return;
-      state.wires = state.wires.filter(w => w.id !== state.selectedWireId);
-      state.selectedWireId = null;
-      pushHistory();
-      renderAll();
-      showToast('קו החיווט נמחק');
-    }
-
-    function moveComponent(deltaCol) {
-      const comp = state.components.find(c => c.uid === state.selectedCompId);
-      if (!comp) return;
-      const def = getDef(comp.defId);
-      const newCol = comp.col + deltaCol;
-      if (newCol < 0 || newCol + def.modules > state.cols) return;
-
-      // Check collision
-      const conflict = state.components.some(other => {
-        if (other.uid === comp.uid || other.row !== comp.row) return false;
-        const oW = getDef(other.defId).modules;
-        return !(newCol + def.modules <= other.col || newCol >= other.col + oW);
-      });
-      if (conflict) { showToast('המיקום תפוס על ידי רכיב אחר'); return; }
-
-      comp.col = newCol;
-      pushHistory();
-      renderAll();
-    }
-
-    function moveComponentRow(newRow) {
-      const comp = state.components.find(c => c.uid === state.selectedCompId);
-      if (!comp || comp.row === newRow) return;
-      const def = getDef(comp.defId);
-      const col = findFreeSlot(newRow, def.modules);
-      if (col === -1) { showToast(`אין מקום פנוי בשורה ${newRow + 1}`); return; }
-      comp.row = newRow;
-      comp.col = col;
-      pushHistory();
-      renderAll();
-    }
-
-    function duplicateSelectedComponent() {
-      const comp = state.components.find(c => c.uid === state.selectedCompId);
-      if (!comp) return;
-      addComponent(comp.defId);
-    }
-
-    function deleteSelectedComponent() {
-      if (!state.selectedCompId) return;
-      const uid = state.selectedCompId;
-      state.components = state.components.filter(c => c.uid !== uid);
-      state.wires = state.wires.filter(w => !w.from.startsWith(uid + ':') && !w.to.startsWith(uid + ':'));
-      state.selectedCompId = null;
-      pushHistory();
-      renderAll();
-      showToast('הרכיב והחיווט שלו נמחקו');
-    }
-
-    function updateCompProp(field, value) {
-      const comp = state.components.find(c => c.uid === state.selectedCompId);
-      if (!comp) return;
-      comp[field] = (field === 'amps' || field === 'loadAmps') ? Number(value) : value;
-      renderBoard();
-      renderStats();
-    }
-
-    // =========================================================================
-    // 9. UI CONTROLS: MODES, TABS, LIBRARY, INSPECTOR, STATS
-    // =========================================================================
-    function toggleWiringMode() {
-      if (state.simMode) toggleSimMode();
-      state.wiringMode = !state.wiringMode;
-      state.pendingTerminal = null;
-      document.getElementById('wiring-toolbar').classList.toggle('hidden', !state.wiringMode);
-      const btn = document.getElementById('btn-wiring-mode');
-      btn.classList.toggle('bg-sky-600', state.wiringMode);
-      btn.classList.toggle('text-white', state.wiringMode);
-      btn.classList.toggle('bg-slate-800', !state.wiringMode);
-      renderBoard();
-      if (state.wiringMode) showToast('מצב חיווט פעיל: לחץ על הדק מקור ואז על הדק יעד');
-    }
-
-    function toggleSimMode() {
-      if (state.wiringMode) toggleWiringMode();
-      state.simMode = !state.simMode;
-      document.getElementById('sim-toolbar').classList.toggle('hidden', !state.simMode);
-      const btn = document.getElementById('btn-sim-mode');
-      btn.classList.toggle('bg-emerald-600', state.simMode);
-      btn.classList.toggle('text-white', state.simMode);
-      runSimulation();
-      renderBoard();
-      renderInspector();
-    }
-
-    function toggleWiresVisible() {
-      state.wiresVisible = !state.wiresVisible;
-      document.getElementById('btn-toggle-wires').innerHTML = `<span>${state.wiresVisible ? 'הסתר חיווט' : 'הצג חיווט'}</span>`;
-      renderWiresSVG();
-    }
-
-    function updateBoardConfig() {
-      state.rows = Number(document.getElementById('cfg-rows').value);
-      state.cols = Number(document.getElementById('cfg-cols').value);
-      if (state.activeRow >= state.rows) state.activeRow = state.rows - 1;
-      pushHistory();
-      renderAll();
-    }
-
-    function setActiveRow(r) {
-      state.activeRow = r;
-      renderLibraryRowPills();
-      renderBoard();
-    }
-
-    function adjustZoom(delta) {
-      state.zoom = Math.max(0.5, Math.min(1.4, +(state.zoom + delta).toFixed(2)));
-      applyZoom();
-    }
-    function resetZoom() { state.zoom = 1; applyZoom(); }
-    function applyZoom() {
-      document.getElementById('board-zoom-wrapper').style.transform = `scale(${state.zoom})`;
-      document.getElementById('zoom-label').textContent = `${Math.round(state.zoom * 100)}%`;
-      requestAnimationFrame(renderWiresSVG);
-    }
-
-    function setInspectorTab(tab) {
-      state.inspectorTab = tab;
-      ['props', 'legend', 'bom'].forEach(t => {
-        const el = document.getElementById(`itab-${t}`);
-        if (t === tab) {
-          el.className = 'flex-1 py-2.5 text-center border-b-2 border-sky-600 text-sky-700 bg-white';
-        } else {
-          el.className = 'flex-1 py-2.5 text-center border-b-2 border-transparent text-slate-500 hover:text-slate-700';
-        }
-      });
-      renderInspector();
-    }
-
-    function setMobileTab(tab) {
-      state.mobileTab = tab;
-      const pLib = document.getElementById('pane-library');
-      const pBoard = document.getElementById('pane-board');
-      const pInsp = document.getElementById('pane-inspector');
-
-      if (tab === 'wiring') {
-        if (!state.wiringMode) toggleWiringMode();
-        tab = 'board';
-      }
-
-      pLib.classList.toggle('hidden', tab !== 'library');
-      pLib.classList.toggle('flex', tab === 'library');
-      pBoard.classList.toggle('hidden', tab !== 'board');
-      pBoard.classList.toggle('flex', tab === 'board');
-
-      const isInsp = (tab === 'props' || tab === 'legend');
-      pInsp.classList.toggle('hidden', !isInsp);
-      pInsp.classList.toggle('flex', isInsp);
-      if (isInsp) setInspectorTab(tab === 'legend' ? 'legend' : 'props');
-
-      ['board', 'library', 'wiring', 'props', 'legend'].forEach(m => {
-        const btn = document.getElementById(`mtab-${m}`);
-        const active = (m === state.mobileTab);
-        btn.classList.toggle('text-sky-600', active);
-        btn.classList.toggle('text-slate-500', !active);
-      });
-      if (tab === 'board') requestAnimationFrame(renderWiresSVG);
-    }
-
-    function renderWireColorPicker() {
-      const container = document.getElementById('wire-color-picker');
-      container.innerHTML = WIRE_COLORS.map(c => `
-        <button onclick="selectWireColor('${c.id}')" title="${c.name}"
-          class="flex items-center gap-1 px-2 py-1 rounded-md border text-[11px] font-semibold transition ${state.wireColorId === c.id ? 'border-sky-400 bg-slate-700 text-white ring-1 ring-sky-400' : 'border-slate-600 bg-slate-900/70 text-slate-300'}">
-          <span class="w-3 h-3 rounded-full border border-white/40" style="background:${c.hex};"></span>
-          <span>${c.id}</span>
-        </button>
-      `).join('');
-    }
-
-    function selectWireColor(id) {
-      state.wireColorId = id;
-      renderWireColorPicker();
-    }
-
-    function renderLibraryRowPills() {
-      const el = document.getElementById('active-row-pills');
-      let html = '';
-      for (let r = 0; r < state.rows; r++) {
-        html += `<button onclick="setActiveRow(${r})" class="px-2 py-0.5 rounded font-bold ${state.activeRow === r ? 'bg-sky-600 text-white' : 'bg-white text-sky-800 border border-sky-200'}">${r + 1}</button>`;
-      }
-      el.innerHTML = html;
-    }
-
-    function renderLibrary() {
-      const catEl = document.getElementById('lib-categories');
-      catEl.innerHTML = CATEGORIES.map(c => `
-        <button onclick="state.activeCategory='${c.id}'; renderLibrary();"
-          class="px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap transition ${state.activeCategory === c.id ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'}">
-          ${c.name}
-        </button>
-      `).join('');
-
-      const q = (document.getElementById('lib-search').value || '').trim().toLowerCase();
-      const filtered = COMPONENT_CATALOG.filter(c => {
-        const matchCat = state.activeCategory === 'all' || c.cat === state.activeCategory;
-        const matchQ = !q || c.name.toLowerCase().includes(q) || c.short.toLowerCase().includes(q);
-        return matchCat && matchQ;
-      });
-
-      document.getElementById('lib-count').textContent = COMPONENT_CATALOG.length;
-      const listEl = document.getElementById('lib-list');
-      listEl.innerHTML = filtered.map(c => `
-        <button onclick="addComponent('${c.id}')" class="w-full text-right p-2.5 rounded-xl border border-slate-200 hover:border-sky-400 hover:bg-sky-50/50 bg-white transition flex items-center justify-between gap-2 group">
-          <div class="min-w-0">
-            <div class="font-bold text-slate-800 text-xs truncate group-hover:text-sky-800">${c.name}</div>
-            <div class="text-[11px] text-slate-500 mt-0.5 flex items-center gap-2">
-              <span class="bg-slate-100 px-1.5 py-0.5 rounded font-semibold">${c.modules}M</span>
-              ${c.amps ? `<span>${c.amps}A</span>` : ''}
-              ${c.voltage ? `<span class="text-indigo-600 font-medium">${c.voltage}</span>` : ''}
-            </div>
-          </div>
-          <span class="w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-sky-600 group-hover:text-white text-slate-600 flex items-center justify-center font-bold text-base shrink-0">+</span>
-        </button>
-      `).join('');
-    }
-
-    function calcPhaseLoads() {
-      let L1 = 0, L2 = 0, L3 = 0;
-      state.components.forEach(c => {
-        const load = Number(c.loadAmps) || 0;
-        if (load <= 0) return;
-        if (c.phase === 'L1') L1 += load;
-        else if (c.phase === 'L2') L2 += load;
-        else if (c.phase === 'L3') L3 += load;
-        else if (c.phase === '3P') { L1 += load; L2 += load; L3 += load; }
-      });
-      const max = Math.max(L1, L2, L3, 1);
-      const min = Math.min(L1, L2, L3);
-      const imbalance = max > 5 && ((max - min) / max) > 0.3;
-      return { L1, L2, L3, total: L1 + L2 + L3, max, imbalance };
-    }
-
-    function renderStats() {
-      const totalMod = state.rows * state.cols;
-      const usedMod = state.components.reduce((s, c) => s + getDef(c.defId).modules, 0);
-      const reservePct = Math.round(((totalMod - usedMod) / totalMod) * 100);
-
-      document.getElementById('header-stats-mini').textContent = `${state.components.length} רכיבים • ${usedMod}/${totalMod} מודולים`;
-      document.getElementById('stat-modules').textContent = `${usedMod} / ${totalMod}`;
-      document.getElementById('stat-reserve').textContent = `(${reservePct}% רזרבה)`;
-      document.getElementById('stat-reserve').className = reservePct < 20 ? 'text-amber-600 font-semibold mr-1' : 'text-emerald-600 font-semibold mr-1';
-      document.getElementById('stat-components').textContent = state.components.length;
-      document.getElementById('stat-wires').textContent = `${state.wires.length} קווים`;
-
-      const p = calcPhaseLoads();
-      document.getElementById('phase-balance-mini').innerHTML = `
-        <span class="text-slate-500 font-medium">איזון פאזות:</span>
-        <span class="px-2 py-0.5 rounded bg-amber-900/10 text-amber-900 font-bold">L1: ${p.L1}A</span>
-        <span class="px-2 py-0.5 rounded bg-slate-800/10 text-slate-900 font-bold">L2: ${p.L2}A</span>
-        <span class="px-2 py-0.5 rounded bg-slate-400/20 text-slate-700 font-bold">L3: ${p.L3}A</span>
-        ${p.imbalance ? `<span class="text-rose-600 font-bold">⚠ חוסר איזון</span>` : ''}
-      `;
-    }
-
-    function renderInspector() {
-      const el = document.getElementById('inspector-content');
-
-      if (state.inspectorTab === 'props') {
-        if (state.selectedWireId) {
-          const w = state.wires.find(x => x.id === state.selectedWireId);
-          const col = WIRE_COLORS.find(c => c.id === w.colorId) || WIRE_COLORS[0];
-          el.innerHTML = `
-            <div class="space-y-3 text-xs">
-              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <div class="font-bold text-slate-800 text-sm mb-1">קו חיווט נבחר</div>
-                <div class="flex items-center gap-2 mt-2">
-                  <span class="w-4 h-4 rounded-full" style="background:${col.hex};"></span>
-                  <span class="font-semibold">${col.name}</span>
-                </div>
-                <div class="mt-2 text-slate-600">חתך מוליך: <strong>${w.section} ממ"ר</strong></div>
-              </div>
-              <button onclick="deleteSelectedWire()" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold">מחק קו חיווט</button>
-            </div>
-          `;
-          return;
-        }
-
-        const comp = state.components.find(c => c.uid === state.selectedCompId);
-        if (!comp) {
-          el.innerHTML = `
-            <div class="text-center py-10 text-slate-400 text-xs space-y-2">
-              <div class="text-3xl">⚡</div>
-              <div class="font-semibold text-slate-600">לא נבחר רכיב</div>
-              <div>לחץ על רכיב בלוח כדי לערוך את מאפייניו, להזיז אותו או למחוק אותו.</div>
-            </div>
-          `;
-          return;
-        }
-
-        const def = getDef(comp.defId);
-        let rowOpts = '';
-        for (let r = 0; r < state.rows; r++) {
-          rowOpts += `<option value="${r}" ${comp.row === r ? 'selected' : ''}>שורה ${r + 1}</option>`;
-        }
-
-        el.innerHTML = `
-          <div class="space-y-3 text-xs">
-            <div class="p-3 rounded-xl bg-sky-50 border border-sky-200">
-              <div class="font-bold text-sky-900 text-sm">${def.name}</div>
-              <div class="text-sky-700 mt-0.5">רוחב: ${def.modules} מודולים • שורה ${comp.row + 1}</div>
-            </div>
-
-            <!-- Position & Actions -->
-            <div class="grid grid-cols-4 gap-1.5">
-              <button onclick="moveComponent(-1)" class="py-2 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">→ ימינה</button>
-              <button onclick="moveComponent(1)" class="py-2 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">שמאלה ←</button>
-              <button onclick="duplicateSelectedComponent()" class="py-2 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold text-slate-700">שכפל</button>
-              <button onclick="deleteSelectedComponent()" class="py-2 rounded-lg bg-rose-100 hover:bg-rose-200 font-bold text-rose-700">מחק</button>
-            </div>
-
-            <div>
-              <label class="block font-semibold text-slate-600 mb-1">שם מעגל / תיוג</label>
-              <input type="text" value="${comp.label}" oninput="updateCompProp('label', this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-2" />
-            </div>
-
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block font-semibold text-slate-600 mb-1">זרם נקוב (A)</label>
-                <select onchange="updateCompProp('amps', this.value)" class="w-full border border-slate-300 rounded-lg px-2 py-2 bg-white">
-                  ${[0,6,10,16,20,25,32,40,63].map(a => `<option value="${a}" ${comp.amps == a ? 'selected' : ''}>${a}A</option>`).join('')}
-                </select>
-              </div>
-              <div>
-                <label class="block font-semibold text-slate-600 mb-1">אופיין / דגם</label>
-                <input type="text" value="${comp.curve}" oninput="updateCompProp('curve', this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-2" />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block font-semibold text-slate-600 mb-1">שיוך פאזה</label>
-                <select onchange="updateCompProp('phase', this.value)" class="w-full border border-slate-300 rounded-lg px-2 py-2 bg-white">
-                  ${['L1','L2','L3','3P','פיקוד'].map(p => `<option value="${p}" ${comp.phase === p ? 'selected' : ''}>${p}</option>`).join('')}
-                </select>
-              </div>
-              <div>
-                <label class="block font-semibold text-slate-600 mb-1">עומס משוער (A)</label>
-                <input type="number" min="0" max="63" value="${comp.loadAmps || 0}" oninput="updateCompProp('loadAmps', this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-2" />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block font-semibold text-slate-600 mb-1">העבר לשורה</label>
-                <select onchange="moveComponentRow(Number(this.value))" class="w-full border border-slate-300 rounded-lg px-2 py-2 bg-white">${rowOpts}</select>
-              </div>
-              <div>
-                <label class="block font-semibold text-slate-600 mb-1">מתח פיקוד</label>
-                <select onchange="updateCompProp('voltage', this.value)" class="w-full border border-slate-300 rounded-lg px-2 py-2 bg-white">
-                  ${['230V AC','400V AC','24V AC','24V DC'].map(v => `<option value="${v}" ${comp.voltage === v ? 'selected' : ''}>${v}</option>`).join('')}
-                </select>
-              </div>
-            </div>
-
-            <div>
-              <label class="block font-semibold text-slate-600 mb-1">הערות</label>
-              <textarea rows="2" oninput="updateCompProp('notes', this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5">${comp.notes || ''}</textarea>
-            </div>
-          </div>
-        `;
-      } else if (state.inspectorTab === 'legend') {
-        const p = calcPhaseLoads();
-        const sorted = [...state.components].sort((a, b) => a.row - b.row || a.col - b.col);
-        el.innerHTML = `
-          <div class="space-y-4 text-xs">
-            <!-- Phase Balance Card -->
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-              <div class="font-bold text-slate-800 flex items-center justify-between">
-                <span>איזון עומסים בין פאזות</span>
-                ${p.imbalance ? '<span class="text-rose-600">⚠ חוסר איזון</span>' : '<span class="text-emerald-600">✓ מאוזן</span>'}
-              </div>
-              ${[['L1', p.L1, '#8B4513'], ['L2', p.L2, '#1E293B'], ['L3', p.L3, '#64748B']].map(([name, val, hex]) => `
-                <div>
-                  <div class="flex justify-between mb-0.5 font-semibold"><span>${name}</span><span>${val}A</span></div>
-                  <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
-                    <div class="h-full rounded-full" style="width:${Math.min(100, (val / p.max) * 100)}%; background:${hex};"></div>
-                  </div>
-                </div>
-              `).join('')}
-            </div>
-
-            <!-- Circuit Legend Table -->
-            <div>
-              <div class="flex items-center justify-between mb-2">
-                <h4 class="font-bold text-slate-800">מקרא מעגלים (${sorted.length})</h4>
-                <button onclick="openModal('pdf-modal')" class="text-sky-600 font-bold hover:underline">ייצוא PDF</button>
-              </div>
-              <div class="border border-slate-200 rounded-xl overflow-hidden">
-                <table class="w-full text-right border-collapse">
-                  <thead class="bg-slate-100 text-slate-600">
-                    <tr><th class="p-1.5">ש'</th><th class="p-1.5">מעגל</th><th class="p-1.5">זרם</th><th class="p-1.5">פאזה</th></tr>
-                  </thead>
-                  <tbody class="divide-y divide-slate-100">
-                    ${sorted.map(c => `
-                      <tr onclick="state.selectedCompId='${c.uid}'; setInspectorTab('props'); renderBoard();" class="hover:bg-sky-50 cursor-pointer">
-                        <td class="p-1.5 font-bold text-slate-500">${c.row + 1}</td>
-                        <td class="p-1.5 font-semibold text-slate-800">${c.label}</td>
-                        <td class="p-1.5">${c.amps ? c.amps + 'A' : '-'}</td>
-                        <td class="p-1.5">${c.phase}</td>
-                      </tr>
-                    `).join('')}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        `;
-      } else {
-        // BOM (Bill of Materials)
-        const counts = {};
-        state.components.forEach(c => {
-          const def = getDef(c.defId);
-          counts[def.name] = (counts[def.name] || 0) + 1;
-        });
-        el.innerHTML = `
-          <div class="space-y-3 text-xs">
-            <div class="font-bold text-slate-800">כתב כמויות אוטומטי (BOM)</div>
-            <div class="border border-slate-200 rounded-xl overflow-hidden">
-              <table class="w-full text-right border-collapse">
-                <thead class="bg-slate-100 text-slate-600">
-                  <tr><th class="p-2">פריט / רכיב</th><th class="p-2 text-center">כמות</th></tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                  <tr><td class="p-2 font-semibold">ארון לוח חשמל ${state.rows}×${state.cols} מודולים</td><td class="p-2 text-center font-bold">1</td></tr>
-                  ${Object.entries(counts).map(([name, qty]) => `
-                    <tr><td class="p-2 text-slate-700">${name}</td><td class="p-2 text-center font-bold text-sky-700">${qty}</td></tr>
-                  `).join('')}
-                  <tr><td class="p-2 text-slate-600">חיווט פנימי (מספר גישורים/קווים)</td><td class="p-2 text-center font-bold">${state.wires.length}</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        `;
-      }
-    }
-
-    function renderAll() {
-      runSimulation();
-      renderLibraryRowPills();
-      renderBoard();
-      renderStats();
-      renderInspector();
-    }
-
-    // =========================================================================
-    // 10. READY-MADE TEMPLATES (3 PROFESSIONAL TEMPLATES)
-    // =========================================================================
-    function loadTemplate(tplId) {
-      state.components = [];
-      state.wires = [];
-      state.selectedCompId = null;
-      state.selectedWireId = null;
-      state.simMode = false;
-      state.wiringMode = false;
-      document.getElementById('sim-toolbar').classList.add('hidden');
-      document.getElementById('wiring-toolbar').classList.add('hidden');
-
-      const add = (uid, defId, row, col, label, phase, loadAmps = 0, extra = {}) => {
-        const def = getDef(defId);
-        state.components.push({
-          uid, defId, row, col, label,
-          amps: extra.amps ?? def.amps,
-          curve: extra.curve ?? def.curve,
-          phase: phase ?? def.phase,
-          loadAmps,
-          voltage: def.voltage || '230V AC',
-          notes: extra.notes || '',
-          simOn: extra.simOn ?? ['main', 'rcd', 'mcb', 'rcbo', 'phase_monitor'].includes(def.type),
-          simSelector: extra.simSelector ?? 1,
-          simTripped: false
-        });
-      };
-
-      const wire = (from, to, colorId, section = '2.5') => {
-        state.wires.push({ id: nextUid('w'), from, to, colorId, section });
-      };
-
-      if (tplId === 'pump_control') {
-        state.projectName = 'לוח פיקוד משאבה (Start/Stop)';
-        state.rows = 2;
-        state.cols = 18;
-
-        // Row 0: Power & Control Supply
-        add('c_main', 'main_3p', 0, 0, 'מפסק ראשי 3P', '3P', 0);
-        add('c_pmon', 'phase_mon', 0, 3, 'בקר פאזות', '3P', 0);
-        add('c_cmcb', 'mcb_1p_10', 0, 6, 'מא"ז פיקוד', 'L1', 1);
-        add('c_cont', 'cont_3p', 0, 8, 'מגען משאבה K1', '3P', 12);
-        add('c_ol',   'overload', 0, 12, 'ממסר תרמי OL', '3P', 0);
-
-        // Row 1: HMI Pushbuttons & Indicator LEDs
-        add('c_stop',  'btn_stop', 1, 0, 'עצירה STOP', 'פיקוד', 0, { simOn: false });
-        add('c_start', 'btn_start', 1, 2, 'הפעלה START', 'פיקוד', 0, { simOn: false });
-        add('c_led_g', 'led_green', 1, 4, 'נורת עבודה', 'פיקוד', 0);
-        add('c_led_r', 'led_red', 1, 6, 'נורת תקלה', 'פיקוד', 0);
-        add('c_meter', 'meter_va', 1, 9, 'מד מתח/זרם', 'L1', 0);
-
-        // Power Wiring
-        wire('c_main:bot:2', 'c_cont:top:1', 'L1', '6');
-        wire('c_main:bot:4', 'c_cont:top:3', 'L2', '6');
-        wire('c_main:bot:6', 'c_cont:top:5', 'L3', '6');
-        wire('c_main:bot:2', 'c_cmcb:top:1', 'L1', '2.5');
-        wire('c_cont:bot:2', 'c_ol:top:1', 'L1', '4');
-        wire('c_cont:bot:4', 'c_ol:top:3', 'L2', '4');
-        wire('c_cont:bot:6', 'c_ol:top:5', 'L3', '4');
-
-        // Control Circuit Wiring (Start/Stop + Latching + Run/Fault LEDs)
-        wire('c_cmcb:bot:2', 'c_ol:top:95', 'C1', '1.5');
-        wire('c_ol:bot:96', 'c_stop:top:11', 'C1', '1.5');
-        wire('c_stop:bot:12', 'c_start:top:13', 'C1', '1.5');
-        wire('c_stop:bot:12', 'c_cont:top:13', 'C1', '1.5'); // Self-holding NO
-        wire('c_start:bot:14', 'c_cont:top:A1', 'C2', '1.5');
-        wire('c_cont:bot:14', 'c_cont:top:A1', 'C2', '1.5');
-        wire('c_cont:top:A1', 'c_led_g:top:X1', 'C2', '1.5'); // Run LED
-        wire('c_ol:bot:98', 'c_led_r:top:X1', 'C1', '1.5');   // Fault LED
-        wire('c_cont:bot:A2', 'bus:N:1', 'N', '1.5');
-        wire('c_led_g:bot:X2', 'bus:N:2', 'N', '1.5');
-        wire('c_led_r:bot:X2', 'bus:N:3', 'N', '1.5');
-      } else if (tplId === 'residential_3p') {
-        state.projectName = 'לוח דירתי תלת-פאזי';
-        state.rows = 2;
-        state.cols = 18;
-
-        add('r_main', 'main_3p', 0, 0, 'ראשי 3x40A', '3P', 0);
-        add('r_rcd',  'rcd_4p',  0, 3, 'פחת 40A/30mA', '3P', 0);
-        add('r_spd',  'spd_4p',  0, 7, 'מגן ברקים', '3P', 0);
-        add('r_led',  'led_3p',  0, 11, 'נורות פאזה', '3P', 0);
-        add('r_shab', 'shabbat_a', 0, 13, 'שעון דוד', 'L1', 0, { simOn: true });
-        add('r_cont', 'cont_2p', 0, 15, 'מגען דוד', 'L1', 12);
-
-        add('r_m1', 'mcb_1p_10', 1, 0, 'תאורה סלון', 'L1', 4);
-        add('r_m2', 'mcb_1p_10', 1, 1, 'תאורה חדרים', 'L2', 3);
-        add('r_m3', 'mcb_1p_16', 1, 2, 'שקעים מטבח', 'L1', 10);
-        add('r_m4', 'mcb_1p_16', 1, 3, 'מדיח כלים', 'L2', 10);
-        add('r_m5', 'mcb_1p_16', 1, 4, 'מכונת כביסה', 'L3', 10);
-        add('r_m6', 'mcb_1p_20', 1, 5, 'מזגן סלון', 'L2', 12);
-        add('r_m7', 'mcb_1p_20', 1, 6, 'דוד שמש', 'L1', 12);
-        add('r_m8', 'mcb_3p_16', 1, 8, 'כיריים אינדוקציה', '3P', 10);
-        add('r_sock', 'din_sock', 1, 13, 'שקע שירות', 'L3', 0);
-
-        wire('r_main:bot:2', 'r_rcd:top:1', 'L1', '10');
-        wire('r_main:bot:4', 'r_rcd:top:3', 'L2', '10');
-        wire('r_main:bot:6', 'r_rcd:top:5', 'L3', '10');
-        wire('r_rcd:top:N', 'bus:N:1', 'N', '10');
-        wire('r_spd:bot:PE', 'bus:PE:1', 'PE', '6');
-        wire('r_rcd:bot:2', 'r_m1:top:1', 'L1', '4');
-        wire('r_rcd:bot:4', 'r_m2:top:1', 'L2', '4');
-        wire('r_rcd:bot:6', 'r_m5:top:1', 'L3', '4');
-      } else {
-        state.projectName = 'לוח תאורה מסחרי אוטומטי';
-        state.rows = 2;
-        state.cols = 18;
-
-        add('l_main', 'main_3p', 0, 0, 'ראשי תאורה', '3P', 0);
-        add('l_rcd',  'rcd_4p', 0, 3, 'פחת תאורה', '3P', 0);
-        add('l_astro','shabbat_d', 0, 7, 'שעון אסטרונומי', 'פיקוד', 0, { simOn: true });
-        add('l_sel',  'selector', 0, 9, 'בורר 1-0-2', 'פיקוד', 0, { simSelector: 1 });
-        add('l_c1',   'cont_3p', 0, 11, 'מגען אולם K1', '3P', 14);
-        add('l_c2',   'cont_3p', 0, 14, 'מגען חוץ K2', '3P', 10);
-
-        add('l_cmcb', 'mcb_1p_10', 1, 0, 'מא"ז פיקוד', 'L1', 1);
-        add('l_m1',   'mcb_1p_10', 1, 2, 'תאורה אולם א', 'L1', 8);
-        add('l_m2',   'mcb_1p_10', 1, 3, 'תאורה אולם ב', 'L2', 8);
-        add('l_m3',   'mcb_1p_10', 1, 4, 'תאורת שילוט', 'L3', 6);
-        add('l_led1', 'led_green', 1, 6, 'חיווי תאורה', 'פיקוד', 0);
-
-        wire('l_main:bot:2', 'l_rcd:top:1', 'L1', '6');
-        wire('l_rcd:bot:2', 'l_cmcb:top:1', 'L1', '2.5');
-        wire('l_cmcb:bot:2', 'l_sel:top:C', 'C1', '1.5');
-        wire('l_sel:bot:1', 'l_c1:top:A1', 'C2', '1.5');
-        wire('l_sel:bot:1', 'l_c2:top:A1', 'C2', '1.5');
-        wire('l_c1:top:A1', 'l_led1:top:X1', 'C2', '1.5');
-        wire('l_c1:bot:A2', 'bus:N:1', 'N', '1.5');
-        wire('l_c2:bot:A2', 'bus:N:2', 'N', '1.5');
-        wire('l_led1:bot:X2', 'bus:N:3', 'N', '1.5');
-      }
-
-      closeModal('projects-modal');
-      pushHistory();
-      renderAll();
-      showToast(`נטענה תבנית: ${state.projectName}`);
-    }
-
-    // =========================================================================
-    // 11. LOCALSTORAGE PROJECT MANAGER & JSON IMPORT/EXPORT
-    // =========================================================================
-    const STORAGE_KEY = 'luach_studio_pro_projects_v1';
-
-    function getSavedProjects() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
-      catch { return []; }
-    }
-
-    function saveCurrentProject() {
-      const nameInput = document.getElementById('save-project-name');
-      const name = (nameInput.value || state.projectName).trim() || 'לוח ללא שם';
-      state.projectName = name;
-
-      const list = getSavedProjects();
-      const idx = list.findIndex(p => p.projectName === name);
-      const record = {
-        projectName: name,
-        updatedAt: new Date().toLocaleDateString('he-IL'),
-        rows: state.rows,
-        cols: state.cols,
-        components: state.components,
-        wires: state.wires
-      };
-      if (idx >= 0) list[idx] = record;
-      else list.unshift(record);
-
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-      renderSavedProjectsList();
-      renderBoard();
-      showToast(`הפרויקט "${name}" נשמר במכשיר`);
-    }
-
-    function loadSavedProject(index) {
-      const list = getSavedProjects();
-      const p = list[index];
-      if (!p) return;
-      state.projectName = p.projectName;
-      state.rows = p.rows;
-      state.cols = p.cols;
-      state.components = p.components || [];
-      state.wires = p.wires || [];
-      state.selectedCompId = null;
-      state.selectedWireId = null;
-      closeModal('projects-modal');
-      pushHistory();
-      renderAll();
-      showToast(`נטען פרויקט: ${p.projectName}`);
-    }
-
-    function deleteSavedProject(index) {
-      const list = getSavedProjects();
-      list.splice(index, 1);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-      renderSavedProjectsList();
-      showToast('הפרויקט נמחק');
-    }
-
-    function createNewBlankProject() {
-      state.projectName = 'לוח חשמל חדש';
-      state.rows = 2;
-      state.cols = 18;
-      state.components = [];
-      state.wires = [];
-      state.selectedCompId = null;
-      state.selectedWireId = null;
-      closeModal('projects-modal');
-      pushHistory();
-      renderAll();
-      showToast('נוצר לוח ריק חדש');
-    }
-
-    function renderSavedProjectsList() {
-      const list = getSavedProjects();
-      const el = document.getElementById('saved-projects-list');
-      if (!list.length) {
-        el.innerHTML = `<div class="text-xs text-slate-400 text-center py-3 bg-slate-50 rounded-xl border border-dashed border-slate-200">עדיין אין פרויקטים שמורים במכשיר</div>`;
-        return;
-      }
-      el.innerHTML = list.map((p, i) => `
-        <div class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 bg-slate-50">
+      </div>
+    </section>
+
+    <!-- VIEW 2: SINGLE LINE DIAGRAM (SLD) -->
+    <section id="view-sld" class="hidden w-full h-full flex flex-col bg-slate-100 text-slate-900">
+      <div class="bg-white border-b border-slate-200 px-3 py-2 flex items-center justify-between gap-2 shrink-0 text-xs">
+        <div>
+          <div class="font-bold text-slate-900 text-sm">שרטוט חד-קווי תקני (IEC 60617)</div>
+          <div class="text-slate-500 text-[11px]">נוצר אוטומטית מהרכיבים בלוח — כולל זרמים, פאזות וחתכי מוליכים</div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="sldZoom(-0.15)" class="w-7 h-7 rounded-lg bg-slate-100 font-bold">-</button>
+          <button onclick="sldZoom(0.15)" class="w-7 h-7 rounded-lg bg-slate-100 font-bold">+</button>
+          <button onclick="printFullReport()" class="px-3 h-7 rounded-lg bg-sky-600 text-white font-semibold">PDF / הדפסה</button>
+        </div>
+      </div>
+      <div class="flex-1 overflow-auto scroll-thin p-3 bg-slate-50">
+        <div id="sld-container" class="bg-white border border-slate-300 rounded-xl shadow-sm p-3 inline-block min-w-full" style="transform-origin: top right;"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: CONTROL SCHEME -->
+    <section id="view-control" class="hidden w-full h-full flex flex-col bg-slate-100 text-slate-900">
+      <div class="bg-white border-b border-slate-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0 text-xs">
+        <div>
+          <div class="font-bold text-slate-900 text-sm">שרטוט פיקוד עקרוני (Control Scheme)</div>
+          <div class="text-slate-500 text-[11px]">מעגל פיקוד 230V AC אינטראקטיבי — לחץ "הדמיה" לבדיקת ענפים בזמן אמת</div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="printFullReport()" class="px-3 h-7 rounded-lg bg-indigo-600 text-white font-semibold">PDF / הדפסה</button>
+        </div>
+      </div>
+      <div id="control-interactive-bar" class="bg-slate-800 text-white px-3 py-2 flex flex-wrap items-center gap-2 shrink-0 text-xs"></div>
+      <div class="flex-1 overflow-auto scroll-thin p-3 bg-slate-50">
+        <div id="control-container" class="bg-white border border-slate-300 rounded-xl shadow-sm p-3 inline-block min-w-full"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: SCHEDULE / BOM / PDF -->
+    <section id="view-report" class="hidden w-full h-full overflow-auto scroll-thin bg-slate-100 text-slate-900 p-3 pb-16">
+      <div class="max-w-4xl mx-auto space-y-4">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div class="font-bold text-slate-800 text-xs">${p.projectName}</div>
-            <div class="text-[11px] text-slate-500">${p.components.length} רכיבים • עודכן ${p.updatedAt}</div>
+            <h2 class="font-extrabold text-base text-slate-900">מקרא מעגלים, איזון פאזות וייצוא PDF</h2>
+            <p class="text-xs text-slate-500">כולל חזית לוח, שרטוט חד-קווי, שרטוט פיקוד וכתב כמויות</p>
           </div>
-          <div class="flex gap-1.5">
-            <button onclick="loadSavedProject(${i})" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white text-xs font-semibold">פתח</button>
-            <button onclick="deleteSavedProject(${i})" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-semibold">מחק</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function exportProjectJSON() {
-      const data = JSON.stringify({
-        projectName: state.projectName,
-        rows: state.rows,
-        cols: state.cols,
-        components: state.components,
-        wires: state.wires
-      }, null, 2);
-      const blob = new Blob([data], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${state.projectName.replace(/\s+/g, '_')}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function importProjectJSON(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const data = JSON.parse(e.target.result);
-          state.projectName = data.projectName || 'פרויקט מיובא';
-          state.rows = data.rows || 2;
-          state.cols = data.cols || 18;
-          state.components = data.components || [];
-          state.wires = data.wires || [];
-          closeModal('projects-modal');
-          pushHistory();
-          renderAll();
-          showToast('הפרויקט יובא בהצלחה!');
-        } catch {
-          showToast('שגיאה בקריאת קובץ ה-JSON');
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    // =========================================================================
-    // 12. PRINT / PDF EXPORT GENERATOR
-    // =========================================================================
-    function generateAndPrintPDF() {
-      const proj = document.getElementById('pdf-project').value || state.projectName;
-      const client = document.getElementById('pdf-client').value || '-';
-      const elec = document.getElementById('pdf-electrician').value || '-';
-      const dateStr = document.getElementById('pdf-date').value || new Date().toLocaleDateString('he-IL');
-
-      const sorted = [...state.components].sort((a, b) => a.row - b.row || a.col - b.col);
-      const p = calcPhaseLoads();
-      const counts = {};
-      state.components.forEach(c => {
-        const def = getDef(c.defId);
-        counts[def.name] = (counts[def.name] || 0) + 1;
-      });
-
-      const boardClone = document.getElementById('enclosure-frame').outerHTML;
-
-      document.getElementById('print-sheet').innerHTML = `
-        <div class="border-b-2 border-slate-800 pb-3 mb-4 flex justify-between items-start">
-          <div>
-            <h1 class="text-2xl font-extrabold text-slate-900">${proj}</h1>
-            <p class="text-xs text-slate-600 mt-1">תוכנית לוח חשמל ופיקוד • לוח סטודיו פרו (IEC/EN)</p>
-          </div>
-          <div class="text-xs text-left space-y-0.5 text-slate-700">
-            <div><strong>לקוח / אתר:</strong> ${client}</div>
-            <div><strong>חשמלאי / מבצע:</strong> ${elec}</div>
-            <div><strong>תאריך:</strong> ${dateStr}</div>
+          <div class="flex items-center gap-2">
+            <button onclick="exportJSON()" class="px-3 py-2 rounded-xl bg-slate-200 text-slate-800 font-bold text-xs">ייצוא גיבוי JSON</button>
+            <button onclick="printFullReport()" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-bold text-xs">הדפסה / שמור כ-PDF</button>
           </div>
         </div>
 
-        <!-- Visual Board Diagram -->
-        <div class="mb-5 print-break-avoid flex justify-center overflow-hidden" style="zoom: 0.72;">
-          ${boardClone}
+        <!-- Phase Balance -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+          <h3 class="font-bold text-sm mb-3">איזון עומסים בין פאזות (A)</h3>
+          <div id="phase-balance-box" class="grid grid-cols-3 gap-3 text-center"></div>
         </div>
 
-        <!-- Circuit Legend Table -->
-        <div class="mb-5 print-break-avoid">
-          <h2 class="font-bold text-sm bg-slate-100 px-3 py-1.5 rounded mb-2 border border-slate-300">מקרא מעגלים ורכיבים</h2>
-          <table class="w-full text-xs border-collapse border border-slate-300 text-right">
-            <thead class="bg-slate-50">
-              <tr>
-                <th class="border border-slate-300 p-1.5">שורה</th>
-                <th class="border border-slate-300 p-1.5">תיוג / מעגל</th>
-                <th class="border border-slate-300 p-1.5">סוג רכיב</th>
-                <th class="border border-slate-300 p-1.5">זרם / אופיין</th>
-                <th class="border border-slate-300 p-1.5">פאזה</th>
-                <th class="border border-slate-300 p-1.5">הערות</th>
+        <!-- Circuit Table -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 overflow-x-auto">
+          <h3 class="font-bold text-sm mb-3">טבלת מקרא מעגלים ורכיבים</h3>
+          <table class="w-full text-xs text-right border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b">
+                <th class="p-2">תג</th><th class="p-2">תיאור מעגל</th><th class="p-2">סוג רכיב</th><th class="p-2">זרם/אופיין</th><th class="p-2">פאזה</th><th class="p-2">חתך</th><th class="p-2">שורה</th>
               </tr>
             </thead>
-            <tbody>
-              ${sorted.map(c => {
-                const def = getDef(c.defId);
-                return `
-                  <tr>
-                    <td class="border border-slate-300 p-1.5 text-center">${c.row + 1}</td>
-                    <td class="border border-slate-300 p-1.5 font-bold">${c.label}</td>
-                    <td class="border border-slate-300 p-1.5">${def.name}</td>
-                    <td class="border border-slate-300 p-1.5">${c.amps ? c.amps + 'A ' + c.curve : c.curve}</td>
-                    <td class="border border-slate-300 p-1.5">${c.phase}</td>
-                    <td class="border border-slate-300 p-1.5">${c.notes || ''}</td>
-                  </tr>
-                `;
-              }).join('')}
-            </tbody>
+            <tbody id="schedule-tbody"></tbody>
           </table>
         </div>
 
-        <!-- Phase Balance & BOM -->
-        <div class="grid grid-cols-2 gap-4 print-break-avoid text-xs">
-          <div class="border border-slate-300 rounded p-3">
-            <h3 class="font-bold mb-2">סיכום איזון פאזות</h3>
-            <div>פאזה L1: <strong>${p.L1}A</strong></div>
-            <div>פאזה L2: <strong>${p.L2}A</strong></div>
-            <div>פאזה L3: <strong>${p.L3}A</strong></div>
-            <div class="mt-2 pt-2 border-t border-slate-200">מודולים: <strong>${state.components.reduce((s,c)=>s+getDef(c.defId).modules,0)} / ${state.rows * state.cols}</strong></div>
+        <!-- BOM -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+          <h3 class="font-bold text-sm mb-3">כתב כמויות (BOM)</h3>
+          <div id="bom-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DRAWER: COMPONENT LIBRARY -->
+    <div id="drawer-components" class="hidden absolute inset-x-0 bottom-0 top-8 bg-white text-slate-900 rounded-t-3xl shadow-2xl z-30 flex flex-col border-t border-slate-200">
+      <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <div class="font-extrabold text-sm">הוספת רכיב לשורה פעילה (<span id="lib-active-row">1</span>)</div>
+          <div class="text-[11px] text-slate-500">הקש על רכיב להוספה מיידית לפס ה-DIN</div>
+        </div>
+        <button onclick="closeDrawers()" class="w-8 h-8 rounded-full bg-slate-100 font-bold text-slate-600">✕</button>
+      </div>
+      <div class="px-4 py-2 border-b border-slate-100">
+        <input id="lib-search" oninput="renderLibrary()" type="text" placeholder="חיפוש רכיב (מא&quot;ז, פחת, מגען, לחצן, שעון...)" class="w-full bg-slate-100 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-sky-500" />
+      </div>
+      <div id="lib-grid" class="flex-1 overflow-auto p-3 space-y-4"></div>
+    </div>
+
+    <!-- DRAWER: PROPERTIES -->
+    <div id="drawer-props" class="hidden absolute inset-x-0 bottom-0 max-h-[75%] bg-white text-slate-900 rounded-t-3xl shadow-2xl z-30 flex flex-col border-t border-slate-200">
+      <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+        <div class="font-extrabold text-sm">מאפייני רכיב</div>
+        <button onclick="closeDrawers()" class="w-8 h-8 rounded-full bg-slate-100 font-bold text-slate-600">✕</button>
+      </div>
+      <div id="props-content" class="flex-1 overflow-auto p-4 text-xs"></div>
+    </div>
+  </main>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="safe-bottom bg-white text-slate-600 border-t border-slate-200 grid grid-cols-6 shrink-0 z-40">
+    <button onclick="switchTab('panel')" id="nav-panel" class="py-2 flex flex-col items-center gap-0.5 text-sky-600 font-bold">
+      <span class="text-lg leading-none">☰</span><span class="text-[10px]">לוח</span>
+    </button>
+    <button onclick="openDrawer('components')" id="nav-components" class="py-2 flex flex-col items-center gap-0.5">
+      <span class="text-lg leading-none">＋</span><span class="text-[10px]">רכיבים</span>
+    </button>
+    <button onclick="toggleWireMode()" id="nav-wire" class="py-2 flex flex-col items-center gap-0.5">
+      <span class="text-lg leading-none">⟋</span><span class="text-[10px]">חיווט</span>
+    </button>
+    <button onclick="switchTab('sld')" id="nav-sld" class="py-2 flex flex-col items-center gap-0.5">
+      <span class="text-lg leading-none">⑂</span><span class="text-[10px]">חד-קווי</span>
+    </button>
+    <button onclick="switchTab('control')" id="nav-control" class="py-2 flex flex-col items-center gap-0.5">
+      <span class="text-lg leading-none">⚡</span><span class="text-[10px]">פיקוד</span>
+    </button>
+    <button onclick="switchTab('report')" id="nav-report" class="py-2 flex flex-col items-center gap-0.5">
+      <span class="text-lg leading-none">📄</span><span class="text-[10px]">מקרא/PDF</span>
+    </button>
+  </nav>
+</div>
+
+<!-- PROJECTS & TEMPLATES MODAL -->
+<div id="projects-modal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+  <div class="bg-white text-slate-900 rounded-3xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+    <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+      <h2 class="font-extrabold text-base">פרויקטים ותבניות מוכנות</h2>
+      <button onclick="closeProjectsModal()" class="w-8 h-8 rounded-full bg-slate-100 font-bold text-slate-600">✕</button>
+    </div>
+    <div class="p-4 overflow-auto space-y-4 text-xs">
+      <!-- NEW BLANK PANEL -->
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="createBlankPanel()" class="p-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-center shadow-sm">
+          ＋ לוח ריק חדש
+        </button>
+        <button onclick="clearCurrentPanel()" class="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 font-bold text-center">
+          🗑 נקה לוח נוכחי
+        </button>
+      </div>
+
+      <div>
+        <div class="font-bold text-slate-500 mb-2">תבניות מוכנות לטעינה מיידית</div>
+        <div class="space-y-2">
+          <div class="p-3 rounded-2xl border border-emerald-200 bg-emerald-50/60 flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-sm text-slate-900">לוח פיקוד משאבה (Start / Stop)</div>
+              <div class="text-slate-600">מגען תלת-פאזי, תרמי, לחצני הפעלה/עצירה, נורות חיווי ומד V/A</div>
+            </div>
+            <button onclick="loadTemplate('pump')" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white font-bold shrink-0">טען</button>
           </div>
-          <div class="border border-slate-300 rounded p-3">
-            <h3 class="font-bold mb-2">כתב כמויות (BOM)</h3>
-            ${Object.entries(counts).map(([n, q]) => `<div class="flex justify-between"><span>${n}</span><strong>×${q}</strong></div>`).join('')}
+          <div class="p-3 rounded-2xl border border-sky-200 bg-sky-50/60 flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-sm text-slate-900">לוח דירתי תלת-פאזי</div>
+              <div class="text-slate-600">ראשי 3x25A, פחת 4P, מגן ברקים, מא"זים מאוזנים, שעון ומגען לדוד</div>
+            </div>
+            <button onclick="loadTemplate('home')" class="px-3.5 py-2 rounded-xl bg-sky-600 text-white font-bold shrink-0">טען</button>
+          </div>
+          <div class="p-3 rounded-2xl border border-indigo-200 bg-indigo-50/60 flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-sm text-slate-900">לוח תאורה מסחרי אוטומטי</div>
+              <div class="text-slate-600">שעון אסטרונומי, בורר 1-0-2, 2 מגענים ונורות סימון</div>
+            </div>
+            <button onclick="loadTemplate('lighting')" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white font-bold shrink-0">טען</button>
           </div>
         </div>
-      `;
+      </div>
 
-      closeModal('pdf-modal');
-      setTimeout(() => window.print(), 250);
-    }
+      <div>
+        <div class="font-bold text-slate-500 mb-2">פרויקטים שמורים במכשיר</div>
+        <div id="saved-projects-list" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+</div>
 
-    // =========================================================================
-    // 13. MODALS, TOAST & INITIALIZATION
-    // =========================================================================
-    function openModal(id) {
-      if (id === 'projects-modal') {
-        document.getElementById('save-project-name').value = state.projectName;
-        renderSavedProjectsList();
-      }
-      if (id === 'pdf-modal') {
-        document.getElementById('pdf-project').value = state.projectName;
-        document.getElementById('pdf-date').value = new Date().toISOString().split('T')[0];
-      }
-      document.getElementById(id).classList.remove('hidden');
-    }
+<!-- PRINTABLE REPORT AREA -->
+<div id="print-area"></div>
 
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
-    }
+<script>
+const CATALOG = [
+  { type:'main_3p', cat:'הזנה והגנה', name:'מפסק ראשי 3P', tag:'Q0', mods:3, amps:25, curve:'C', phase:'3P', cable:'5x6', role:'main', termsTop:['1','3','5'], termsBot:['2','4','6'] },
+  { type:'main_1p', cat:'הזנה והגנה', name:'מפסק ראשי 1P', tag:'Q0', mods:1, amps:25, curve:'C', phase:'L1', cable:'3x4', role:'main', termsTop:['1'], termsBot:['2'] },
+  { type:'rcd_4p', cat:'הזנה והגנה', name:'פחת תלת-פאזי 4P', tag:'F0', mods:4, amps:40, curve:'30mA A', phase:'3P', cable:'5x6', role:'rcd', termsTop:['1','3','5','N'], termsBot:['2','4','6','N'] },
+  { type:'rcd_2p', cat:'הזנה והגנה', name:'פחת חד-פאזי 2P', tag:'F0', mods:2, amps:40, curve:'30mA A', phase:'L1', cable:'3x4', role:'rcd', termsTop:['1','N'], termsBot:['2','N'] },
+  { type:'spd_4p', cat:'הזנה והגנה', name:'מגן ברקים SPD 4P', tag:'SPD', mods:4, amps:40, curve:'T2', phase:'3P', cable:'1x6', role:'spd', termsTop:['L1','L2','L3','N'], termsBot:['PE'] },
+  { type:'mcb_1p_10', cat:'מא"זים', name:'מא"ז 1P 10A', tag:'F', mods:1, amps:10, curve:'C', phase:'L1', cable:'3x1.5', role:'mcb', termsTop:['1'], termsBot:['2'] },
+  { type:'mcb_1p_16', cat:'מא"זים', name:'מא"ז 1P 16A', tag:'F', mods:1, amps:16, curve:'C', phase:'L2', cable:'3x2.5', role:'mcb', termsTop:['1'], termsBot:['2'] },
+  { type:'mcb_1p_20', cat:'מא"זים', name:'מא"ז 1P 20A', tag:'F', mods:1, amps:20, curve:'C', phase:'L3', cable:'3x2.5', role:'mcb', termsTop:['1'], termsBot:['2'] },
+  { type:'mcb_3p_16', cat:'מא"זים', name:'מא"ז 3P 16A', tag:'Q', mods:3, amps:16, curve:'C', phase:'3P', cable:'5x2.5', role:'mcb', termsTop:['1','3','5'], termsBot:['2','4','6'] },
+  { type:'rcbo_1p', cat:'מא"זים', name:'מא"ז משולב פחת RCBO', tag:'QF', mods:2, amps:16, curve:'C/30mA', phase:'L1', cable:'3x2.5', role:'rcbo', termsTop:['1','N'], termsBot:['2','N'] },
+  { type:'contactor_3p', cat:'פיקוד ובקרה', name:'מגען תלת-פאזי 3P', tag:'K1', mods:3, amps:25, curve:'AC3', phase:'3P', cable:'5x2.5', role:'contactor', termsTop:['1','3','5','13','A1'], termsBot:['2','4','6','14','A2'] },
+  { type:'contactor_2p', cat:'פיקוד ובקרה', name:'מגען דו-קוטבי 2P', tag:'K2', mods:2, amps:20, curve:'AC1', phase:'L1', cable:'3x2.5', role:'contactor', termsTop:['1','3','A1'], termsBot:['2','4','A2'] },
+  { type:'thermal', cat:'פיקוד ובקרה', name:'ממסר עומס יתר (תרמי)', tag:'FR1', mods:3, amps:12, curve:'9-13A', phase:'3P', cable:'5x2.5', role:'thermal', termsTop:['1','3','5','95'], termsBot:['2','4','6','96','98'] },
+  { type:'timer_shabbat', cat:'פיקוד ובקרה', name:'שעון שבת דיגיטלי', tag:'KT1', mods:2, amps:16, curve:'230V', phase:'L1', cable:'3x1.5', role:'timer', termsTop:['L','N'], termsBot:['15','18'] },
+  { type:'timer_astro', cat:'פיקוד ובקרה', name:'שעון אסטרונומי', tag:'KT2', mods:2, amps:16, curve:'230V', phase:'L1', cable:'3x1.5', role:'timer', termsTop:['L','N'], termsBot:['15','18'] },
+  { type:'btn_start', cat:'הפעלה ומדידה', name:'לחצן הפעלה START', tag:'S1', mods:1, amps:6, curve:'NO', phase:'L1', cable:'1x1.5', role:'start', termsTop:['3'], termsBot:['4'] },
+  { type:'btn_stop', cat:'הפעלה ומדידה', name:'לחצן עצירה STOP', tag:'S0', mods:1, amps:6, curve:'NC', phase:'L1', cable:'1x1.5', role:'stop', termsTop:['1'], termsBot:['2'] },
+  { type:'selector', cat:'הפעלה ומדידה', name:'בורר מצבים 1-0-2', tag:'SA1', mods:1, amps:10, curve:'1-0-2', phase:'L1', cable:'1x1.5', role:'selector', termsTop:['1','3'], termsBot:['2','4'] },
+  { type:'lamp_green', cat:'הפעלה ומדידה', name:'נורת עבודה ירוקה', tag:'H1', mods:1, amps:0, curve:'230V', phase:'L1', cable:'1x1.5', role:'lamp_run', termsTop:['X1'], termsBot:['X2'] },
+  { type:'lamp_red', cat:'הפעלה ומדידה', name:'נורת תקלה אדומה', tag:'H2', mods:1, amps:0, curve:'230V', phase:'L1', cable:'1x1.5', role:'lamp_fault', termsTop:['X1'], termsBot:['X2'] },
+  { type:'meter_va', cat:'הפעלה ומדידה', name:'מד מתח/זרם דיגיטלי', tag:'P1', mods:2, amps:63, curve:'V/A', phase:'L1', cable:'2x1.5', role:'meter', termsTop:['L','N'], termsBot:['IN','OUT'] }
+];
 
-    let toastTimer = null;
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
-    }
+const WIRE_COLORS = [
+  { id:'L1', label:'L1', color:'#92400e' },
+  { id:'L2', label:'L2', color:'#1e293b' },
+  { id:'L3', label:'L3', color:'#64748b' },
+  { id:'N',  label:'N',  color:'#2563eb' },
+  { id:'PE', label:'PE', color:'#16a34a' },
+  { id:'C1', label:'פיקוד 1', color:'#dc2626' },
+  { id:'C2', label:'פיקוד 2', color:'#ea580c' }
+];
 
-    window.addEventListener('resize', () => requestAnimationFrame(renderWiresSVG));
+let state = {
+  name: 'לוח פיקוד משאבה (Start/Stop)',
+  rows: 2,
+  mods: 18,
+  activeRow: 0,
+  components: [],
+  wires: []
+};
 
-    window.onload = () => {
-      renderWireColorPicker();
-      renderLibrary();
-      loadTemplate('pump_control'); // Start with the fully wired Start/Stop Pump Control template!
+let ui = {
+  tab: 'panel',
+  zoom: 0.85,
+  sldZoom: 1,
+  wireMode: false,
+  hideWires: false,
+  wireColor: '#dc2626',
+  pendingTerm: null,
+  selectedId: null,
+  simOn: false,
+  sim: { latched: false, fault: false, timerOn: true, selectorPos: 2 }
+};
+
+let historyStack = [], redoStack = [];
+const uid = () => 'c' + Math.random().toString(36).slice(2, 8);
+const getCat = (type) => CATALOG.find(c => c.type === type) || CATALOG[5];
+
+function pushHistory() {
+  historyStack.push(JSON.stringify(state));
+  if (historyStack.length > 30) historyStack.shift();
+  redoStack = [];
+}
+function undo() {
+  if (!historyStack.length) return;
+  redoStack.push(JSON.stringify(state));
+  state = JSON.parse(historyStack.pop());
+  renderAll();
+}
+function redo() {
+  if (!redoStack.length) return;
+  historyStack.push(JSON.stringify(state));
+  state = JSON.parse(redoStack.pop());
+  renderAll();
+}
+
+function makeComp(type, row, overrides={}) {
+  const tpl = getCat(type);
+  return {
+    id: overrides.id || uid(),
+    type,
+    row,
+    name: overrides.name || tpl.name,
+    tag: overrides.tag || tpl.tag,
+    amps: overrides.amps ?? tpl.amps,
+    curve: overrides.curve || tpl.curve,
+    phase: overrides.phase || tpl.phase,
+    cable: overrides.cable || tpl.cable,
+    on: overrides.on ?? true
+  };
+}
+
+function loadTemplate(key) {
+  pushHistory();
+  ui.sim = { latched: false, fault: false, timerOn: true, selectorPos: 2 };
+  if (key === 'pump') {
+    state = {
+      name: 'לוח פיקוד משאבה (Start / Stop)',
+      rows: 2, mods: 18, activeRow: 0,
+      components: [
+        makeComp('main_3p', 0, { id:'q0', name:'ראשי 3x25A', tag:'Q0', amps:25 }),
+        makeComp('mcb_1p_10', 0, { id:'f1', name:'מא"ז פיקוד', tag:'F1', amps:10, phase:'L1' }),
+        makeComp('contactor_3p', 0, { id:'k1', name:'מגען משאבה', tag:'K1', amps:25 }),
+        makeComp('thermal', 0, { id:'fr1', name:'תרמי משאבה', tag:'FR1', amps:12 }),
+        makeComp('btn_stop', 1, { id:'s0', name:'עצירה STOP', tag:'S0' }),
+        makeComp('btn_start', 1, { id:'s1', name:'הפעלה START', tag:'S1' }),
+        makeComp('lamp_green', 1, { id:'h1', name:'נורת עבודה', tag:'H1' }),
+        makeComp('lamp_red', 1, { id:'h2', name:'נורת תקלה', tag:'H2' }),
+        makeComp('meter_va', 1, { id:'p1', name:'מד מתח/זרם', tag:'P1' })
+      ],
+      wires: [
+        { id:'w1', from:'q0:2', to:'k1:1', color:'#92400e', gauge:'4' },
+        { id:'w2', from:'q0:4', to:'k1:3', color:'#1e293b', gauge:'4' },
+        { id:'w3', from:'q0:6', to:'k1:5', color:'#64748b', gauge:'4' },
+        { id:'w4', from:'q0:2', to:'f1:1', color:'#dc2626', gauge:'1.5' },
+        { id:'w5', from:'f1:2', to:'fr1:95', color:'#dc2626', gauge:'1.5' },
+        { id:'w6', from:'fr1:96', to:'s0:1', color:'#dc2626', gauge:'1.5' },
+        { id:'w7', from:'s0:2', to:'s1:3', color:'#dc2626', gauge:'1.5' },
+        { id:'w8', from:'s1:4', to:'k1:A1', color:'#ea580c', gauge:'1.5' },
+        { id:'w9', from:'k1:A2', to:'N:1', color:'#2563eb', gauge:'1.5' },
+        { id:'w10', from:'k1:14', to:'h1:X1', color:'#ea580c', gauge:'1.5' },
+        { id:'w11', from:'h1:X2', to:'N:2', color:'#2563eb', gauge:'1.5' },
+        { id:'w12', from:'fr1:98', to:'h2:X1', color:'#dc2626', gauge:'1.5' },
+        { id:'w13', from:'h2:X2', to:'N:3', color:'#2563eb', gauge:'1.5' }
+      ]
     };
-  </script>
-</body>
-</html>
+  } else if (key === 'home') {
+    state = {
+      name: 'לוח דירתי תלת-פאזי',
+      rows: 2, mods: 18, activeRow: 0,
+      components: [
+        makeComp('main_3p', 0, { id:'q0', name:'ראשי דירתי', tag:'Q0', amps:25 }),
+        makeComp('rcd_4p', 0, { id:'f0', name:'פחת ראשי 40A', tag:'F0', amps:40 }),
+        makeComp('spd_4p', 0, { id:'spd', name:'מגן ברקים', tag:'SPD', amps:40 }),
+        makeComp('mcb_1p_10', 1, { id:'f1', name:'תאורה סלון וחדרים', tag:'F1', amps:10, phase:'L1' }),
+        makeComp('mcb_1p_16', 1, { id:'f2', name:'שקעים סלון', tag:'F2', amps:16, phase:'L2' }),
+        makeComp('mcb_1p_16', 1, { id:'f3', name:'מקרר ותנור', tag:'F3', amps:16, phase:'L3' }),
+        makeComp('mcb_1p_16', 1, { id:'f4', name:'מכונת כביסה', tag:'F4', amps:16, phase:'L1' }),
+        makeComp('mcb_1p_20', 1, { id:'f5', name:'מזגן מיני מרכזי', tag:'F5', amps:20, phase:'L2' }),
+        makeComp('mcb_1p_16', 1, { id:'f6', name:'דוד שמש/חשמל', tag:'F6', amps:16, phase:'L3' }),
+        makeComp('timer_shabbat', 1, { id:'kt1', name:'שעון שבת דוד', tag:'KT1' }),
+        makeComp('contactor_2p', 1, { id:'k1', name:'מגען דוד 20A', tag:'K1', phase:'L3' })
+      ],
+      wires: [
+        { id:'w1', from:'q0:2', to:'f0:1', color:'#92400e', gauge:'6' },
+        { id:'w2', from:'q0:4', to:'f0:3', color:'#1e293b', gauge:'6' },
+        { id:'w3', from:'q0:6', to:'f0:5', color:'#64748b', gauge:'6' },
+        { id:'w4', from:'f0:N', to:'N:1', color:'#2563eb', gauge:'6' },
+        { id:'w5', from:'spd:PE', to:'PE:1', color:'#16a34a', gauge:'6' },
+        { id:'w6', from:'f6:2', to:'k1:1', color:'#64748b', gauge:'2.5' },
+        { id:'w7', from:'kt1:18', to:'k1:A1', color:'#dc2626', gauge:'1.5' },
+        { id:'w8', from:'k1:A2', to:'N:2', color:'#2563eb', gauge:'1.5' }
+      ]
+    };
+  } else {
+    state = {
+      name: 'לוח תאורה מסחרי אוטומטי',
+      rows: 2, mods: 18, activeRow: 0,
+      components: [
+        makeComp('main_3p', 0, { id:'q0', name:'ראשי תאורה', tag:'Q0', amps:25 }),
+        makeComp('rcd_4p', 0, { id:'f0', name:'פחת תאורה', tag:'F0', amps:40 }),
+        makeComp('mcb_1p_10', 0, { id:'f1', name:'מא"ז פיקוד', tag:'F1', amps:10, phase:'L1' }),
+        makeComp('timer_astro', 0, { id:'kt1', name:'שעון אסטרונומי', tag:'KT1' }),
+        makeComp('selector', 0, { id:'sa1', name:'בורר 1-0-2', tag:'SA1' }),
+        makeComp('contactor_3p', 1, { id:'k1', name:'מגען תאורה א', tag:'K1', amps:25 }),
+        makeComp('contactor_3p', 1, { id:'k2', name:'מגען תאורה ב', tag:'K2', amps:25 }),
+        makeComp('lamp_green', 1, { id:'h1', name:'תאורה פעילה', tag:'H1' })
+      ],
+      wires: [
+        { id:'w1', from:'q0:2', to:'f0:1', color:'#92400e', gauge:'4' },
+        { id:'w2', from:'f1:2', to:'sa1:1', color:'#dc2626', gauge:'1.5' },
+        { id:'w3', from:'kt1:18', to:'sa1:3', color:'#ea580c', gauge:'1.5' },
+        { id:'w4', from:'sa1:2', to:'k1:A1', color:'#ea580c', gauge:'1.5' },
+        { id:'w5', from:'k1:A1', to:'k2:A1', color:'#ea580c', gauge:'1.5' },
+        { id:'w6', from:'k1:A2', to:'N:1', color:'#2563eb', gauge:'1.5' },
+        { id:'w7', from:'k2:A2', to:'N:2', color:'#2563eb', gauge:'1.5' },
+        { id:'w8', from:'k1:14', to:'h1:X1', color:'#dc2626', gauge:'1.5' }
+      ]
+    };
+  }
+  closeProjectsModal();
+  renderAll();
+}
+
+function createBlankPanel() {
+  pushHistory();
+  state = { name: 'לוח חשמל חדש', rows: 2, mods: 18, activeRow: 0, components: [], wires: [] };
+  ui.selectedId = null;
+  ui.sim = { latched: false, fault: false, timerOn: true, selectorPos: 2 };
+  closeProjectsModal();
+  renderAll();
+}
+
+function clearCurrentPanel() {
+  if (!confirm('לנקות את כל הרכיבים והחיווט בלוח הנוכחי?')) return;
+  pushHistory();
+  state.components = [];
+  state.wires = [];
+  ui.selectedId = null;
+  closeProjectsModal();
+  renderAll();
+}
+
+function evalSimulation() {
+  const main = state.components.find(c => getCat(c.type).role === 'main');
+  const rcd = state.components.find(c => getCat(c.type).role === 'rcd');
+  const powerOk = (!main || main.on) && (!rcd || rcd.on);
+
+  const ctrlMcb = state.components.find(c => getCat(c.type).role === 'mcb' && (c.name.includes('פיקוד') || c.amps <= 10));
+  const ctrlPower = powerOk && (!ctrlMcb || ctrlMcb.on);
+
+  const hasStartStop = state.components.some(c => getCat(c.type).role === 'start' || getCat(c.type).role === 'stop');
+  const hasSelector = state.components.some(c => getCat(c.type).role === 'selector');
+  const hasTimer = state.components.some(c => getCat(c.type).role === 'timer');
+  const hasThermal = state.components.some(c => getCat(c.type).role === 'thermal');
+
+  if (!ctrlPower || (hasThermal && ui.sim.fault)) ui.sim.latched = false;
+
+  let coilEnergized = false;
+  if (ctrlPower && !(hasThermal && ui.sim.fault)) {
+    if (hasStartStop) coilEnergized = ui.sim.latched;
+    else if (hasSelector) coilEnergized = (ui.sim.selectorPos === 1) || (ui.sim.selectorPos === 2 && ui.sim.timerOn);
+    else if (hasTimer) coilEnergized = ui.sim.timerOn;
+    else coilEnergized = true;
+  }
+
+  return {
+    powerOk,
+    ctrlPower,
+    fault: hasThermal && ui.sim.fault,
+    coilEnergized,
+    runLamp: coilEnergized,
+    faultLamp: ctrlPower && hasThermal && ui.sim.fault,
+    volts: powerOk ? (state.components.some(c => c.phase === '3P') ? '400V' : '230V') : '000V',
+    amps: coilEnergized ? '8.4A' : (powerOk ? '0.4A' : '0.0A')
+  };
+}
+
+function simAction(action) {
+  if (!ui.simOn) { ui.simOn = true; }
+  if (action === 'start') {
+    const s = evalSimulation();
+    if (s.ctrlPower && !s.fault) ui.sim.latched = true;
+  } else if (action === 'stop') {
+    ui.sim.latched = false;
+  } else if (action === 'fault') {
+    ui.sim.fault = !ui.sim.fault;
+    if (ui.sim.fault) ui.sim.latched = false;
+  } else if (action === 'timer') {
+    ui.sim.timerOn = !ui.sim.timerOn;
+  } else if (action === 'selector') {
+    ui.sim.selectorPos = (ui.sim.selectorPos + 1) % 3;
+  }
+  renderAll();
+}
+
+function renderAll() {
+  document.getElementById('header-title').textContent = state.name;
+  document.getElementById('header-sub').textContent = `${state.components.length} רכיבים \vert{} ${state.rows} שורות × ${state.mods} מודולים`; document.getElementById('rows-select').value = state.rows; document.getElementById('mods-select').value = state.mods; document.getElementById('zoom-label').textContent = Math.round(ui.zoom * 100) + '\%'; document.getElementById('panel-zoom-wrapper').style.transform = `scale(${ui.zoom})`;
+  document.getElementById('toggle-wires-btn').textContent = ui.hideWires ? 'הצג חיווט' : 'הסתר חיווט';
+
+  const simBtn = document.getElementById('sim-btn');
+  simBtn.className = ui.simOn
+    ? 'px-2.5 h-8 rounded-lg bg-emerald-500 text-slate-950 font-extrabold text-xs flex items-center gap-1 shadow-lg shadow-emerald-500/30'
+    : 'px-2.5 h-8 rounded-lg bg-emerald-600/25 border border-emerald-500/50 text-emerald-300 font-semibold text-xs flex items-center gap-1';
+  simBtn.innerHTML = ui.simOn ? '<span>■</span><span>עצור</span>' : '<span>▶</span><span>הדמיה</span>';
+
+  document.getElementById('sim-banner').classList.toggle('hidden', !ui.simOn);
+  renderSimQuickControls();
+  renderBusbars();
+  renderRails();
+  setTimeout(drawWires, 30);
+
+  if (ui.tab === 'sld') renderSLD();
+  if (ui.tab === 'control') renderControlScheme();
+  if (ui.tab === 'report') renderReport();
+}
+
+function renderSimQuickControls() {
+  const box = document.getElementById('sim-quick-controls');
+  if (!ui.simOn) { box.innerHTML = ''; return; }
+  const btns = [];
+  if (state.components.some(c => getCat(c.type).role === 'start'))
+    btns.push(`<button onclick="simAction('start')" class="px-2 py-1 rounded bg-emerald-600 text-white font-bold">START</button>`);
+  if (state.components.some(c => getCat(c.type).role === 'stop'))
+    btns.push(`<button onclick="simAction('stop')" class="px-2 py-1 rounded bg-rose-600 text-white font-bold">STOP</button>`);
+  if (state.components.some(c => getCat(c.type).role === 'thermal'))
+    btns.push(`<button onclick="simAction('fault')" class="px-2 py-1 rounded bg-amber-600 text-white font-bold">${ui.sim.fault ? 'איפוס RST' : 'תקלת תרמי'}</button>`);
+  if (state.components.some(c => getCat(c.type).role === 'timer'))
+    btns.push(`<button onclick="simAction('timer')" class="px-2 py-1 rounded bg-sky-600 text-white font-bold">שעון: ${ui.sim.timerOn ? 'ON' : 'OFF'}</button>`);
+  if (state.components.some(c => getCat(c.type).role === 'selector'))
+    btns.push(`<button onclick="simAction('selector')" class="px-2 py-1 rounded bg-indigo-600 text-white font-bold">בורר: ${ui.sim.selectorPos}</button>`);
+  box.innerHTML = btns.join('');
+}
+
+function renderBusbars() {
+  const nBox = document.getElementById('bus-N');
+  const peBox = document.getElementById('bus-PE');
+  let nHtml = '', peHtml = '';
+  for (let i = 1; i <= 12; i++) {
+    const selN = ui.pendingTerm === `N:${i}` ? 'selected' : ''; const selPE = ui.pendingTerm === `PE:${i}` ? 'selected' : '';
+    nHtml += `<button data-term="N:${i}" onclick="onTerminalClick('N:${i}', event)" class="terminal-btn ${selN}">${i}</button>`;
+    peHtml += `<button data-term="PE:${i}" onclick="onTerminalClick('PE:${i}', event)" class="terminal-btn ${selPE}">${i}</button>`;
+  }
+  nBox.innerHTML = nHtml;
+  peBox.innerHTML = peHtml;
+}
+
+function renderRails() {
+  const container = document.getElementById('rails-container');
+  const sim = ui.simOn ? evalSimulation() : null;
+  let html = '';
+
+  for (let r = 0; r < state.rows; r++) {
+    const rowComps = state.components.filter(c => c.row === r);
+    const usedMods = rowComps.reduce((s, c) => s + getCat(c.type).mods, 0);
+    const activeCls = state.activeRow === r ? 'ring-2 ring-sky-400 border-sky-400' : 'border-slate-700';
+
+    html += `
+      <div onclick="setActiveRow(${r})" class="rounded-2xl border ${activeCls} bg-slate-900/90 p-2.5 relative">
+        <div class="flex items-center justify-between text-[11px] mb-2">
+          <span class="font-bold ${state.activeRow === r ? 'text-sky-400' : 'text-slate-400'}">שורה ${r+1}${state.activeRow === r ? '(פעילה להוספה)' : ''}</span>
+          <span class="${usedMods > state.mods ? 'text-rose-400 font-bold' : 'text-slate-400'}">${usedMods} /${state.mods} מודולים</span>
+        </div>
+        <div class="relative min-h-[158px] flex items-center">
+          <div class="din-rail absolute inset-x-0 h-8 rounded-md"></div>
+          <div class="relative z-10 flex items-stretch gap-1.5 px-1" style="min-width:${state.mods * 44}px">
+            ${rowComps.length ? rowComps.map(c => renderComponentCard(c, sim)).join('') : `<div class="w-full text-center text-xs text-slate-500 py-10">פס DIN ריק — לחץ על "רכיבים (+)" למטה להוספה</div>`}
+          </div>
+        </div>
+      </div>`;
+  }
+  container.innerHTML = html;
+}
+
+function renderComponentCard(c, sim) {
+  const cat = getCat(c.type);
+  const w = Math.max(54, cat.mods * 44);
+  const isSelected = ui.selectedId === c.id;
+  let body = '';
+
+  if (cat.role === 'main' || cat.role === 'mcb' || cat.role === 'rcd' || cat.role === 'rcbo') {
+    const isOn = c.on;
+    body = `
+      <div class="text-[10px] font-extrabold text-slate-800">${cat.curve}${c.amps}</div>
+      <button onclick="onCompAction('${c.id}','toggle',event)" class="my-1 w-9 h-7 rounded-md font-bold text-[10px] text-white shadow ${isOn ? 'bg-slate-900 border-b-4 border-emerald-500' : 'bg-slate-500 border-t-4 border-rose-500'}">
+        ${isOn ? 'ON' : 'OFF'}
+      </button>`;
+  } else if (cat.role === 'contactor') {
+    const active = sim ? sim.coilEnergized : false;
+    body = `
+      <div class="px-2 py-0.5 rounded text-[10px] font-extrabold ${active ? 'bg-emerald-500 text-white shadow shadow-emerald-500/50' : 'bg-slate-800 text-slate-300'}">${active ? 'ON' : 'OFF'}</div>
+      <div class="text-[10px] font-bold text-slate-700 mt-1">מגען ${c.phase}</div>
+      <div class="text-[9px] text-slate-500">230V AC</div>`;
+  } else if (cat.role === 'thermal') {
+    const fault = sim ? sim.fault : false;
+    body = `
+      <button onclick="onCompAction('${c.id}','fault',event)" class="px-2 py-1 rounded text-[10px] font-bold ${fault ? 'bg-rose-600 text-white' : 'bg-blue-600 text-white'}">${fault ? 'תקלה / RST' : 'RST / בדוק'}</button>
+      <div class="text-[9px] text-slate-600 mt-1">${cat.curve}</div>`;
+  } else if (cat.role === 'start') {
+    body = `<button onclick="onCompAction('${c.id}','start',event)" class="w-9 h-9 rounded-full bg-emerald-600 active:scale-90 border-2 border-emerald-200 text-white font-extrabold text-[9px] shadow">START</button>`;
+  } else if (cat.role === 'stop') {
+    body = `<button onclick="onCompAction('${c.id}','stop',event)" class="w-9 h-9 rounded-full bg-rose-600 active:scale-90 border-2 border-rose-200 text-white font-extrabold text-[9px] shadow">STOP</button>`;
+  } else if (cat.role === 'selector') {
+    body = `<button onclick="onCompAction('${c.id}','selector',event)" class="w-9 h-9 rounded-full bg-slate-800 border-2 border-sky-400 text-white font-extrabold text-xs">${ui
