@@ -30,7 +30,7 @@
     @page { size: A4 landscape; margin: 10mm; }
     @media print {
       body { background: #fff !important; color: #000 !important; overflow: visible !important; height: auto !important; }
-      #app-shell, #projects-modal, #ai-modal, #photo-lightbox { display: none !important; }
+      #app-shell, #projects-modal, #ai-modal, #photo-lightbox, #pdf-modal { display: none !important; }
       #print-area { display: block !important; color: #000; background: #fff; }
       .page-break { page-break-before: always; }
     }
@@ -53,7 +53,7 @@
     <div class="flex items-center gap-1.5 shrink-0">
       <button onclick="openProjectsModal()" title="פרויקטים ותבניות" class="px-2.5 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold flex items-center gap-1">📁 <span class="hidden sm:inline">פרויקטים</span></button>
       <button onclick="saveCurrentProject()" title="שמור פרויקט" class="px-2.5 h-8 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-bold flex items-center gap-1">💾 <span class="hidden sm:inline">שמור</span></button>
-      <button onclick="printSubmissionPDF('all')" title="ייצוא PDF" class="px-2.5 h-8 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold">PDF</button>
+      <button onclick="printSubmissionPDF('all')" title="ייצוא PDF" class="px-2.5 h-8 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold">PDF חדש</button>
     </div>
   </header>
 
@@ -513,7 +513,10 @@
       <button onclick="$('projects-modal').classList.add('hidden')" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
     </div>
     <div class="p-4 overflow-auto space-y-4 text-xs">
-      <button onclick="newBlankProject()" class="w-full py-3 rounded-2xl bg-sky-600 text-white font-extrabold text-sm shadow-sm">＋ הזמנת לוח חדשה (ריק)</button>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="newBlankProject()" class="py-3 rounded-2xl bg-sky-600 text-white font-extrabold text-xs shadow-sm">＋ הזמנה חדשה (ריק)</button>
+        <button onclick="$('inp-import-json').click()" class="py-3 rounded-2xl bg-slate-800 text-white font-bold text-xs shadow-sm">📥 ייבוא גיבוי JSON</button>
+      </div>
       <div class="space-y-2">
         <div class="font-bold text-slate-500">תבניות בסיס נפוצות להגדלת חיבור</div>
         <div class="p-3 rounded-2xl border border-sky-200 bg-sky-50 flex items-center justify-between gap-2">
@@ -574,12 +577,66 @@
   </div>
 </div>
 
+<!-- PDF EXPORT & PREVIEW MODAL (WORKS IN iOS HOME SCREEN PWA!) -->
+<div id="pdf-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-3">
+  <div class="bg-white text-slate-900 rounded-3xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+    <div class="px-5 py-3.5 border-b flex items-center justify-between gap-2">
+      <div>
+        <h2 class="font-extrabold text-base text-slate-900">📄 הפקת PDF והדפסה להגשה</h2>
+        <div id="pdf-modal-sub" class="text-[11px] text-slate-500">מכין את עמודי השרטוט והמקרא...</div>
+      </div>
+      <button onclick="closePdfModal()" class="w-8 h-8 rounded-full bg-slate-100 font-bold shrink-0">✕</button>
+    </div>
+
+    <div class="p-4 overflow-auto space-y-3 text-xs flex-1">
+      <div id="pdf-loading-box" class="py-8 text-center space-y-2">
+        <div class="text-2xl animate-pulse">⚡</div>
+        <div class="font-bold text-slate-700">מייצר קובץ PDF חד באיכות הדפסה (A4 לרוחב)...</div>
+      </div>
+
+      <div id="pdf-error-box" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-semibold"></div>
+
+      <div id="pdf-ready-box" class="hidden space-y-3">
+        <!-- Main iOS-compatible actions -->
+        <div class="space-y-2">
+          <button id="btn-pdf-share" onclick="shareGeneratedPDF()" class="w-full py-3.5 px-4 rounded-2xl bg-emerald-600 active:bg-emerald-700 text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2">
+            <span>📤</span><span>שתף / שמור בקבצים / הדפס PDF</span>
+          </button>
+          <a id="link-open-pdf" href="#" target="_blank" rel="noopener" class="w-full py-3 px-4 rounded-2xl bg-sky-600 active:bg-sky-700 text-white font-extrabold text-xs shadow-sm flex items-center justify-center gap-2 no-underline">
+            <span>👁️</span><span>פתח קובץ PDF בתצוגה מלאה (להדפסה / שמירה)</span>
+          </a>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="sharePagesAsImages()" class="py-2.5 px-3 rounded-xl bg-indigo-600 text-white font-bold text-xs flex items-center justify-center gap-1.5">
+              <span>🖼️</span><span>שתף כתמונות HD</span>
+            </button>
+            <button onclick="fallbackBrowserPrint()" class="py-2.5 px-3 rounded-xl bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-1.5">
+              <span>🖨️</span><span>הדפסת דפדפן</span>
+            </button>
+          </div>
+          <div id="pdf-action-status" class="hidden text-[11px] font-bold p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900"></div>
+          <div class="text-[11px] text-slate-600 bg-emerald-50/70 border border-emerald-200 rounded-xl p-2.5 leading-relaxed">
+            <b>טיפ לאייפון:</b> הקש על הכפתור הירוק (או הכחול) ← בחלון שייפתח בחר <b>הדפס (Print)</b>, <b>שמור בקבצים</b> או שלח ישירות בוואטסאפ / מייל. ניתן גם ללחוץ לחיצה ארוכה על כל עמוד למטה כדי לשמור לתמונות.
+          </div>
+        </div>
+
+        <!-- Page thumbnails preview -->
+        <div class="space-y-2">
+          <div class="font-bold text-slate-600">תצוגה מקדימה של עמודי ה-PDF (<span id="pdf-pages-count">0</span> עמודים):</div>
+          <div id="pdf-thumbs-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<input id="inp-import-json" type="file" accept=".json,application/json" onchange="onImportJSON(event)" class="hidden" />
+
 <!-- PRINTABLE SUBMISSION AREA -->
 <div id="print-area"></div>
 
 <script>
 const $ = id => document.getElementById(id);
-const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const uid = () => 'id' + Math.random().toString(36).slice(2, 9);
 
 const MAIN_FEED_SIZES = ['3x2.5','3x4','3x6','3x10','3x16','5x2.5','5x4','5x6','5x10','5x16','5x25','5x35','5x50','4x10','4x16','4x25','4x35','4x50','4x70','4x95','4x120'];
@@ -1679,7 +1736,7 @@ function buildSLDSVG(panel) {
   const hasDirect = p.rcdOn && directCircs.length > 0;
   const allOrdered = [...directCircs, ...rcdCircs];
 
-  const colW = 136;
+  const colW = allOrdered.length > 14 ? 124 : 136;
   const count = Math.max(1, allOrdered.length);
   const gapBetweenGroups = (hasDirect && rcdCircs.length > 0) ? 56 : 0;
   const W = Math.max(840, count * colW + gapBetweenGroups + 130);
@@ -1904,7 +1961,7 @@ function buildSLDSVG(panel) {
     }
     s += `<polygon points="${x-4},${arrowTipY-7} ${x+4},${arrowTipY-7} ${x},${arrowTipY+1}" fill="${col}"/>`;
 
-    const cardW = 122, cardH = 86;
+    const cardW = allOrdered.length > 14 ? 114 : 122, cardH = 86;
     s += `<rect x="${x-cardW/2}" y="${cardY}" width="${cardW}" height="${cardH}" rx="7" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>`;
     s += `<rect x="${x-cardW/2}" y="${cardY}" width="${cardW}" height="19" rx="7" fill="${col}"/>`;
     s += `<rect x="${x-cardW/2}" y="${cardY+11}" width="${cardW}" height="8" fill="${col}"/>`;
@@ -2104,11 +2161,380 @@ function buildPanelPrintSection(p, idx, total) {
     </div>`;
 }
 
-function printSubmissionPDF(scope='all') {
+/* ===== NATIVE PURE-JS PDF GENERATOR (WORKS IN iOS STANDALONE PWA!) ===== */
+let pdfState = {
+  blob: null,
+  blobUrl: null,
+  fileName: 'SLD-IEC.pdf',
+  scope: 'all',
+  thumbs: []
+};
+
+function sanitizeFileName(raw, fallback) {
+  const cleaned = String(raw || fallback || 'sld-iec').replace(/[\\\/:*?"<>|]/g, '-').trim();
+  return cleaned || fallback || 'sld-iec';
+}
+
+function buildLegendSVGs(p, panelIdx, totalPanels) {
+  const elec = getElectricianProfile();
+  const isSub = p.panelType === 'sub';
+  const supplyTxt = isSub
+    ? `לוח משני — מוזן מ: ${p.fedFrom || 'לוח ראשי'}${p.fedFromBreaker ? ' (' + p.fedFromBreaker + ')' : ''}`
+    : `לוח ראשי — מוזן מחח"י (${project.existing} ➔ ${project.requested})`;
+  const insInfo = formatInsulationInfo(p.insulationVal, p.insulationVolt);
+  const ltInfo = formatLTInfo(p.loopLT);
+  const S = calcLoadSummary(p);
+
+  const circuits = p.circuits || [];
+  const PER_PAGE = 20;
+  const chunks = [];
+  if (!circuits.length) chunks.push([]);
+  else {
+    for (let i = 0; i < circuits.length; i += PER_PAGE) {
+      chunks.push(circuits.slice(i, i + PER_PAGE));
+    }
+  }
+
+  return chunks.map((chunk, cIdx) => {
+    const W = 1188, H = 840;
+    const partLbl = chunks.length > 1 ? ` (חלק ${cIdx + 1}/${chunks.length})` : '';
+    let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="direction:ltr;font-family:Heebo,Arial,sans-serif;background:#fff;">`;
+    s += `<rect width="100%" height="100%" fill="#ffffff"/>`;
+    s += `<rect x="14" y="14" width="${W-28}" height="${H-28}" fill="none" stroke="#0f172a" stroke-width="1.6"/>`;
+    s += `<rect x="18" y="18" width="${W-36}" height="${H-36}" fill="none" stroke="#cbd5e1" stroke-width="0.9"/>`;
+
+    // Title
+    s += `<text x="${W-32}" y="44" text-anchor="end" font-size="18" font-weight="800" fill="#0f172a">מקרא מעגלים ונתוני בדיקה — ${esc(p.name)}${partLbl}</text>`;
+    s += `<text x="32" y="44" text-anchor="start" font-size="11.5" font-weight="700" fill="#475569">לוח ${panelIdx + 1} מתוך ${totalPanels} | תאריך: ${new Date().toLocaleDateString('he-IL')}</text>`;
+
+    // Info Summary Box
+    s += `<rect x="30" y="56" width="${W-60}" height="102" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>`;
+    const row1 = `לקוח: ${project.client || '—'}   |   כתובת: ${project.address || '—'}   |   מס' הזמנה/מונה: ${project.orderNo || '—'}`;
+    const row2 = `מקור הזנה: ${supplyTxt}   |   מוליכי הזנה: ${p.feedType} ${p.feedSize} mm²   |   מפסק ראשי: ${p.mainPoles} ${p.mainCurve!=='-'?p.mainCurve:''}${p.mainAmps}A`;
+    const row3 = `שיטת הגנה: ${formatProtectionLabel(project.earthing)}   |   שיטת הארקה: ${p.groundingType || 'הארקת יסוד + פה"פ'}   |   מוליך PE: ${p.peSize}`;
+    const row4 = `מדידת טיב בידוד (מגר): ${p.insulationVal ? insInfo.text : '________ MΩ (500V DC)'}     |     מדידת לולאת תקלה (LT): ${p.loopLT ? ltInfo.text : '________ Ω'}`;
+    s += `<text x="${W-42}" y="78" text-anchor="end" font-size="12" font-weight="700" fill="#0f172a">${esc(row1)}</text>`;
+    s += `<text x="${W-42}" y="99" text-anchor="end" font-size="11.5" font-weight="600" fill="#334155">${esc(row2)}</text>`;
+    s += `<text x="${W-42}" y="120" text-anchor="end" font-size="11.5" font-weight="600" fill="#166534">${esc(row3)}</text>`;
+    s += `<line x1="42" y1="130" x2="${W-42}" y2="130" stroke="#cbd5e1" stroke-dasharray="4 3" stroke-width="1"/>`;
+    s += `<text x="${W-42}" y="148" text-anchor="end" font-size="12" font-weight="800" fill="#0369a1">${esc(row4)}</text>`;
+
+    // Table Columns (RTL order: Right -> Left)
+    const cols = [
+      { lbl:'תג', w:66, align:'center' },
+      { lbl:'תיאור המעגל / צרכן', w:262, align:'right' },
+      { lbl:'מבטח', w:135, align:'center' },
+      { lbl:'פאזה', w:64, align:'center' },
+      { lbl:'שיוך פחת', w:115, align:'center' },
+      { lbl:'בקרה בטור (שעון / מגען)', w:246, align:'right' },
+      { lbl:'מוליכים / צנרת', w:240, align:'right' }
+    ];
+    let rx = W - 30;
+    const colRects = cols.map(col => {
+      const x1 = rx - col.w;
+      const r = { ...col, x1, x2: rx, cx: x1 + col.w / 2 };
+      rx = x1;
+      return r;
+    });
+
+    const tableTop = 170;
+    const hdrH = 28;
+    const availH = 516;
+    const rowH = chunk.length ? Math.min(28, Math.floor(availH / chunk.length)) : 32;
+    const fontSize = rowH < 24 ? 10.5 : 11.5;
+
+    // Table Header
+    s += `<rect x="30" y="${tableTop}" width="${W-60}" height="${hdrH}" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>`;
+    colRects.forEach(cr => {
+      s += `<line x1="${cr.x1}" y1="${tableTop}" x2="${cr.x1}" y2="${tableTop + hdrH}" stroke="#94a3b8" stroke-width="0.9"/>`;
+      s += `<text x="${cr.cx}" y="${tableTop + 18}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">${esc(cr.lbl)}</text>`;
+    });
+
+    // Table Rows
+    if (!chunk.length) {
+      s += `<rect x="30" y="${tableTop + hdrH}" width="${W-60}" height="34" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>`;
+      s += `<text x="${W/2}" y="${tableTop + hdrH + 21}" text-anchor="middle" font-size="12" fill="#64748b">אין מעגלים בלוח זה</text>`;
+    } else {
+      chunk.forEach((c, rIdx) => {
+        const ry = tableTop + hdrH + rIdx * rowH;
+        const bg = rIdx % 2 === 1 ? '#f8fafc' : '#ffffff';
+        s += `<rect x="30" y="${ry}" width="${W-60}" height="${rowH}" fill="${bg}" stroke="#94a3b8" stroke-width="0.8"/>`;
+        const vals = [
+          c.tag || '',
+          (c.name || '').slice(0, 34),
+          formatBreakerText(c),
+          c.phase || '',
+          c.afterRcd ? 'אחרי פחת F0' : 'ישיר מראשי',
+          formatControlText(c).slice(0, 32),
+          formatWiringText(c).slice(0, 30)
+        ];
+        const ty = ry + Math.round(rowH * 0.66);
+        colRects.forEach((cr, ci) => {
+          s += `<line x1="${cr.x1}" y1="${ry}" x2="${cr.x1}" y2="${ry + rowH}" stroke="#cbd5e1" stroke-width="0.8"/>`;
+          const fw = (ci === 0 || ci === 1 || ci === 3) ? '700' : '600';
+          const fc = ci === 0 ? '#0369a1' : (ci === 5 && c.control !== 'none' ? '#4338ca' : '#0f172a');
+          if (cr.align === 'center') {
+            s += `<text x="${cr.cx}" y="${ty}" text-anchor="middle" font-size="${fontSize}" font-weight="${fw}" fill="${fc}">${esc(vals[ci])}</text>`;
+          } else {
+            s += `<text x="${cr.x2 - 8}" y="${ty}" text-anchor="end" font-size="${fontSize}" font-weight="${fw}" fill="${fc}">${esc(vals[ci])}</text>`;
+          }
+        });
+      });
+    }
+
+    // Phase Balance & kW Summary Strip
+    const sumY = 724;
+    s += `<rect x="30" y="${sumY}" width="${W-60}" height="34" rx="6" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1.1"/>`;
+    const balTxt = `איזון פאזות משוער (Ks=${S.ks}, cos φ=${S.cosPhi}):   L1: ${S.est.L1}A (${S.kw.L1.toFixed(1)} kW)   |   L2: ${S.est.L2}A (${S.kw.L2.toFixed(1)} kW)   |   L3: ${S.est.L3}A (${S.kw.L3.toFixed(1)} kW)`;
+    const totTxt = `הספק משוער כולל: ${S.totalKw} kW (${S.totalKva} kVA)   |   סכום מא"זים: ${S.installed.L1}/${S.installed.L2}/${S.installed.L3}A`;
+    s += `<text x="${W-42}" y="${sumY + 21}" text-anchor="end" font-size="11" font-weight="700" fill="#0f172a">${esc(balTxt)}</text>`;
+    s += `<text x="42" y="${sumY + 21}" text-anchor="start" font-size="11" font-weight="800" fill="#0369a1">${esc(totTxt)}</text>`;
+
+    // Bottom Signature Bar
+    const sigY = 796;
+    s += `<line x1="30" y1="${sigY - 22}" x2="${W-30}" y2="${sigY - 22}" stroke="#94a3b8" stroke-width="1"/>`;
+    const elecLine = `חשמלאי מתכנן / מבצע: ${elec.name || '______________'}   |   דרגה: ${elec.grade || '—'}   |   מס' רישיון: ${elec.license || '________'}   |   טלפון: ${elec.phone || '—'}`;
+    s += `<text x="${W-32}" y="${sigY}" text-anchor="end" font-size="12" font-weight="700" fill="#0f172a">${esc(elecLine)}</text>`;
+    s += `<text x="32" y="${sigY}" text-anchor="start" font-size="12" font-weight="700" fill="#0f172a">חתימה וחותמת: ________________________</text>`;
+
+    s += `</svg>`;
+    return s;
+  });
+}
+
+function svgToJpegPage(svgStr, outW=2200, outH=1556) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const cv = document.createElement('canvas');
+        cv.width = outW;
+        cv.height = outH;
+        const ctx = cv.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, outW, outH);
+
+        const pad = 28;
+        const iw = img.naturalWidth || img.width || outW;
+        const ih = img.naturalHeight || img.height || outH;
+        const scale = Math.min((outW - pad * 2) / iw, (outH - pad * 2) / ih);
+        const dw = Math.round(iw * scale);
+        const dh = Math.round(ih * scale);
+        const dx = Math.round((outW - dw) / 2);
+        const dy = Math.round((outH - dh) / 2);
+        ctx.drawImage(img, dx, dy, dw, dh);
+
+        const dataUrl = cv.toDataURL('image/jpeg', 0.92);
+        const b64 = dataUrl.split(',')[1];
+        const binStr = atob(b64);
+        const bytes = new Uint8Array(binStr.length);
+        for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+        resolve({ bytes, width: outW, height: outH, previewUrl: dataUrl });
+      } catch (e) {
+        reject(e);
+      }
+    };
+    img.onerror = () => reject(new Error('שגיאה ברינדור תמונת השרטוט'));
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+  });
+}
+
+function buildPdfFromJpegs(pages) {
+  const PAGE_W = 841.89, PAGE_H = 595.28, MARGIN = 14;
+  const enc = new TextEncoder();
+  const chunks = [];
+  let totalLen = 0;
+  const offsets = [0];
+
+  const pushBytes = u8 => { chunks.push(u8); totalLen += u8.length; };
+  const pushStr = s => pushBytes(enc.encode(s));
+
+  pushBytes(new Uint8Array([0x25,0x50,0x44,0x46,0x2D,0x31,0x2E,0x34,0x0A,0x25,0xE2,0xE3,0xCF,0xD3,0x0A]));
+
+  const N = pages.length;
+  const startObj = id => { offsets[id] = totalLen; pushStr(`${id} 0 obj\n`); };
+  const endObj = () => pushStr('\nendobj\n');
+
+  startObj(1);
+  pushStr('<< /Type /Catalog /Pages 2 0 R >>');
+  endObj();
+
+  const kids = pages.map((_, i) => `${3 + i * 3} 0 R`).join(' ');
+  startObj(2);
+  pushStr(`<< /Type /Pages /Count ${N} /Kids [ ${kids} ] >>`);
+  endObj();
+
+  pages.forEach((pg, i) => {
+    const pageId = 3 + i * 3;
+    const contentId = 4 + i * 3;
+    const imgId = 5 + i * 3;
+
+    const availW = PAGE_W - MARGIN * 2;
+    const availH = PAGE_H - MARGIN * 2;
+    const sc = Math.min(availW / pg.width, availH / pg.height);
+    const dw = (pg.width * sc).toFixed(2);
+    const dh = (pg.height * sc).toFixed(2);
+    const x = ((PAGE_W - pg.width * sc) / 2).toFixed(2);
+    const y = ((PAGE_H - pg.height * sc) / 2).toFixed(2);
+
+    const streamBytes = enc.encode(`q\n${dw} 0 0 ${dh} ${x} ${y} cm\n/Im0 Do\nQ\n`);
+
+    startObj(pageId);
+    pushStr(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PAGE_W.toFixed(2)} ${PAGE_H.toFixed(2)}] /Resources << /XObject << /Im0 ${imgId} 0 R >> >> /Contents ${contentId} 0 R >>`);
+    endObj();
+
+    startObj(contentId);
+    pushStr(`<< /Length ${streamBytes.length} >>\nstream\n`);
+    pushBytes(streamBytes);
+    pushStr('endstream');
+    endObj();
+
+    startObj(imgId);
+    pushStr(`<< /Type /XObject /Subtype /Image /Width ${pg.width} /Height ${pg.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pg.bytes.length} >>\nstream\n`);
+    pushBytes(pg.bytes);
+    pushStr('\nendstream');
+    endObj();
+  });
+
+  const xrefPos = totalLen;
+  const totalObjs = 3 + N * 3;
+  pushStr(`xref\n0 ${totalObjs}\n0000000000 65535 f \n`);
+  for (let id = 1; id < totalObjs; id++) {
+    pushStr(`${String(offsets[id]).padStart(10, '0')} 00000 n \n`);
+  }
+  pushStr(`trailer\n<< /Size ${totalObjs} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF\n`);
+
+  return new Blob(chunks, { type: 'application/pdf' });
+}
+
+async function printSubmissionPDF(scope='all') {
+  pdfState.scope = scope;
+  pdfState.blob = null;
+  pdfState.thumbs = [];
   const list = scope === 'current' ? [curPanel()] : project.panels;
+
+  // Populate print-area too (for desktop / Safari fallback printing)
   const html = list.map((pn, i) => buildPanelPrintSection(pn, i, list.length)).join('');
   $('print-area').innerHTML = `<div dir="rtl" style="font-family:Heebo,sans-serif;">${html}</div>`;
-  window.print();
+
+  // Open interactive PDF Modal (works in iOS Home Screen Standalone mode!)
+  $('pdf-modal').classList.remove('hidden');
+  $('pdf-loading-box').classList.remove('hidden');
+  $('pdf-ready-box').classList.add('hidden');
+  $('pdf-error-box').classList.add('hidden');
+  $('pdf-modal-sub').textContent = `מכין PDF עבור ${list.length === 1 ? list[0].name : list.length + ' לוחות'}...`;
+
+  try {
+    const pages = [];
+    for (let i = 0; i < list.length; i++) {
+      const pn = list[i];
+      const sldSvg = buildSLDSVG(pn);
+      const sldPg = await svgToJpegPage(sldSvg, 2200, 1556);
+      pages.push({ ...sldPg, title: `עמוד ${pages.length + 1}: שרטוט חד-קווי — ${pn.name}` });
+
+      const legSvgs = buildLegendSVGs(pn, i, list.length);
+      for (let j = 0; j < legSvgs.length; j++) {
+        const legPg = await svgToJpegPage(legSvgs[j], 2200, 1556);
+        pages.push({ ...legPg, title: `עמוד ${pages.length + 1}: מקרא מעגלים ומדידות — ${pn.name}` });
+      }
+    }
+
+    const stamp = new Date().toISOString().slice(0, 10);
+    const asciiBase = sanitizeFileName(project.client, '').replace(/[^A-Za-z0-9_-]/g, '');
+    pdfState.fileName = (asciiBase ? `SLD-${asciiBase}` : `SLD-IEC-${stamp}`) + '.pdf';
+    if (pdfState.blobUrl) { try { URL.revokeObjectURL(pdfState.blobUrl); } catch (_) {} }
+    pdfState.blob = buildPdfFromJpegs(pages);
+    pdfState.blobUrl = URL.createObjectURL(pdfState.blob);
+    pdfState.thumbs = pages;
+
+    const openLink = $('link-open-pdf');
+    if (openLink) openLink.href = pdfState.blobUrl;
+    if ($('pdf-action-status')) $('pdf-action-status').classList.add('hidden');
+
+    $('pdf-loading-box').classList.add('hidden');
+    $('pdf-ready-box').classList.remove('hidden');
+    $('pdf-modal-sub').textContent = `מוכן! ${pages.length} עמודי A4 לרוחב (${Math.max(1, Math.round(pdfState.blob.size / 1024))} KB)`;
+    $('pdf-pages-count').textContent = pages.length;
+    $('pdf-thumbs-list').innerHTML = pages.map(pg => `
+      <div class="rounded-xl border border-slate-200 overflow-hidden bg-slate-50">
+        <div class="px-2.5 py-1.5 bg-slate-100 text-[11px] font-bold text-slate-700 border-b">${esc(pg.title)}</div>
+        <img src="${pg.previewUrl}" class="w-full h-auto block" />
+      </div>`).join('');
+  } catch (err) {
+    $('pdf-loading-box').classList.add('hidden');
+    $('pdf-error-box').classList.remove('hidden');
+    $('pdf-error-box').textContent = 'שגיאה בהפקת ה-PDF: ' + (err?.message || err);
+  }
+}
+
+function showPdfStatus(msg) {
+  const el = $('pdf-action-status');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.remove('hidden');
+}
+
+function closePdfModal() {
+  $('pdf-modal').classList.add('hidden');
+}
+
+async function shareGeneratedPDF() {
+  if (!pdfState.blob) return;
+  try {
+    const file = new File([pdfState.blob], pdfState.fileName, { type: 'application/pdf' });
+    if (navigator.share) {
+      if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file] });
+        return;
+      }
+    }
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+    showPdfStatus('שיתוף PDF ישיר נחסם בדפדפן זה — פותח תצוגה מלאה או שיתוף תמונות...');
+  }
+  // Fallback 1: Open PDF directly in native viewer (works on iOS Safari & PWA)
+  if (pdfState.blobUrl) {
+    const w = window.open(pdfState.blobUrl, '_blank');
+    if (w) return;
+  }
+  // Fallback 2: Download link
+  downloadGeneratedPDF();
+  showPdfStatus('אם הקובץ לא נפתח אוטומטית, הקש על הכפתור הכחול "פתח קובץ PDF בתצוגה מלאה" או על "שתף כתמונות HD".');
+}
+
+async function sharePagesAsImages() {
+  if (!pdfState.thumbs || !pdfState.thumbs.length) return;
+  try {
+    const files = pdfState.thumbs.map((pg, idx) => new File([pg.bytes], `SLD-Page-${idx + 1}.jpg`, { type: 'image/jpeg' }));
+    if (navigator.share && (!navigator.canShare || navigator.canShare({ files }))) {
+      await navigator.share({ files });
+      return;
+    }
+    showPdfStatus('שיתוף קבצים אינו נתמך בדפדפן זה — לחץ לחיצה ארוכה על כל עמוד בתצוגה המקדימה למטה ושמור לתמונות.');
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+    showPdfStatus('לא ניתן לפתוח שיתוף אוטומטי: ' + (err?.message || err) + ' — לחץ לחיצה ארוכה על התמונות למטה לשמירה.');
+  }
+}
+
+function downloadGeneratedPDF() {
+  if (!pdfState.blob) return;
+  const url = pdfState.blobUrl || URL.createObjectURL(pdfState.blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = pdfState.fileName;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { document.body.removeChild(a); }, 2000);
+}
+
+function fallbackBrowserPrint() {
+  const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+  closePdfModal();
+  if (isStandalone) {
+    alert('שים לב: באייפון מתוך האייקון שעל מסך הבית, אפל חוסמת הדפסה ישירה של הדפדפן. השתמש בכפתור הירוק "שתף / שמור בקבצים / הדפס PDF" ובחר "הדפס" מתוך תפריט השיתוף.');
+  }
+  setTimeout(() => window.print(), 120);
 }
 
 /* ===== NAVIGATION & STORAGE ===== */
@@ -2118,6 +2544,7 @@ function updateHeader() {
   $('hdr-title').textContent = project.client || 'שרטוט חד-קווי לחח"י';
   const subTxt = p.panelType === 'sub' ? `מוזן מ-${p.fedFrom || 'ראשי'}` : `${project.existing} ➔ ${project.requested}`;
   $('hdr-sub').textContent = `${project.panels.length} לוחות (${totalCircs} מעגלים) | ${p.name}: ${subTxt}`;
+  autoSaveDraft();
 }
 
 function switchTab(tab) {
@@ -2198,16 +2625,78 @@ function deleteSavedProject(i) {
   openProjectsModal();
 }
 
+const AUTOSAVE_KEY = 'sld_iec_autosave_v1';
+function autoSaveDraft() {
+  try { localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(project)); } catch (_) {}
+}
+
 function exportJSON() {
+  const blob = new Blob([JSON.stringify(project, null, 2)], { type:'application/json' });
+  const fname = sanitizeFileName(project.client, 'sld-iec') + '.json';
+  try {
+    const file = new File([blob], fname, { type:'application/json' });
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: fname }).catch(() => {});
+      return;
+    }
+  } catch (_) {}
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(project, null, 2)], { type:'application/json' }));
-  a.download = (project.client || 'sld-iec') + '.json';
+  a.href = URL.createObjectURL(blob);
+  a.download = fname;
   a.click();
 }
 
-// INIT
+function onImportJSON(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      project = migrateProject(parsed);
+      ui.photos = {};
+      ui.activePanelId = project.panels[0].id;
+      $('projects-modal').classList.add('hidden');
+      populateSetupForm();
+      showPhotoUI();
+      renderAll();
+      alert(`הפרויקט יובא בהצלחה (${project.panels.length} לוחות)!`);
+    } catch (e) {
+      alert('קובץ ה-JSON אינו תקין: ' + e.message);
+    }
+  };
+  reader.readAsText(file);
+  ev.target.value = '';
+}
+
+// INIT: Restore autosave or latest saved project so work is never lost!
 loadElectricianProfile();
-loadPreset('home40');
+(function initLoad() {
+  try {
+    const draft = localStorage.getItem(AUTOSAVE_KEY);
+    if (draft) {
+      const migrated = migrateProject(JSON.parse(draft));
+      if (migrated && migrated.panels && migrated.panels.length) {
+        project = migrated;
+        ui.activePanelId = project.panels[0].id;
+        populateSetupForm();
+        showPhotoUI();
+        renderAll();
+        return;
+      }
+    }
+    const saved = getSavedList();
+    if (saved && saved.length && saved[0].data) {
+      project = migrateProject(saved[0].data);
+      ui.activePanelId = project.panels[0].id;
+      populateSetupForm();
+      showPhotoUI();
+      renderAll();
+      return;
+    }
+  } catch (_) {}
+  loadPreset('home40');
+})();
 </script>
 </body>
 </html>
