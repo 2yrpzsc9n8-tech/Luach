@@ -53,7 +53,7 @@
     <div class="flex items-center gap-1.5 shrink-0">
       <button onclick="openProjectsModal()" title="פרויקטים ותבניות" class="px-2.5 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold flex items-center gap-1">📁 <span class="hidden sm:inline">פרויקטים</span></button>
       <button onclick="saveCurrentProject()" title="שמור פרויקט" class="px-2.5 h-8 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-bold flex items-center gap-1">💾 <span class="hidden sm:inline">שמור</span></button>
-      <button onclick="printSubmissionPDF('all')" title="ייצוא PDF" class="px-2.5 h-8 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold">PDF חדש</button>
+      <button onclick="printSubmissionPDF('all')" title="ייצוא PDF" class="px-2.5 h-8 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold">PDF</button>
     </div>
   </header>
 
@@ -398,11 +398,21 @@
     <!-- TAB 3: SINGLE LINE DIAGRAM (SLD) -->
     <section id="view-sld" class="hidden w-full h-full flex flex-col bg-slate-100">
       <div class="bg-white border-b border-slate-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0 text-xs">
-        <div>
-          <div id="sld-header-title" class="font-extrabold text-slate-900 text-sm">שרטוט חד-קווי להגשה לחברת החשמל</div>
-          <div id="sld-header-sub" class="text-[11px] text-slate-500">כולל חוטים בצינור/כבלים ומגעי שעון ומגען בטור למא"זים</div>
+        <div class="min-w-0">
+          <div id="sld-header-title" class="font-extrabold text-slate-900 text-sm truncate">שרטוט חד-קווי להגשה לחברת החשמל</div>
+          <div id="sld-header-sub" class="text-[11px] text-slate-500">מפוצל אוטומטית לדפי A4 קריאים להדפסה</div>
         </div>
-        <div class="flex items-center gap-1.5">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <label class="flex items-center gap-1 bg-sky-50 border border-sky-200 rounded-lg px-2 h-8 text-[11px] font-bold text-sky-900">
+            <span>בדף:</span>
+            <select id="sld-per-page-select" onchange="setSldPerPage(this.value)" class="bg-transparent font-extrabold text-sky-700 outline-none">
+              <option value="6">6 מעגלים (ענק)</option>
+              <option value="8" selected>8 מעגלים (מומלץ)</option>
+              <option value="10">10 מעגלים</option>
+              <option value="12">12 מעגלים</option>
+              <option value="0">הכל בדף אחד</option>
+            </select>
+          </label>
           <button onclick="sldZoom(-0.15)" class="w-8 h-8 rounded-lg bg-slate-100 font-bold text-sm">-</button>
           <button onclick="fitSLD()" class="px-2.5 h-8 rounded-lg bg-slate-100 font-bold text-xs">התאם</button>
           <button onclick="sldZoom(0.15)" class="w-8 h-8 rounded-lg bg-slate-100 font-bold text-sm">+</button>
@@ -410,22 +420,37 @@
         </div>
       </div>
       <div id="sld-scroll-wrap" class="flex-1 overflow-auto scroll-thin p-3 bg-slate-200/70">
-        <div id="sld-canvas-box" class="bg-white border border-slate-300 rounded-xl shadow-md p-2 inline-block" style="transform-origin: top right; transition: transform .15s;"></div>
+        <div id="sld-canvas-box" class="inline-flex flex-col gap-3" style="transform-origin: top right; transition: transform .15s;"></div>
       </div>
     </section>
 
     <!-- TAB 4: SCHEDULE & SUBMISSION SUMMARY -->
     <section id="view-report" class="hidden w-full h-full overflow-auto scroll-thin p-3 pb-16 bg-slate-100">
       <div class="max-w-4xl mx-auto space-y-3">
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="font-extrabold text-base text-slate-900">תיק הגשה לחברת החשמל (PDF)</h2>
-            <p id="report-pdf-sub" class="text-xs text-slate-500">מפיק שרטוט חד-קווי לרוחב A4 + טבלת מעגלים מלאה לכל הלוחות בפרויקט</p>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-extrabold text-base text-slate-900">תיק הגשה לחברת החשמל (PDF)</h2>
+              <p id="report-pdf-sub" class="text-xs text-slate-500">מפצל אוטומטית לוחות מרובי מעגלים למספר דפי A4 קריאים עם חיצי המשך</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="exportJSON()" class="px-3 py-2 rounded-xl bg-slate-200 text-slate-800 font-bold text-xs">גיבוי JSON</button>
+              <button id="btn-pdf-single" onclick="printSubmissionPDF('current')" class="hidden px-3 py-2 rounded-xl bg-sky-600 text-white font-bold text-xs">PDF ללוח הנוכחי</button>
+              <button id="btn-pdf-all" onclick="printSubmissionPDF('all')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-extrabold text-xs shadow">📄 הפק PDF להגשה</button>
+            </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="exportJSON()" class="px-3 py-2 rounded-xl bg-slate-200 text-slate-800 font-bold text-xs">גיבוי JSON</button>
-            <button id="btn-pdf-single" onclick="printSubmissionPDF('current')" class="hidden px-3 py-2 rounded-xl bg-sky-600 text-white font-bold text-xs">PDF ללוח הנוכחי</button>
-            <button id="btn-pdf-all" onclick="printSubmissionPDF('all')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-extrabold text-xs shadow">📄 הפק PDF להגשה</button>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+            <label class="flex items-center gap-2 font-bold text-slate-700">
+              <span>פיצול שרטוט חד-קווי להדפסה:</span>
+              <select id="report-per-page-select" onchange="setSldPerPage(this.value)" class="bg-sky-50 border border-sky-200 rounded-xl px-2.5 py-1 font-extrabold text-sky-800 outline-none">
+                <option value="6">6 מעגלים בדף (גדול במיוחד)</option>
+                <option value="8" selected>8 מעגלים בדף (מומלץ להדפסה A4)</option>
+                <option value="10">10 מעגלים בדף</option>
+                <option value="12">12 מעגלים בדף</option>
+                <option value="0">הכל בדף אחד</option>
+              </select>
+            </label>
+            <span id="report-pages-hint" class="text-[11px] font-bold text-emerald-700"></span>
           </div>
         </div>
 
@@ -691,8 +716,10 @@ let ui = {
   tab: 'setup',
   activePanelId: null,
   photos: {}, // panelId -> dataUrl
-  sldScale: 1
+  sldScale: 1,
+  sldPerPage: Number(localStorage.getItem('sld_pro_per_page_v1') ?? 8)
 };
+if (isNaN(ui.sldPerPage)) ui.sldPerPage = 8;
 
 function makeCircuit(o={}) {
   return {
@@ -1722,30 +1749,120 @@ function delC(id) {
   renderAll();
 }
 
-/* ===== PROFESSIONAL IEC 60617 SINGLE-LINE DIAGRAM (PER PANEL) ===== */
-function buildSLDSVG(panel) {
+/* ===== PROFESSIONAL IEC 60617 MULTI-PAGE SINGLE-LINE DIAGRAM ENGINE ===== */
+function setSldPerPage(val) {
+  const n = Number(val);
+  ui.sldPerPage = isNaN(n) ? 8 : n;
+  try { localStorage.setItem('sld_pro_per_page_v1', String(ui.sldPerPage)); } catch (_) {}
+  syncPerPageSelects();
+  renderAll();
+  if (ui.tab === 'sld') setTimeout(fitSLD, 30);
+}
+
+function syncPerPageSelects() {
+  const v = String(ui.sldPerPage);
+  if ($('sld-per-page-select')) $('sld-per-page-select').value = v;
+  if ($('report-per-page-select')) $('report-per-page-select').value = v;
+}
+
+function getSldPageCount(panel) {
   const p = panel || curPanel();
+  const total = (p.circuits || []).length;
+  const maxP = Number(ui.sldPerPage);
+  if (!total || maxP <= 0 || total <= maxP) return 1;
+  return Math.ceil(total / maxP);
+}
+
+function buildSLDSVGs(panel, maxPerPageOverride) {
+  const p = panel || curPanel();
+  const maxPerPage = maxPerPageOverride !== undefined ? Number(maxPerPageOverride) : Number(ui.sldPerPage);
+  const directCircs = p.rcdOn ? p.circuits.filter(c => !c.afterRcd) : p.circuits;
+  const rcdCircs = p.rcdOn ? p.circuits.filter(c => c.afterRcd) : [];
+  const allItems = [
+    ...directCircs.map(c => ({ c, group: 'direct' })),
+    ...rcdCircs.map(c => ({ c, group: 'rcd' }))
+  ];
+
+  let sheets = [];
+  if (!allItems.length || maxPerPage <= 0 || allItems.length <= maxPerPage) {
+    sheets = [allItems];
+  } else {
+    for (let i = 0; i < allItems.length; i += maxPerPage) {
+      sheets.push(allItems.slice(i, i + maxPerPage));
+    }
+  }
+
+  const hasDirectAny = p.rcdOn && directCircs.length > 0;
+  const hasRcdAny = p.rcdOn && rcdCircs.length > 0;
+  const firstRcdSheetIdx = hasRcdAny ? sheets.findIndex(sh => sh.some(x => x.group === 'rcd')) : -1;
+
+  return sheets.map((sheetItems, sheetIdx) =>
+    buildSingleSLDSheet(p, {
+      sheetItems,
+      sheetIdx,
+      totalSheets: sheets.length,
+      totalCircuitsInPanel: allItems.length,
+      hasDirectAny,
+      hasRcdAny,
+      firstRcdSheetIdx,
+      pastItems: sheets.slice(0, sheetIdx).flat(),
+      futureItems: sheets.slice(sheetIdx + 1).flat()
+    })
+  );
+}
+
+function buildSLDSVG(panel) {
+  return buildSLDSVGs(panel, 0)[0];
+}
+
+function buildSingleSLDSheet(p, meta) {
   const elec = getElectricianProfile();
   const isSub = p.panelType === 'sub';
   const hasMainDev = p.mainPoles !== 'ללא';
   const isIsolator = p.mainPoles.includes('מנתק');
   const is3P = p.mainPoles.includes('3P') || (p.feedSize || '').startsWith('5x') || (p.feedSize || '').startsWith('4x') || (!isSub && project.requested.startsWith('3x'));
 
-  const directCircs = p.rcdOn ? p.circuits.filter(c => !c.afterRcd) : p.circuits;
-  const rcdCircs = p.rcdOn ? p.circuits.filter(c => c.afterRcd) : [];
-  const hasDirect = p.rcdOn && directCircs.length > 0;
-  const allOrdered = [...directCircs, ...rcdCircs];
+  const { sheetItems, sheetIdx, totalSheets, totalCircuitsInPanel, hasDirectAny, hasRcdAny, firstRcdSheetIdx, pastItems, futureItems } = meta;
+  const isFirst = sheetIdx === 0;
+  const sheetDirect = sheetItems.filter(x => x.group === 'direct');
+  const sheetRcd = sheetItems.filter(x => x.group === 'rcd');
+  const isSplitBusOnSheet = hasDirectAny && sheetDirect.length > 0 && sheetRcd.length > 0;
 
-  const colW = allOrdered.length > 14 ? 124 : 136;
-  const count = Math.max(1, allOrdered.length);
-  const gapBetweenGroups = (hasDirect && rcdCircs.length > 0) ? 56 : 0;
-  const W = Math.max(840, count * colW + gapBetweenGroups + 130);
-  const hasAnySeries = allOrdered.some(c => c.control !== 'none');
-  const busMainY = hasDirect ? 225 : (p.rcdOn ? 285 : 215);
-  const busRcdY = hasDirect ? 330 : busMainY;
-  const branchLen = hasAnySeries ? 205 : 135;
+  const needDirectLeft = futureItems.some(x => x.group === 'direct');
+  const needRcdLeft = futureItems.some(x => x.group === 'rcd');
+  const cameDirectRight = !isFirst && pastItems.some(x => x.group === 'direct');
+  const cameRcdRight = !isFirst && pastItems.some(x => x.group === 'rcd');
+
+  // Spacious, print-optimized sizing (for 6-10 circuits per A4 page!)
+  const count = Math.max(1, sheetItems.length);
+  const colW = count > 12 ? 128 : 144;
+  const cardW = count > 12 ? 116 : 132;
+  const cardH = 96;
+  const gapBetweenGroups = isSplitBusOnSheet ? 60 : 0;
+  const sideMargin = totalSheets > 1 ? 155 : 90;
+  const W = Math.max(1060, count * colW + gapBetweenGroups + sideMargin * 2);
+
+  const hasAnySeries = sheetItems.some(x => x.c.control !== 'none');
+  let busMainY, busRcdY;
+  if (isFirst) {
+    if (isSplitBusOnSheet) {
+      busMainY = 230;
+      busRcdY = 335;
+    } else if (!hasDirectAny && p.rcdOn) {
+      busMainY = 285;
+      busRcdY = 285;
+    } else {
+      busMainY = 225;
+      busRcdY = 225;
+    }
+  } else {
+    busMainY = 178;
+    busRcdY = isSplitBusOnSheet ? 286 : 178;
+  }
+
+  const branchLen = hasAnySeries ? 210 : 145;
   const cardY = Math.max(busMainY, busRcdY) + branchLen;
-  const H = cardY + 145;
+  const H = Math.max(isFirst ? 740 : 660, cardY + cardH + 62);
   const cx = W / 2;
 
   const supplyLineTitle = isSub
@@ -1753,133 +1870,188 @@ function buildSLDSVG(panel) {
     : `הזנה מחח"י (${is3P ? '3x400/230V 50Hz' : '1x230V 50Hz'})`;
   const supplyLineSub = `${p.feedType} ${p.feedSize} mm²${isSub ? (is3P ? ' | 3x400/230V' : ' | 1x230V') : ''}`;
 
-  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="direction:ltr;font-family:Heebo,sans-serif;background:#fff;">`;
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="direction:ltr;font-family:Heebo,Arial,sans-serif;background:#fff;">`;
   // Outer engineering frame
   s += `<rect width="100%" height="100%" fill="#ffffff"/>`;
-  s += `<rect x="10" y="10" width="${W-20}" height="${H-20}" fill="none" stroke="#0f172a" stroke-width="1.6"/>`;
-  s += `<rect x="14" y="14" width="${W-28}" height="${H-28}" fill="none" stroke="#cbd5e1" stroke-width="0.9"/>`;
+  s += `<rect x="10" y="10" width="${W-20}" height="${H-20}" fill="none" stroke="#0f172a" stroke-width="1.8"/>`;
+  s += `<rect x="15" y="15" width="${W-30}" height="${H-30}" fill="none" stroke="#cbd5e1" stroke-width="1"/>`;
 
   // Top Right Title Block
   const roleTag = isSub ? 'לוח משני' : 'לוח ראשי';
-  s += `<text x="${W-26}" y="37" text-anchor="end" font-size="15" font-weight="800" fill="#0f172a">שרטוט חד-קווי — ${esc(p.name || roleTag)} (${roleTag})</text>`;
-  s += `<text x="${W-26}" y="55" text-anchor="end" font-size="11.5" font-weight="700" fill="#0369a1">לקוח: ${esc(project.client || '—')} ${project.address ? '| ' + esc(project.address) : ''}</text>`;
-  s += `<text x="${W-26}" y="72" text-anchor="end" font-size="10.5" fill="#334155">הגדלת חיבור: ${esc(project.existing)} ➔ ${esc(project.requested)} | שיטת הגנה: ${esc(project.earthing)} ${project.orderNo ? '| הזמנה/מונה: ' + esc(project.orderNo) : ''}</text>`;
+  const sheetSuffix = totalSheets > 1 ? ` — גיליון ${sheetIdx + 1} מתוך ${totalSheets}` : '';
+  s += `<text x="${W-28}" y="39" text-anchor="end" font-size="17" font-weight="800" fill="#0f172a">שרטוט חד-קווי — ${esc(p.name || roleTag)} (${roleTag})${sheetSuffix}</text>`;
+  s += `<text x="${W-28}" y="59" text-anchor="end" font-size="12.5" font-weight="700" fill="#0369a1">לקוח: ${esc(project.client || '—')} ${project.address ? '| ' + esc(project.address) : ''}</text>`;
+  s += `<text x="${W-28}" y="78" text-anchor="end" font-size="11.5" fill="#334155">הגדלת חיבור: ${esc(project.existing)} ➔ ${esc(project.requested)} | שיטת הגנה: ${esc(formatProtectionLabel(project.earthing))} ${project.orderNo ? '| הזמנה/מונה: ' + esc(project.orderNo) : ''}</text>`;
 
   // Top Left Earthing / PE Bar & Measurements Info
   const insInfo = formatInsulationInfo(p.insulationVal, p.insulationVolt);
   const ltInfo = formatLTInfo(p.loopLT);
   const gndShort = (p.groundingType || 'הארקת יסוד + פה"פ').slice(0, 26);
-  s += `<rect x="24" y="22" width="222" height="66" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.3"/>`;
-  s += `<text x="235" y="38" text-anchor="end" font-size="10.5" font-weight="800" fill="#166534">הארקה והגנה (${isSub ? 'לוח משני' : 'פה"פ / PE'})</text>`;
-  s += `<text x="235" y="53" text-anchor="end" font-size="9.5" font-weight="700" fill="#15803d">שיטת הגנה: ${esc(formatProtectionLabel(project.earthing))}</text>`;
-  s += `<text x="235" y="67" text-anchor="end" font-size="9.5" fill="#166534">אמצעי: ${esc(gndShort)}</text>`;
-  s += `<text x="235" y="81" text-anchor="end" font-size="9.5" font-weight="700" fill="#15803d">מוליך PE: ${esc(p.peSize)}${p.peSize !== 'בכבל ההזנה' ? ' mm²' : ''}</text>`;
+  if (isFirst) {
+    s += `<rect x="24" y="22" width="245" height="68" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.4"/>`;
+    s += `<text x="258" y="39" text-anchor="end" font-size="11" font-weight="800" fill="#166534">הארקה והגנה (${isSub ? 'לוח משני' : 'פה"פ / PE'})</text>`;
+    s += `<text x="258" y="54" text-anchor="end" font-size="10" font-weight="700" fill="#15803d">שיטת הגנה: ${esc(formatProtectionLabel(project.earthing))}</text>`;
+    s += `<text x="258" y="69" text-anchor="end" font-size="10" fill="#166534">אמצעי: ${esc(gndShort)}</text>`;
+    s += `<text x="258" y="83" text-anchor="end" font-size="10" font-weight="700" fill="#15803d">מוליך PE: ${esc(p.peSize)}${p.peSize !== 'בכבל ההזנה' ? ' mm²' : ''}</text>`;
 
-  // Electrical Test Measurements Box (Megger + LT)
-  s += `<rect x="24" y="94" width="222" height="44" rx="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.2"/>`;
-  s += `<text x="235" y="109" text-anchor="end" font-size="10" font-weight="800" fill="#0369a1">בדיקות חשמל (מגר + LT)</text>`;
-  s += `<text x="235" y="123" text-anchor="end" font-size="9.5" font-weight="700" fill="#0f172a">טיב בידוד: ${esc(p.insulationVal ? insInfo.text : '___ MΩ')}</text>`;
-  s += `<text x="235" y="135" text-anchor="end" font-size="9.5" font-weight="700" fill="#0f172a">לולאת תקלה LT: ${esc(p.loopLT ? ltInfo.text : '___ Ω')}</text>`;
-
-  // Incoming Feeder Line
-  const supplyTopY = 56;
-  const q0StartY = 114;
-  s += `<line x1="${cx}" y1="${supplyTopY}" x2="${cx}" y2="${hasMainDev ? q0StartY : ((!hasDirect && p.rcdOn) ? 188 : busMainY)}" stroke="#0f172a" stroke-width="2.6"/>`;
-  s += `<polygon points="${cx-5},${supplyTopY+10} ${cx+5},${supplyTopY+10} ${cx},${supplyTopY-2}" fill="#0f172a"/>`;
-  if (is3P) {
-    s += `<line x1="${cx-7}" y1="80" x2="${cx+7}" y2="72" stroke="#0f172a" stroke-width="1.5"/>`;
-    s += `<line x1="${cx-7}" y1="86" x2="${cx+7}" y2="78" stroke="#0f172a" stroke-width="1.5"/>`;
-    s += `<line x1="${cx-7}" y1="92" x2="${cx+7}" y2="84" stroke="#0f172a" stroke-width="1.5"/>`;
+    s += `<rect x="24" y="96" width="245" height="48" rx="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>`;
+    s += `<text x="258" y="112" text-anchor="end" font-size="10.5" font-weight="800" fill="#0369a1">בדיקות חשמל (מגר + LT)</text>`;
+    s += `<text x="258" y="126" text-anchor="end" font-size="10" font-weight="700" fill="#0f172a">טיב בידוד: ${esc(p.insulationVal ? insInfo.text : '___ MΩ')}</text>`;
+    s += `<text x="258" y="140" text-anchor="end" font-size="10" font-weight="700" fill="#0f172a">לולאת תקלה LT: ${esc(p.loopLT ? ltInfo.text : '___ Ω')}</text>`;
+  } else {
+    // Compact reference pill on continuation sheets
+    s += `<rect x="24" y="24" width="245" height="58" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>`;
+    s += `<text x="258" y="42" text-anchor="end" font-size="11" font-weight="800" fill="#0f172a">המשך לוח: ${esc(p.name)}</text>`;
+    s += `<text x="258" y="58" text-anchor="end" font-size="10" font-weight="700" fill="#1d4ed8">ראשי: ${esc(p.mainPoles)} ${esc(p.mainAmps)}A ${p.rcdOn ? '| פחת F0 ' + esc(p.rcdAmps) : ''}</text>`;
+    s += `<text x="258" y="73" text-anchor="end" font-size="10" fill="#334155">מגר: ${esc(p.insulationVal ? insInfo.short : '—')} | LT: ${esc(p.loopLT ? ltInfo.short : '—')}</text>`;
   }
-  s += `<text x="${cx+16}" y="80" font-size="11" font-weight="800" fill="${isSub ? '#b45309' : '#0f172a'}">${esc(supplyLineTitle)}</text>`;
-  s += `<text x="${cx+16}" y="96" font-size="10.5" font-weight="700" fill="#475569">${esc(supplyLineSub)}</text>`;
 
-  // Main Breaker / Isolator Q0 Symbol (if present)
-  if (hasMainDev) {
-    if (isIsolator) {
-      // Load-break isolator symbol (circle contact instead of X trip)
-      s += `<circle cx="${cx}" cy="${q0StartY}" r="3.2" fill="#fff" stroke="#0f172a" stroke-width="2"/>`;
-      s += `<line x1="${cx}" y1="${q0StartY+3}" x2="${cx-12}" y2="${q0StartY+32}" stroke="#0f172a" stroke-width="2.6"/>`;
-    } else {
-      // Circuit breaker symbol (X + arm)
-      s += `<line x1="${cx-5}" y1="${q0StartY-5}" x2="${cx+5}" y2="${q0StartY+5}" stroke="#0f172a" stroke-width="2"/>`;
-      s += `<line x1="${cx+5}" y1="${q0StartY-5}" x2="${cx-5}" y2="${q0StartY+5}" stroke="#0f172a" stroke-width="2"/>`;
-      s += `<line x1="${cx}" y1="${q0StartY}" x2="${cx-12}" y2="${q0StartY+32}" stroke="#0f172a" stroke-width="2.6"/>`;
+  // Incoming Feeder, Q0, SPD, F0 (ONLY on Sheet 1)
+  if (isFirst) {
+    const supplyTopY = 56;
+    const q0StartY = 114;
+    s += `<line x1="${cx}" y1="${supplyTopY}" x2="${cx}" y2="${hasMainDev ? q0StartY : ((!hasDirectAny && p.rcdOn) ? 188 : busMainY)}" stroke="#0f172a" stroke-width="2.8"/>`;
+    s += `<polygon points="${cx-5.5},${supplyTopY+11} ${cx+5.5},${supplyTopY+11} ${cx},${supplyTopY-2}" fill="#0f172a"/>`;
+    if (is3P) {
+      s += `<line x1="${cx-7}" y1="80" x2="${cx+7}" y2="72" stroke="#0f172a" stroke-width="1.6"/>`;
+      s += `<line x1="${cx-7}" y1="86" x2="${cx+7}" y2="78" stroke="#0f172a" stroke-width="1.6"/>`;
+      s += `<line x1="${cx-7}" y1="92" x2="${cx+7}" y2="84" stroke="#0f172a" stroke-width="1.6"/>`;
     }
-    const afterQ0Y = (!hasDirect && p.rcdOn) ? 188 : busMainY;
-    s += `<line x1="${cx}" y1="${q0StartY+34}" x2="${cx}" y2="${afterQ0Y}" stroke="#0f172a" stroke-width="2.6"/>`;
-    const curveLbl = (p.mainCurve && p.mainCurve !== '-') ? p.mainCurve : '';
-    s += `<text x="${cx+16}" y="${q0StartY+18}" font-size="11.5" font-weight="800" fill="#0f172a">Q0 | ${isIsolator ? esc(p.mainPoles) : 'ראשי ' + esc(p.mainPoles)} ${esc(curveLbl)}${esc(p.mainAmps)}A</text>`;
+    s += `<text x="${cx+18}" y="80" font-size="12" font-weight="800" fill="${isSub ? '#b45309' : '#0f172a'}">${esc(supplyLineTitle)}</text>`;
+    s += `<text x="${cx+18}" y="97" font-size="11" font-weight="700" fill="#475569">${esc(supplyLineSub)}</text>`;
+
+    if (hasMainDev) {
+      if (isIsolator) {
+        s += `<circle cx="${cx}" cy="${q0StartY}" r="3.5" fill="#fff" stroke="#0f172a" stroke-width="2.2"/>`;
+        s += `<line x1="${cx}" y1="${q0StartY+3}" x2="${cx-12}" y2="${q0StartY+32}" stroke="#0f172a" stroke-width="2.8"/>`;
+      } else {
+        s += `<line x1="${cx-5}" y1="${q0StartY-5}" x2="${cx+5}" y2="${q0StartY+5}" stroke="#0f172a" stroke-width="2.2"/>`;
+        s += `<line x1="${cx+5}" y1="${q0StartY-5}" x2="${cx-5}" y2="${q0StartY+5}" stroke="#0f172a" stroke-width="2.2"/>`;
+        s += `<line x1="${cx}" y1="${q0StartY}" x2="${cx-12}" y2="${q0StartY+32}" stroke="#0f172a" stroke-width="2.8"/>`;
+      }
+      const afterQ0Y = (!hasDirectAny && p.rcdOn) ? 188 : busMainY;
+      s += `<line x1="${cx}" y1="${q0StartY+34}" x2="${cx}" y2="${afterQ0Y}" stroke="#0f172a" stroke-width="2.8"/>`;
+      const curveLbl = (p.mainCurve && p.mainCurve !== '-') ? p.mainCurve : '';
+      s += `<text x="${cx+18}" y="${q0StartY+18}" font-size="12.5" font-weight="800" fill="#0f172a">Q0 | ${isIsolator ? esc(p.mainPoles) : 'ראשי ' + esc(p.mainPoles)} ${esc(curveLbl)}${esc(p.mainAmps)}A</text>`;
+    }
+
+    if (p.spdOn) {
+      const sx = cx - 155;
+      s += `<circle cx="${cx}" cy="170" r="3.8" fill="#0f172a"/>`;
+      s += `<line x1="${cx}" y1="170" x2="${sx}" y2="170" stroke="#0f172a" stroke-width="1.9"/>`;
+      s += `<line x1="${sx}" y1="170" x2="${sx}" y2="184" stroke="#0f172a" stroke-width="1.9"/>`;
+      s += `<rect x="${sx-14}" y="184" width="28" height="24" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.9"/>`;
+      s += `<path d="M${sx+2} 188 L${sx-4} 196 L${sx+1} 196 L${sx-2} 204" fill="none" stroke="#059669" stroke-width="1.9"/>`;
+      s += `<line x1="${sx}" y1="208" x2="${sx}" y2="222" stroke="#16a34a" stroke-width="1.9"/>`;
+      s += `<line x1="${sx-10}" y1="222" x2="${sx+10}" y2="222" stroke="#16a34a" stroke-width="1.9"/>`;
+      s += `<line x1="${sx-6}" y1="227" x2="${sx+6}" y2="227" stroke="#16a34a" stroke-width="1.5"/>`;
+      s += `<text x="${sx-18}" y="200" text-anchor="end" font-size="10.5" font-weight="700" fill="#065f46">SPD ${esc(p.spdType)}</text>`;
+    }
+
+    if (!hasDirectAny && p.rcdOn) {
+      s += `<ellipse cx="${cx}" cy="202" rx="13.5" ry="6.8" fill="none" stroke="#2563eb" stroke-width="2.4"/>`;
+      s += `<line x1="${cx}" y1="209" x2="${cx-12}" y2="240" stroke="#0f172a" stroke-width="2.8"/>`;
+      s += `<line x1="${cx}" y1="242" x2="${cx}" y2="${busMainY}" stroke="#0f172a" stroke-width="2.8"/>`;
+      s += `<text x="${cx+18}" y="224" font-size="12" font-weight="800" fill="#1d4ed8">F0 | פחת ${is3P?'4P':'2P'} ${esc(p.rcdAmps)} ${esc(p.rcdSens)}</text>`;
+    }
   }
 
-  // SPD Branch if enabled
-  if (p.spdOn) {
-    const sx = cx - 150;
-    s += `<circle cx="${cx}" cy="170" r="3.5" fill="#0f172a"/>`;
-    s += `<line x1="${cx}" y1="170" x2="${sx}" y2="170" stroke="#0f172a" stroke-width="1.8"/>`;
-    s += `<line x1="${sx}" y1="170" x2="${sx}" y2="184" stroke="#0f172a" stroke-width="1.8"/>`;
-    s += `<rect x="${sx-14}" y="184" width="28" height="24" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>`;
-    s += `<path d="M${sx+2} 188 L${sx-4} 196 L${sx+1} 196 L${sx-2} 204" fill="none" stroke="#059669" stroke-width="1.8"/>`;
-    s += `<line x1="${sx}" y1="208" x2="${sx}" y2="222" stroke="#16a34a" stroke-width="1.8"/>`;
-    s += `<line x1="${sx-10}" y1="222" x2="${sx+10}" y2="222" stroke="#16a34a" stroke-width="1.8"/>`;
-    s += `<line x1="${sx-6}" y1="227" x2="${sx+6}" y2="227" stroke="#16a34a" stroke-width="1.4"/>`;
-    s += `<text x="${sx-18}" y="200" text-anchor="end" font-size="10" font-weight="700" fill="#065f46">SPD ${esc(p.spdType)}</text>`;
-  }
-
-  // Case A: Standard single bus after RCD
-  if (!hasDirect && p.rcdOn) {
-    s += `<ellipse cx="${cx}" cy="202" rx="13" ry="6.5" fill="none" stroke="#2563eb" stroke-width="2.2"/>`;
-    s += `<line x1="${cx}" y1="209" x2="${cx-12}" y2="240" stroke="#0f172a" stroke-width="2.6"/>`;
-    s += `<line x1="${cx}" y1="242" x2="${cx}" y2="${busMainY}" stroke="#0f172a" stroke-width="2.6"/>`;
-    s += `<text x="${cx+18}" y="224" font-size="11.5" font-weight="800" fill="#1d4ed8">F0 | פחת ${is3P?'4P':'2P'} ${esc(p.rcdAmps)} ${esc(p.rcdSens)}</text>`;
-  }
-
-  // Compute X positions (RTL: F1 on the right)
-  const totalSpan = (allOrdered.length - 1) * colW + gapBetweenGroups;
+  // Compute X positions for circuits on this sheet (RTL: right to left)
+  const totalSpan = (sheetItems.length - 1) * colW + gapBetweenGroups;
   const startRightX = cx + totalSpan / 2;
-
   const positions = [];
   let cursorX = startRightX;
-  directCircs.forEach(c => {
+
+  sheetDirect.forEach(({ c }) => {
     positions.push({ c, x: cursorX, busY: busMainY, group: 'direct' });
     cursorX -= colW;
   });
-  if (hasDirect && rcdCircs.length > 0) cursorX -= gapBetweenGroups;
-  rcdCircs.forEach(c => {
-    positions.push({ c, x: cursorX, busY: hasDirect ? busRcdY : busMainY, group: 'rcd' });
+  if (isSplitBusOnSheet) cursorX -= gapBetweenGroups;
+  sheetRcd.forEach(({ c }) => {
+    positions.push({ c, x: cursorX, busY: isSplitBusOnSheet ? busRcdY : busMainY, group: 'rcd' });
     cursorX -= colW;
   });
 
-  // Draw Horizontal Busbars
-  if (!allOrdered.length) {
-    s += `<line x1="${cx-180}" y1="${busMainY}" x2="${cx+180}" y2="${busMainY}" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round"/>`;
-    s += `<text x="${cx}" y="${busMainY+60}" text-anchor="middle" font-size="13" font-weight="700" fill="#64748b">הוסף מעגלים בלשונית "מעגלים" כדי ליצור את הענפים היוצאים</text>`;
-  } else if (!hasDirect) {
-    const minX = Math.min(...positions.map(pt => pt.x)) - 30;
-    const maxX = Math.max(...positions.map(pt => pt.x)) + 30;
-    s += `<line x1="${Math.min(minX, cx-40)}" y1="${busMainY}" x2="${Math.max(maxX, cx+40)}" y2="${busMainY}" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round"/>`;
-    s += `<text x="${Math.max(maxX, cx+40)}" y="${busMainY-9}" text-anchor="end" font-size="10" font-weight="700" fill="#334155">פס חלוקה (${is3P ? 'L1/L2/L3/N/PE' : 'L/N/PE'})</text>`;
+  // Helper to draw bus continuation arrows (RTL flow: enters from RIGHT, continues to LEFT)
+  const drawRightEntryArrow = (barXRight, y, color, text) => {
+    const endX = Math.min(W - 28, barXRight + 46);
+    s += `<line x1="${barXRight}" y1="${y}" x2="${endX}" y2="${y}" stroke="${color}" stroke-width="3.6" stroke-dasharray="7 4"/>`;
+    s += `<polygon points="${barXRight-2},${y} ${barXRight+11},${y-6.5} ${barXRight+11},${y+6.5}" fill="${color}"/>`;
+    s += `<rect x="${Math.min(W - 230, barXRight - 10)}" y="${y - 34}" width="210" height="22" rx="6" fill="#eff6ff" stroke="${color}" stroke-width="1.2"/>`;
+    s += `<text x="${Math.min(W - 28, barXRight + 192)}" y="${y - 19}" text-anchor="end" font-size="10.5" font-weight="800" fill="${color}">◀ ${esc(text)}</text>`;
+  };
+  const drawLeftContinueArrow = (barXLeft, y, color, text) => {
+    const startX = Math.max(28, barXLeft - 46);
+    s += `<line x1="${startX}" y1="${y}" x2="${barXLeft}" y2="${y}" stroke="${color}" stroke-width="3.6" stroke-dasharray="7 4"/>`;
+    s += `<polygon points="${startX-4},${y} ${startX+10},${y-6.5} ${startX+10},${y+6.5}" fill="${color}"/>`;
+    s += `<rect x="26" y="${y - 34}" width="186" height="22" rx="6" fill="#eff6ff" stroke="${color}" stroke-width="1.2"/>`;
+    s += `<text x="119" y="${y - 19}" text-anchor="middle" font-size="10.5" font-weight="800" fill="${color}">◀ ${esc(text)}</text>`;
+  };
+
+  // Draw Horizontal Busbars for this sheet
+  if (!sheetItems.length) {
+    s += `<line x1="${cx-200}" y1="${busMainY}" x2="${cx+200}" y2="${busMainY}" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round"/>`;
+    s += `<text x="${cx}" y="${busMainY+60}" text-anchor="middle" font-size="14" font-weight="700" fill="#64748b">הוסף מעגלים בלשונית "מעגלים" כדי ליצור את הענפים היוצאים</text>`;
+  } else if (!isSplitBusOnSheet) {
+    // Single horizontal busbar on this sheet (either all-RCD, all-direct, or no-RCD)
+    const isBlueBar = (sheetRcd.length > 0 && p.rcdOn) || (!hasDirectAny && p.rcdOn && !isFirst);
+    const barCol = isBlueBar ? '#1d4ed8' : '#0f172a';
+    const minX = Math.min(...positions.map(pt => pt.x)) - 34;
+    const maxX = Math.max(...positions.map(pt => pt.x)) + 34;
+    const bLeft = isFirst ? Math.min(minX, cx - 40) : minX;
+    const bRight = isFirst ? Math.max(maxX, cx + 40) : maxX;
+
+    s += `<line x1="${bLeft}" y1="${busMainY}" x2="${bRight}" y2="${busMainY}" stroke="${barCol}" stroke-width="4.6" stroke-linecap="round"/>`;
+
+    const busLabel = isBlueBar
+      ? `פס חלוקה מוגן פחת F0 (${is3P ? 'L1/L2/L3/N/PE' : 'L/N/PE'})`
+      : (hasDirectAny ? 'פס ישיר (לפני פחת ראשי)' : `פס חלוקה ראשי (${is3P ? 'L1/L2/L3/N/PE' : 'L/N/PE'})`);
+    if (isFirst) {
+      s += `<text x="${bRight}" y="${busMainY-10}" text-anchor="end" font-size="11" font-weight="700" fill="${barCol}">${esc(busLabel)}</text>`;
+    } else {
+      const entryTxt = isBlueBar
+        ? `המשך מגיליון ${sheetIdx}/${totalSheets} (פס פחת F0)`
+        : `המשך מגיליון ${sheetIdx}/${totalSheets} (פס ישיר Q0)`;
+      drawRightEntryArrow(bRight, busMainY, barCol, entryTxt);
+    }
+
+    if (sheetIdx < totalSheets - 1) {
+      const nextIsRcdDrop = hasDirectAny && sheetDirect.length > 0 && !needDirectLeft && needRcdLeft;
+      const contTxt = nextIsRcdDrop
+        ? `המשך לפחת F0 בגיליון ${sheetIdx + 2}/${totalSheets}`
+        : `המשך לגיליון ${sheetIdx + 2}/${totalSheets}`;
+      drawLeftContinueArrow(bLeft, busMainY, barCol, contTxt);
+    }
   } else {
+    // Split busbar on this sheet: Upper Direct busbar + F0 drop + Lower RCD busbar
     const directPos = positions.filter(pt => pt.group === 'direct');
     const rcdPos = positions.filter(pt => pt.group === 'rcd');
-    const rcdTapX = rcdPos.length ? (Math.min(...rcdPos.map(pt => pt.x)) + Math.max(...rcdPos.map(pt => pt.x))) / 2 : cx - 120;
-    const topMin = Math.min(cx, rcdTapX, ...directPos.map(pt => pt.x)) - 25;
-    const topMax = Math.max(cx, rcdTapX, ...directPos.map(pt => pt.x)) + 25;
-    s += `<line x1="${topMin}" y1="${busMainY}" x2="${topMax}" y2="${busMainY}" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round"/>`;
-    s += `<text x="${topMax}" y="${busMainY-9}" text-anchor="end" font-size="10" font-weight="700" fill="#334155">פס ישיר (לפני פחת ראשי)</text>`;
+    const rcdTapX = (Math.min(...rcdPos.map(pt => pt.x)) + Math.max(...rcdPos.map(pt => pt.x))) / 2;
+    const topMin = Math.min(isFirst ? cx : rcdTapX, rcdTapX, ...directPos.map(pt => pt.x)) - 28;
+    const topMax = Math.max(isFirst ? cx : rcdTapX, rcdTapX, ...directPos.map(pt => pt.x)) + 28;
 
-    if (rcdPos.length) {
-      s += `<circle cx="${rcdTapX}" cy="${busMainY}" r="4" fill="#0f172a"/>`;
-      s += `<line x1="${rcdTapX}" y1="${busMainY}" x2="${rcdTapX}" y2="${busMainY+30}" stroke="#0f172a" stroke-width="2.5"/>`;
-      s += `<ellipse cx="${rcdTapX}" cy="${busMainY+40}" rx="12" ry="6" fill="none" stroke="#2563eb" stroke-width="2.2"/>`;
-      s += `<line x1="${rcdTapX}" y1="${busMainY+46}" x2="${rcdTapX-11}" y2="${busMainY+76}" stroke="#0f172a" stroke-width="2.5"/>`;
-      s += `<line x1="${rcdTapX}" y1="${busMainY+78}" x2="${rcdTapX}" y2="${busRcdY}" stroke="#0f172a" stroke-width="2.5"/>`;
-      s += `<text x="${rcdTapX-16}" y="${busMainY+62}" text-anchor="end" font-size="10.5" font-weight="800" fill="#1d4ed8">F0 פחת ${esc(p.rcdAmps)} ${esc(p.rcdSens)}</text>`;
+    s += `<line x1="${topMin}" y1="${busMainY}" x2="${topMax}" y2="${busMainY}" stroke="#0f172a" stroke-width="4.6" stroke-linecap="round"/>`;
+    if (isFirst) {
+      s += `<text x="${topMax}" y="${busMainY-10}" text-anchor="end" font-size="11" font-weight="700" fill="#334155">פס ישיר (לפני פחת ראשי)</text>`;
+    } else {
+      drawRightEntryArrow(topMax, busMainY, '#0f172a', `המשך מגיליון ${sheetIdx}/${totalSheets} (פס ישיר)`);
+    }
 
-      const rMin = Math.min(...rcdPos.map(pt => pt.x)) - 25;
-      const rMax = Math.max(...rcdPos.map(pt => pt.x)) + 25;
-      s += `<line x1="${rMin}" y1="${busRcdY}" x2="${rMax}" y2="${busRcdY}" stroke="#1d4ed8" stroke-width="4.2" stroke-linecap="round"/>`;
-      s += `<text x="${rMax}" y="${busRcdY-8}" text-anchor="end" font-size="10" font-weight="700" fill="#1d4ed8">פס חלוקה מוגן פחת (F0)</text>`;
+    // F0 RCD drop
+    s += `<circle cx="${rcdTapX}" cy="${busMainY}" r="4.2" fill="#0f172a"/>`;
+    s += `<line x1="${rcdTapX}" y1="${busMainY}" x2="${rcdTapX}" y2="${busMainY+30}" stroke="#0f172a" stroke-width="2.6"/>`;
+    s += `<ellipse cx="${rcdTapX}" cy="${busMainY+40}" rx="12.5" ry="6.2" fill="none" stroke="#2563eb" stroke-width="2.3"/>`;
+    s += `<line x1="${rcdTapX}" y1="${busMainY+46}" x2="${rcdTapX-11}" y2="${busMainY+76}" stroke="#0f172a" stroke-width="2.6"/>`;
+    s += `<line x1="${rcdTapX}" y1="${busMainY+78}" x2="${rcdTapX}" y2="${busRcdY}" stroke="#0f172a" stroke-width="2.6"/>`;
+    s += `<text x="${rcdTapX-16}" y="${busMainY+62}" text-anchor="end" font-size="11" font-weight="800" fill="#1d4ed8">F0 פחת ${esc(p.rcdAmps)} ${esc(p.rcdSens)}</text>`;
+
+    const rMin = Math.min(...rcdPos.map(pt => pt.x)) - 28;
+    const rMax = Math.max(...rcdPos.map(pt => pt.x)) + 28;
+    s += `<line x1="${rMin}" y1="${busRcdY}" x2="${rMax}" y2="${busRcdY}" stroke="#1d4ed8" stroke-width="4.4" stroke-linecap="round"/>`;
+    s += `<text x="${rMax}" y="${busRcdY-9}" text-anchor="end" font-size="11" font-weight="700" fill="#1d4ed8">פס חלוקה מוגן פחת (F0)</text>`;
+
+    if (needRcdLeft) {
+      drawLeftContinueArrow(rMin, busRcdY, '#1d4ed8', `המשך פחת F0 לגיליון ${sheetIdx + 2}/${totalSheets}`);
     }
   }
 
@@ -1889,102 +2061,103 @@ function buildSLDSVG(panel) {
     const isC3P = c.breakerType.includes('3p');
     const isRCBO = c.breakerType.startsWith('rcbo');
 
-    s += `<circle cx="${x}" cy="${busY}" r="3.8" fill="#0f172a"/>`;
-    s += `<line x1="${x}" y1="${busY}" x2="${x}" y2="${busY+28}" stroke="${col}" stroke-width="2.2"/>`;
-    s += `<line x1="${x-4.5}" y1="${busY+23.5}" x2="${x+4.5}" y2="${busY+32.5}" stroke="${col}" stroke-width="1.8"/>`;
-    s += `<line x1="${x+4.5}" y1="${busY+23.5}" x2="${x-4.5}" y2="${busY+32.5}" stroke="${col}" stroke-width="1.8"/>`;
-    s += `<line x1="${x}" y1="${busY+28}" x2="${x-10}" y2="${busY+54}" stroke="${col}" stroke-width="2.3"/>`;
-    let curY = busY + 56;
+    s += `<circle cx="${x}" cy="${busY}" r="4" fill="#0f172a"/>`;
+    s += `<line x1="${x}" y1="${busY}" x2="${x}" y2="${busY+30}" stroke="${col}" stroke-width="2.4"/>`;
+    s += `<line x1="${x-4.8}" y1="${busY+25}" x2="${x+4.8}" y2="${busY+34.5}" stroke="${col}" stroke-width="2"/>`;
+    s += `<line x1="${x+4.8}" y1="${busY+25}" x2="${x-4.8}" y2="${busY+34.5}" stroke="${col}" stroke-width="2"/>`;
+    s += `<line x1="${x}" y1="${busY+30}" x2="${x-10.5}" y2="${busY+57}" stroke="${col}" stroke-width="2.5"/>`;
+    let curY = busY + 59;
 
     if (isRCBO) {
-      s += `<ellipse cx="${x}" cy="${curY+8}" rx="9" ry="4.5" fill="none" stroke="#2563eb" stroke-width="1.8"/>`;
-      s += `<line x1="${x}" y1="${curY}" x2="${x}" y2="${curY+16}" stroke="${col}" stroke-width="2.1"/>`;
-      curY += 16;
+      s += `<ellipse cx="${x}" cy="${curY+8}" rx="9.5" ry="4.8" fill="none" stroke="#2563eb" stroke-width="2"/>`;
+      s += `<line x1="${x}" y1="${curY}" x2="${x}" y2="${curY+17}" stroke="${col}" stroke-width="2.3"/>`;
+      curY += 17;
     }
 
     if (c.control === 'timer' || c.control === 'astro') {
       const lbl = c.ctrlTag || (c.control === 'astro' ? 'KT אסטרו' : 'KT שעון');
-      s += `<line x1="${x}" y1="${curY}" x2="${x}" y2="${curY+18}" stroke="${col}" stroke-width="2.1"/>`;
-      s += `<line x1="${x}" y1="${curY+18}" x2="${x-9}" y2="${curY+42}" stroke="#4338ca" stroke-width="2.3"/>`;
-      s += `<circle cx="${x}" cy="${curY+18}" r="2.2" fill="#4338ca"/><circle cx="${x}" cy="${curY+43}" r="2.2" fill="#4338ca"/>`;
-      s += `<line x1="${x-5}" y1="${curY+30}" x2="${x-22}" y2="${curY+30}" stroke="#4338ca" stroke-width="1.3" stroke-dasharray="3 2"/>`;
-      s += `<circle cx="${x-31}" cy="${curY+30}" r="9" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>`;
-      s += `<path d="M${x-31} ${curY+25} V${curY+30} H${x-27}" fill="none" stroke="#4338ca" stroke-width="1.5"/>`;
-      s += `<text x="${x+10}" y="${curY+34}" font-size="9.5" font-weight="800" fill="#4338ca">${esc(lbl)}</text>`;
-      curY += 44;
+      s += `<line x1="${x}" y1="${curY}" x2="${x}" y2="${curY+18}" stroke="${col}" stroke-width="2.3"/>`;
+      s += `<line x1="${x}" y1="${curY+18}" x2="${x-9.5}" y2="${curY+43}" stroke="#4338ca" stroke-width="2.5"/>`;
+      s += `<circle cx="${x}" cy="${curY+18}" r="2.4" fill="#4338ca"/><circle cx="${x}" cy="${curY+44}" r="2.4" fill="#4338ca"/>`;
+      s += `<line x1="${x-5}" y1="${curY+31}" x2="${x-22}" y2="${curY+31}" stroke="#4338ca" stroke-width="1.4" stroke-dasharray="3 2"/>`;
+      s += `<circle cx="${x-31}" cy="${curY+31}" r="9.5" fill="#eef2ff" stroke="#4338ca" stroke-width="1.8"/>`;
+      s += `<path d="M${x-31} ${curY+25.5} V${curY+31} H${x-26.5}" fill="none" stroke="#4338ca" stroke-width="1.6"/>`;
+      s += `<text x="${x+11}" y="${curY+35}" font-size="10.5" font-weight="800" fill="#4338ca">${esc(lbl)}</text>`;
+      curY += 45;
     } else if (c.control === 'contactor') {
       const lbl = c.ctrlTag || 'K מגען';
-      s += `<line x1="${x}" y1="${curY}" x2="${x}" y2="${curY+18}" stroke="${col}" stroke-width="2.1"/>`;
-      s += `<path d="M${x-2} ${curY+18} A 4.5 4.5 0 0 1 ${x+2} ${curY+24}" fill="none" stroke="#0284c7" stroke-width="1.8"/>`;
-      s += `<line x1="${x}" y1="${curY+18}" x2="${x-9}" y2="${curY+42}" stroke="#0284c7" stroke-width="2.3"/>`;
-      s += `<circle cx="${x}" cy="${curY+43}" r="2.2" fill="#0284c7"/>`;
-      s += `<text x="${x+10}" y="${curY+34}" font-size="9.5" font-weight="800" fill="#0369a1">${esc(lbl)}</text>`;
-      curY += 44;
+      s += `<line x1="${x}" y1="${curY}" x2="${x}" y2="${curY+18}" stroke="${col}" stroke-width="2.3"/>`;
+      s += `<path d="M${x-2} ${curY+18} A 4.8 4.8 0 0 1 ${x+2} ${curY+24.5}" fill="none" stroke="#0284c7" stroke-width="2"/>`;
+      s += `<line x1="${x}" y1="${curY+18}" x2="${x-9.5}" y2="${curY+43}" stroke="#0284c7" stroke-width="2.5"/>`;
+      s += `<circle cx="${x}" cy="${curY+44}" r="2.4" fill="#0284c7"/>`;
+      s += `<text x="${x+11}" y="${curY+35}" font-size="10.5" font-weight="800" fill="#0369a1">${esc(lbl)}</text>`;
+      curY += 45;
     } else if (c.control === 'timer_contactor') {
       const lbl = c.ctrlTag || 'KT+K';
-      s += `<line x1="${x}" y1="${curY}" x2="${x}" y2="${curY+16}" stroke="${col}" stroke-width="2.1"/>`;
-      s += `<path d="M${x-2} ${curY+16} A 4.5 4.5 0 0 1 ${x+2} ${curY+22}" fill="none" stroke="#0284c7" stroke-width="1.8"/>`;
-      s += `<line x1="${x}" y1="${curY+16}" x2="${x-9}" y2="${curY+42}" stroke="#0284c7" stroke-width="2.4"/>`;
-      s += `<circle cx="${x}" cy="${curY+43}" r="2.2" fill="#0284c7"/>`;
-      s += `<line x1="${x-5}" y1="${curY+29}" x2="${x-22}" y2="${curY+29}" stroke="#4338ca" stroke-width="1.4" stroke-dasharray="3 2"/>`;
-      s += `<circle cx="${x-31}" cy="${curY+29}" r="9" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>`;
-      s += `<path d="M${x-31} ${curY+24} V${curY+29} H${x-27}" fill="none" stroke="#4338ca" stroke-width="1.5"/>`;
-      s += `<text x="${x+10}" y="${curY+27}" font-size="9" font-weight="800" fill="#0369a1">מגען K</text>`;
-      s += `<text x="${x+10}" y="${curY+39}" font-size="8.5" font-weight="700" fill="#4338ca">${esc(lbl)}</text>`;
-      curY += 44;
+      s += `<line x1="${x}" y1="${curY}" x2="${x}" y2="${curY+16}" stroke="${col}" stroke-width="2.3"/>`;
+      s += `<path d="M${x-2} ${curY+16} A 4.8 4.8 0 0 1 ${x+2} ${curY+22.5}" fill="none" stroke="#0284c7" stroke-width="2"/>`;
+      s += `<line x1="${x}" y1="${curY+16}" x2="${x-9.5}" y2="${curY+43}" stroke="#0284c7" stroke-width="2.5"/>`;
+      s += `<circle cx="${x}" cy="${curY+44}" r="2.4" fill="#0284c7"/>`;
+      s += `<line x1="${x-5}" y1="${curY+30}" x2="${x-22}" y2="${curY+30}" stroke="#4338ca" stroke-width="1.5" stroke-dasharray="3 2"/>`;
+      s += `<circle cx="${x-31}" cy="${curY+30}" r="9.5" fill="#eef2ff" stroke="#4338ca" stroke-width="1.8"/>`;
+      s += `<path d="M${x-31} ${curY+24.5} V${curY+30} H${x-26.5}" fill="none" stroke="#4338ca" stroke-width="1.6"/>`;
+      s += `<text x="${x+11}" y="${curY+28}" font-size="10" font-weight="800" fill="#0369a1">מגען K</text>`;
+      s += `<text x="${x+11}" y="${curY+41}" font-size="9.5" font-weight="700" fill="#4338ca">${esc(lbl)}</text>`;
+      curY += 45;
     } else if (c.control === 'contactor_thermal') {
       const lbl = c.ctrlTag || 'K+FR';
-      s += `<line x1="${x}" y1="${curY}" x2="${x}" y2="${curY+14}" stroke="${col}" stroke-width="2.1"/>`;
-      s += `<line x1="${x}" y1="${curY+14}" x2="${x-8}" y2="${curY+34}" stroke="#0284c7" stroke-width="2.2"/>`;
-      s += `<line x1="${x}" y1="${curY+35}" x2="${x}" y2="${curY+44}" stroke="${col}" stroke-width="2.1"/>`;
-      s += `<rect x="${x-9}" y="${curY+44}" width="18" height="20" rx="2" fill="#fef3c7" stroke="#b45309" stroke-width="1.6"/>`;
-      s += `<path d="M${x-5} ${curY+49} h10 v5 h-10 v5 h10" fill="none" stroke="#b45309" stroke-width="1.4"/>`;
-      s += `<text x="${x+12}" y="${curY+32}" font-size="9" font-weight="800" fill="#0369a1">K</text>`;
-      s += `<text x="${x+12}" y="${curY+57}" font-size="9" font-weight="800" fill="#b45309">${esc(lbl)}</text>`;
-      curY += 65;
+      s += `<line x1="${x}" y1="${curY}" x2="${x}" y2="${curY+14}" stroke="${col}" stroke-width="2.3"/>`;
+      s += `<line x1="${x}" y1="${curY+14}" x2="${x-8.5}" y2="${curY+35}" stroke="#0284c7" stroke-width="2.4"/>`;
+      s += `<line x1="${x}" y1="${curY+36}" x2="${x}" y2="${curY+45}" stroke="${col}" stroke-width="2.3"/>`;
+      s += `<rect x="${x-9.5}" y="${curY+45}" width="19" height="21" rx="2" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/>`;
+      s += `<path d="M${x-5} ${curY+50} h10 v5.5 h-10 v5.5 h10" fill="none" stroke="#b45309" stroke-width="1.5"/>`;
+      s += `<text x="${x+13}" y="${curY+33}" font-size="10" font-weight="800" fill="#0369a1">K</text>`;
+      s += `<text x="${x+13}" y="${curY+58}" font-size="10" font-weight="800" fill="#b45309">${esc(lbl)}</text>`;
+      curY += 67;
     } else if (c.control === 'switch') {
       const lbl = c.ctrlTag || 'מפסק';
-      s += `<line x1="${x}" y1="${curY}" x2="${x}" y2="${curY+18}" stroke="${col}" stroke-width="2.1"/>`;
-      s += `<line x1="${x}" y1="${curY+18}" x2="${x-9}" y2="${curY+40}" stroke="#0f766e" stroke-width="2.3"/>`;
-      s += `<circle cx="${x}" cy="${curY+18}" r="2.2" fill="#0f766e"/><circle cx="${x}" cy="${curY+41}" r="2.2" fill="#0f766e"/>`;
-      s += `<text x="${x+10}" y="${curY+33}" font-size="9.5" font-weight="800" fill="#0f766e">${esc(lbl)}</text>`;
-      curY += 42;
+      s += `<line x1="${x}" y1="${curY}" x2="${x}" y2="${curY+18}" stroke="${col}" stroke-width="2.3"/>`;
+      s += `<line x1="${x}" y1="${curY+18}" x2="${x-9.5}" y2="${curY+41}" stroke="#0f766e" stroke-width="2.5"/>`;
+      s += `<circle cx="${x}" cy="${curY+18}" r="2.4" fill="#0f766e"/><circle cx="${x}" cy="${curY+42}" r="2.4" fill="#0f766e"/>`;
+      s += `<text x="${x+11}" y="${curY+34}" font-size="10.5" font-weight="800" fill="#0f766e">${esc(lbl)}</text>`;
+      curY += 43;
     }
 
     const arrowTipY = cardY - 6;
-    s += `<line x1="${x}" y1="${curY}" x2="${x}" y2="${arrowTipY}" stroke="${col}" stroke-width="2.1"/>`;
+    s += `<line x1="${x}" y1="${curY}" x2="${x}" y2="${arrowTipY}" stroke="${col}" stroke-width="2.3"/>`;
     if (isC3P) {
       const my = (curY + arrowTipY) / 2;
-      s += `<line x1="${x-6}" y1="${my-4}" x2="${x+6}" y2="${my-10}" stroke="${col}" stroke-width="1.3"/>`;
-      s += `<line x1="${x-6}" y1="${my+1}" x2="${x+6}" y2="${my-5}" stroke="${col}" stroke-width="1.3"/>`;
-      s += `<line x1="${x-6}" y1="${my+6}" x2="${x+6}" y2="${my}" stroke="${col}" stroke-width="1.3"/>`;
+      s += `<line x1="${x-6.5}" y1="${my-4}" x2="${x+6.5}" y2="${my-10}" stroke="${col}" stroke-width="1.5"/>`;
+      s += `<line x1="${x-6.5}" y1="${my+1}" x2="${x+6.5}" y2="${my-5}" stroke="${col}" stroke-width="1.5"/>`;
+      s += `<line x1="${x-6.5}" y1="${my+6}" x2="${x+6.5}" y2="${my}" stroke="${col}" stroke-width="1.5"/>`;
     }
-    s += `<polygon points="${x-4},${arrowTipY-7} ${x+4},${arrowTipY-7} ${x},${arrowTipY+1}" fill="${col}"/>`;
+    s += `<polygon points="${x-4.5},${arrowTipY-8} ${x+4.5},${arrowTipY-8} ${x},${arrowTipY+1}" fill="${col}"/>`;
 
-    const cardW = allOrdered.length > 14 ? 114 : 122, cardH = 86;
-    s += `<rect x="${x-cardW/2}" y="${cardY}" width="${cardW}" height="${cardH}" rx="7" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>`;
-    s += `<rect x="${x-cardW/2}" y="${cardY}" width="${cardW}" height="19" rx="7" fill="${col}"/>`;
-    s += `<rect x="${x-cardW/2}" y="${cardY+11}" width="${cardW}" height="8" fill="${col}"/>`;
-    s += `<text x="${x}" y="${cardY+13}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">${esc(c.tag)} | ${esc(c.phase)}</text>`;
-    s += `<text x="${x}" y="${cardY+34}" text-anchor="middle" font-size="10" font-weight="800" fill="#0369a1">${esc(formatBreakerText(c))}</text>`;
+    // Bottom Load Info Card (larger, bolder, print-ready!)
+    s += `<rect x="${x-cardW/2}" y="${cardY}" width="${cardW}" height="${cardH}" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>`;
+    s += `<rect x="${x-cardW/2}" y="${cardY}" width="${cardW}" height="22" rx="8" fill="${col}"/>`;
+    s += `<rect x="${x-cardW/2}" y="${cardY+13}" width="${cardW}" height="9" fill="${col}"/>`;
+    s += `<text x="${x}" y="${cardY+15}" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff">${esc(c.tag)} | ${esc(c.phase)}</text>`;
+    s += `<text x="${x}" y="${cardY+38}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0369a1">${esc(formatBreakerText(c))}</text>`;
     const wTxt = formatWiringText(c);
-    s += `<text x="${x}" y="${cardY+49}" text-anchor="middle" font-size="9" font-weight="700" fill="#334155">${esc(wTxt.slice(0,24))}</text>`;
+    s += `<text x="${x}" y="${cardY+55}" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">${esc(wTxt.slice(0,24))}</text>`;
     const nm = c.name || '';
-    if (nm.length <= 16) {
-      s += `<text x="${x}" y="${cardY+68}" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">${esc(nm)}</text>`;
+    if (nm.length <= 15) {
+      s += `<text x="${x}" y="${cardY+77}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">${esc(nm)}</text>`;
     } else {
-      s += `<text x="${x}" y="${cardY+64}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0f172a">${esc(nm.slice(0,16))}</text>`;
-      s += `<text x="${x}" y="${cardY+77}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0f172a">${esc(nm.slice(16,32))}</text>`;
+      s += `<text x="${x}" y="${cardY+72}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0f172a">${esc(nm.slice(0,16))}</text>`;
+      s += `<text x="${x}" y="${cardY+87}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0f172a">${esc(nm.slice(16,32))}</text>`;
     }
   });
 
   // Footer Bar inside SVG
-  const fy = H - 30;
-  s += `<line x1="20" y1="${fy-14}" x2="${W-20}" y2="${fy-14}" stroke="#cbd5e1" stroke-width="1"/>`;
+  const fy = H - 28;
+  s += `<line x1="22" y1="${fy-15}" x2="${W-22}" y2="${fy-15}" stroke="#cbd5e1" stroke-width="1.1"/>`;
   const eStr = [elec.name, elec.grade, elec.license ? 'רישיון מס\' ' + elec.license : '', elec.phone].filter(Boolean).join(' | ');
-  s += `<text x="${W-24}" y="${fy+2}" text-anchor="end" font-size="10.5" font-weight="700" fill="#0f172a">מתכנן / מבצע: ${esc(eStr || 'חשמלאי מוסמך')}</text>`;
-  const idx = project.panels.findIndex(x => x.id === p.id) + 1;
-  s += `<text x="24" y="${fy+2}" text-anchor="start" font-size="10" fill="#475569">לוח ${idx} מתוך ${project.panels.length} | תאריך: ${new Date().toLocaleDateString('he-IL')} | מעגלים: ${allOrdered.length}</text>`;
+  s += `<text x="${W-26}" y="${fy+2}" text-anchor="end" font-size="11.5" font-weight="700" fill="#0f172a">מתכנן / מבצע: ${esc(eStr || 'חשמלאי מוסמך')}</text>`;
+  const pIdx = project.panels.findIndex(x => x.id === p.id) + 1;
+  const shTxt = totalSheets > 1 ? ` | גיליון ${sheetIdx + 1}/${totalSheets}` : '';
+  s += `<text x="26" y="${fy+2}" text-anchor="start" font-size="11" font-weight="600" fill="#475569">לוח ${pIdx}/${project.panels.length}${shTxt} | תאריך: ${new Date().toLocaleDateString('he-IL')} | סה"כ מעגלים: ${totalCircuitsInPanel}</text>`;
 
   s += `</svg>`;
   return s;
@@ -1992,22 +2165,33 @@ function buildSLDSVG(panel) {
 
 function renderSLD() {
   const p = curPanel();
+  syncPerPageSelects();
+  const svgs = buildSLDSVGs(p);
+  const pagesTxt = svgs.length > 1 ? `${svgs.length} דפי A4 להדפסה` : 'דף A4 אחד';
   $('sld-header-title').textContent = `חד-קווי: ${p.name} (${p.panelType === 'sub' ? 'מוזן מ: ' + (p.fedFrom || 'לוח ראשי') : 'מוזן מחח"י'})`;
-  $('sld-header-sub').textContent = `${p.feedType} ${p.feedSize} | ${p.circuits.length} מעגלים — לחץ על לוח בסרגל למעלה למעבר בין לוחות`;
-  $('sld-canvas-box').innerHTML = buildSLDSVG(p);
+  $('sld-header-sub').textContent = `${p.feedType} ${p.feedSize} | ${p.circuits.length} מעגלים — ${pagesTxt}`;
+
+  $('sld-canvas-box').innerHTML = svgs.map((svg, idx) => `
+    <div class="bg-white border border-slate-300 rounded-xl shadow-md p-2">
+      ${svgs.length > 1 ? `<div class="text-right text-xs font-extrabold text-sky-800 pb-1.5 px-1 flex items-center justify-between">
+        <span>גיליון ${idx + 1} מתוך ${svgs.length} (A4 לרוחב)</span>
+        <span class="text-[10px] font-semibold text-slate-500">מוכן להדפסה קריאה</span>
+      </div>` : ''}
+      ${svg}
+    </div>`).join('');
   $('sld-canvas-box').style.transform = `scale(${ui.sldScale})`;
 }
 function sldZoom(d) {
-  ui.sldScale = Math.min(1.6, Math.max(0.35, +(ui.sldScale + d).toFixed(2)));
+  ui.sldScale = Math.min(1.6, Math.max(0.28, +(ui.sldScale + d).toFixed(2)));
   $('sld-canvas-box').style.transform = `scale(${ui.sldScale})`;
 }
 function fitSLD() {
   const wrap = $('sld-scroll-wrap');
   const svg = $('sld-canvas-box').querySelector('svg');
   if (!wrap || !svg) return;
-  const svgW = parseFloat(svg.getAttribute('width')) || 840;
+  const svgW = parseFloat(svg.getAttribute('width')) || 1060;
   const avail = wrap.clientWidth - 36;
-  ui.sldScale = Math.min(1, Math.max(0.38, +(avail / svgW).toFixed(2)));
+  ui.sldScale = Math.min(1, Math.max(0.32, +(avail / svgW).toFixed(2)));
   $('sld-canvas-box').style.transform = `scale(${ui.sldScale})`;
 }
 
@@ -2017,6 +2201,12 @@ function renderReport() {
   const cnt = project.panels.length;
   $('report-panels-count').textContent = cnt;
   $('report-active-panel-lbl').textContent = p.name;
+  syncPerPageSelects();
+  if ($('report-pages-hint')) {
+    const sldPgs = getSldPageCount(p);
+    const legPgs = Math.max(1, Math.ceil((p.circuits.length || 1) / 14));
+    $('report-pages-hint').textContent = `לוח זה יופק ב-${sldPgs} דפי שרטוט + ${legPgs} דפי מקרא (A4 קריא)`;
+  }
   $('btn-pdf-single').classList.toggle('hidden', cnt <= 1);
   $('btn-pdf-all').textContent = cnt > 1 ? `📄 הפק PDF לכל הלוחות (${cnt})` : '📄 הפק PDF להגשה';
 
@@ -2114,11 +2304,13 @@ function buildPanelPrintSection(p, idx, total) {
       <td style="border:1px solid #94a3b8;padding:5px;">${esc(formatWiringText(c))}</td>
     </tr>`).join('');
 
-  const svgScaled = buildSLDSVG(p).replace('<svg ', '<svg style="width:100%;height:auto;max-height:175mm;" ');
+  const sldSvgsHtml = buildSLDSVGs(p).map((sv, si) =>
+    `${si > 0 ? '<div class="page-break"></div>' : ''}<div style="margin-bottom:8px;">${sv.replace('<svg ', '<svg style="width:100%;height:auto;max-height:178mm;" ')}</div>`
+  ).join('');
 
   return `
     ${idx > 0 ? '<div class="page-break"></div>' : ''}
-    <div style="margin-bottom:8px;">${svgScaled}</div>
+    ${sldSvgsHtml}
     <div class="page-break"></div>
     <h2 style="margin:0 0 6px;font-size:16px;">מקרא מעגלים — ${esc(p.name)} (${idx + 1}/${total})</h2>
     ${(() => {
@@ -2186,7 +2378,7 @@ function buildLegendSVGs(p, panelIdx, totalPanels) {
   const S = calcLoadSummary(p);
 
   const circuits = p.circuits || [];
-  const PER_PAGE = 20;
+  const PER_PAGE = 14;
   const chunks = [];
   if (!circuits.length) chunks.push([]);
   else {
@@ -2240,8 +2432,8 @@ function buildLegendSVGs(p, panelIdx, totalPanels) {
     const tableTop = 170;
     const hdrH = 28;
     const availH = 516;
-    const rowH = chunk.length ? Math.min(28, Math.floor(availH / chunk.length)) : 32;
-    const fontSize = rowH < 24 ? 10.5 : 11.5;
+    const rowH = chunk.length ? Math.min(35, Math.floor(availH / chunk.length)) : 34;
+    const fontSize = rowH < 28 ? 11.5 : 13;
 
     // Table Header
     s += `<rect x="30" y="${tableTop}" width="${W-60}" height="${hdrH}" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>`;
@@ -2428,14 +2620,18 @@ async function printSubmissionPDF(scope='all') {
     const pages = [];
     for (let i = 0; i < list.length; i++) {
       const pn = list[i];
-      const sldSvg = buildSLDSVG(pn);
-      const sldPg = await svgToJpegPage(sldSvg, 2200, 1556);
-      pages.push({ ...sldPg, title: `עמוד ${pages.length + 1}: שרטוט חד-קווי — ${pn.name}` });
+      const sldSvgs = buildSLDSVGs(pn);
+      for (let k = 0; k < sldSvgs.length; k++) {
+        const sldPg = await svgToJpegPage(sldSvgs[k], 2338, 1654);
+        const shLbl = sldSvgs.length > 1 ? ` (גיליון ${k + 1}/${sldSvgs.length})` : '';
+        pages.push({ ...sldPg, title: `עמוד ${pages.length + 1}: שרטוט חד-קווי — ${pn.name}${shLbl}` });
+      }
 
       const legSvgs = buildLegendSVGs(pn, i, list.length);
       for (let j = 0; j < legSvgs.length; j++) {
-        const legPg = await svgToJpegPage(legSvgs[j], 2200, 1556);
-        pages.push({ ...legPg, title: `עמוד ${pages.length + 1}: מקרא מעגלים ומדידות — ${pn.name}` });
+        const legPg = await svgToJpegPage(legSvgs[j], 2338, 1654);
+        const lgLbl = legSvgs.length > 1 ? ` (חלק ${j + 1}/${legSvgs.length})` : '';
+        pages.push({ ...legPg, title: `עמוד ${pages.length + 1}: מקרא מעגלים ומדידות — ${pn.name}${lgLbl}` });
       }
     }
 
