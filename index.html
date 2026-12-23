@@ -776,24 +776,60 @@ async function runAIAnalysis() {
 }
 שים לב: ברירת המחדל ל-wireMode היא "conduit" (חוטים בצינור). למא"ז 10A התאם wireSize="3x1.5", למא"ז 16A/20A התאם "3x2.5", למא"ז 3P 16A התאם "5x2.5", למא"ז 3P 25A התאם "5x6". אם יש שעון שבת או מגען בלוח, שייך אותו לשדה control של המעגל המתאים (למשל דוד או תאורה).`;
 
-    const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{
-          parts: [
-            { text: promptText },
-            { inline_data: { mime_type: 'image/jpeg', data: b64 } }
-          ]
-        }],
-        generationConfig: { responseMimeType: 'application/json' }
-      })
+    const reqBody = JSON.stringify({
+      contents: [{
+        parts: [
+          { text: promptText },
+          { inline_data: { mime_type: 'image/jpeg', data: b64 } }
+        ]
+      }],
+      generationConfig: { responseMimeType: 'application/json' }
     });
-    const data = await resp.json();
-    if (!resp.ok) throw new Error(data.error?.message || 'שגיאת תקשורת עם Gemini API');
+
+    async function callGeminiModel(modelName) {
+      const m = modelName.replace(/^models\//, '');
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(key)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: reqBody
+      });
+      const j = await r.json();
+      return { ok: r.ok, status: r.status, data: j, model: m };
+    }
+
+    const candidates = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3-flash', 'gemini-2.5-flash-lite'];
+    let res = null;
+    for (const m of candidates) {
+      res = await callGeminiModel(m);
+      if (res.ok) break;
+      const msg = (res.data?.error?.message || '').toLowerCase();
+      const isModelErr = res.status === 404 || msg.includes('no longer available') || msg.includes('not found') || msg.includes('deprecated');
+      if (!isModelErr) break;
+    }
+
+    if (!res || !res.ok) {
+      // Auto-discover latest available Gemini Flash model for this API key
+      try {
+        const lr = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+        if (lr.ok) {
+          const lj = await lr.json();
+          const avail = (lj.models || [])
+            .filter(x => (x.supportedGenerationMethods || []).includes('generateContent') && /gemini/i.test(x.name))
+            .map(x => x.name.replace(/^models\//, ''))
+            .filter(n => !candidates.includes(n));
+          const preferred = avail.find(n => /flash/i.test(n)) || avail[0];
+          if (preferred) res = await callGeminiModel(preferred);
+        }
+      } catch (_) {}
+    }
+
+    if (!res || !res.ok) throw new Error(res?.data?.error?.message || 'שגיאת תקשורת עם Gemini API');
+    const data = res.data;
     const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
     const cleaned = raw.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
-    const parsed = JSON.parse(cleaned);
+    const firstBrace = cleaned.indexOf('{'), lastBrace = cleaned.lastIndexOf('}');
+    const jsonStr = (firstBrace >= 0 && lastBrace > firstBrace) ? cleaned.slice(firstBrace, lastBrace + 1) : cleaned;
+    const parsed = JSON.parse(jsonStr);
 
     if (parsed.mainPoles) project.mainPoles = parsed.mainPoles;
     if (parsed.mainAmps) project.mainAmps = String(parsed.mainAmps).replace(/[^\d]/g,'') || '40';
