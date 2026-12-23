@@ -19,8 +19,10 @@
     html, body { height: 100%; margin: 0; font-family: 'Heebo', sans-serif; background: #f1f5f9; color: #0f172a; overflow: hidden; }
     .safe-top { padding-top: max(8px, env(safe-area-inset-top)); }
     .safe-bottom { padding-bottom: max(6px, env(safe-area-inset-bottom)); }
-    .scroll-thin::-webkit-scrollbar { height: 6px; width: 6px; }
+    .scroll-thin::-webkit-scrollbar { height: 5px; width: 5px; }
     .scroll-thin::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 999px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .field-lbl { display: block; font-size: 11px; font-weight: 700; color: #475569; margin-bottom: 3px; }
     .field-inp { width: 100%; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 7px 10px; font-size: 13px; font-weight: 600; background: #fff; color: #0f172a; outline: none; }
     .field-inp:focus { border-color: #0284c7; box-shadow: 0 0 0 3px rgba(2,132,199,.15); }
@@ -38,7 +40,7 @@
 <div id="app-shell" class="h-full flex flex-col bg-slate-100">
 
   <!-- TOP HEADER -->
-  <header class="safe-top bg-slate-950 text-white border-b border-slate-800 px-3 pb-2.5 flex items-center justify-between gap-2 shrink-0">
+  <header class="safe-top bg-slate-950 text-white border-b border-slate-800 px-3 pb-2 flex items-center justify-between gap-2 shrink-0">
     <div class="flex items-center gap-2.5 min-w-0">
       <div class="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center shrink-0">
         <svg class="w-5 h-5 text-sky-400" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>
@@ -51,16 +53,24 @@
     <div class="flex items-center gap-1.5 shrink-0">
       <button onclick="openProjectsModal()" title="פרויקטים ותבניות" class="px-2.5 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold flex items-center gap-1">📁 <span class="hidden sm:inline">פרויקטים</span></button>
       <button onclick="saveCurrentProject()" title="שמור פרויקט" class="px-2.5 h-8 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-bold flex items-center gap-1">💾 <span class="hidden sm:inline">שמור</span></button>
-      <button onclick="printSubmissionPDF()" title="ייצוא PDF" class="px-2.5 h-8 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold">PDF</button>
+      <button onclick="printSubmissionPDF('all')" title="ייצוא PDF" class="px-2.5 h-8 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold">PDF</button>
     </div>
   </header>
 
-  <!-- STICKY MINI PHOTO BAR (visible when photo uploaded & in circuits tab) -->
-  <div id="sticky-photo-bar" class="hidden bg-slate-900 text-white px-3 py-1.5 border-b border-slate-700 flex items-center justify-between gap-2 shrink-0 text-xs">
+  <!-- MULTI-PANEL SWITCHER BAR -->
+  <div class="bg-slate-900 border-b border-slate-700/80 px-2.5 py-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+    <div id="panel-tabs-bar" class="flex items-center gap-1.5 shrink-0"></div>
+    <button onclick="addNewPanel()" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-[11px] shrink-0 flex items-center gap-1 shadow-sm">
+      <span>＋</span><span>הוסף לוח</span>
+    </button>
+  </div>
+
+  <!-- STICKY MINI PHOTO BAR (visible when photo uploaded for active panel & in circuits tab) -->
+  <div id="sticky-photo-bar" class="hidden bg-slate-800 text-white px-3 py-1.5 border-b border-slate-700 flex items-center justify-between gap-2 shrink-0 text-xs">
     <div class="flex items-center gap-2 min-w-0">
       <img id="mini-photo-thumb" onclick="openLightbox()" class="w-10 h-10 rounded-lg object-cover border border-sky-400 cursor-pointer shrink-0" />
       <div class="min-w-0">
-        <div class="font-bold text-sky-300 truncate">צילום הלוח מצורף</div>
+        <div id="mini-photo-label" class="font-bold text-sky-300 truncate">צילום הלוח מצורף</div>
         <div class="text-[10px] text-slate-300">הקש על התמונה להגדלה בזמן העריכה</div>
       </div>
     </div>
@@ -73,16 +83,16 @@
   <!-- MAIN CONTENT -->
   <main class="flex-1 overflow-hidden relative">
 
-    <!-- TAB 1: PHOTO & ORDER DETAILS -->
+    <!-- TAB 1: PHOTO, PANEL ROLE & ORDER DETAILS -->
     <section id="view-setup" class="w-full h-full overflow-auto scroll-thin p-3 pb-12">
       <div class="max-w-3xl mx-auto space-y-3">
 
-        <!-- PHOTO CAPTURE CARD -->
+        <!-- 1. PHOTO CAPTURE CARD (PER PANEL) -->
         <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200">
           <div class="flex items-center justify-between gap-2 mb-2.5">
             <div>
-              <h2 class="font-extrabold text-sm text-slate-900">1. צילום הלוח שבנית</h2>
-              <p class="text-[11px] text-slate-500">צלם את הלוח פתוח וברור — תוכל לזהות רכיבים אוטומטית ב-AI או לערוך ישירות מול הצילום</p>
+              <h2 class="font-extrabold text-sm text-slate-900">1. צילום הלוח: <span id="setup-panel-title" class="text-sky-700">לוח ראשי</span></h2>
+              <p class="text-[11px] text-slate-500">צלם את הלוח פתוח וברור — לכל לוח בפרויקט ניתן לצרף צילום נפרד</p>
             </div>
             <button onclick="openAIModal()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-[11px] shrink-0">⚙️ הגדרות AI</button>
           </div>
@@ -117,58 +127,57 @@
           </div>
         </div>
 
-        <!-- IEC ORDER DETAILS -->
+        <!-- 2. PANEL IDENTITY, TYPE (MAIN vs SUB) & SUPPLY SOURCE -->
         <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 space-y-3">
-          <h2 class="font-extrabold text-sm text-slate-900">2. פרטי הזמנה להגדלת חיבור (חח"י)</h2>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="field-lbl">שם הלקוח / הפרויקט</label>
-              <input id="p-client" oninput="syncProjectFields()" placeholder="למשל: ישראל ישראלי" class="field-inp" />
-            </div>
-            <div>
-              <label class="field-lbl">מס' הזמנה בחח"י / מונה</label>
-              <input id="p-order" oninput="syncProjectFields()" placeholder="למשל: 400123456" class="field-inp" />
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-extrabold text-sm text-slate-900">2. הגדרת הלוח הנוכחי ומקור ההזנה</h2>
+            <div class="flex items-center gap-1.5">
+              <button onclick="duplicateActivePanel()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold text-[11px]">שכפל לוח</button>
+              <button id="btn-del-panel" onclick="deleteActivePanel()" class="hidden px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px]">🗑 מחק לוח</button>
             </div>
           </div>
-          <div>
-            <label class="field-lbl">כתובת הנכס</label>
-            <input id="p-address" oninput="syncProjectFields()" placeholder="רחוב, מספר בית, עיר" class="field-inp" />
-          </div>
-          <div class="grid grid-cols-3 gap-2">
-            <div>
-              <label class="field-lbl">חיבור קיים</label>
-              <select id="p-existing" onchange="syncProjectFields()" class="field-inp">
-                <option>1x25A</option><option>1x40A</option><option selected>3x25A</option><option>3x40A</option><option>3x63A</option><option>3x80A</option><option>3x100A</option><option>חיבור חדש</option>
-              </select>
-            </div>
-            <div>
-              <label class="field-lbl">חיבור מבוקש</label>
-              <select id="p-requested" onchange="syncProjectFields()" class="field-inp">
-                <option>1x40A</option><option>3x25A</option><option selected>3x40A</option><option>3x63A</option><option>3x80A</option><option>3x100A</option><option>3x125A</option><option>3x160A</option><option>3x250A</option>
-              </select>
-            </div>
-            <div>
-              <label class="field-lbl">שיטת הגנה</label>
-              <select id="p-earthing" onchange="syncProjectFields()" class="field-inp">
-                <option value="TN-C-S">איפוס TN-C-S</option>
-                <option value="TN-S">TN-S</option>
-                <option value="TT">הארקת הגנה TT</option>
-              </select>
-            </div>
-          </div>
-        </div>
 
-        <!-- MAIN FEEDER, MAIN BREAKER, RCD, SPD -->
-        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 space-y-3">
-          <h2 class="font-extrabold text-sm text-slate-900">3. הזנה ראשית, מפסק ראשי והגנות</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="field-lbl">שם הלוח (יופיע בכותרת השרטוט)</label>
+              <input id="pnl-name" oninput="syncPanelFields()" placeholder="למשל: לוח משני קומה ב'" class="field-inp" />
+            </div>
+            <div>
+              <label class="field-lbl">סוג הלוח / מאיפה הוא מוזן?</label>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" id="btn-type-main" onclick="setPanelType('main')" class="py-2 px-2 rounded-xl border-2 text-xs font-extrabold transition">
+                  🏢 לוח ראשי (חח"י)
+                </button>
+                <button type="button" id="btn-type-sub" onclick="setPanelType('sub')" class="py-2 px-2 rounded-xl border-2 text-xs font-extrabold transition">
+                  🔌 לוח משני
+                </button>
+              </div>
+            </div>
+          </div>
 
-          <!-- Incoming Feeder -->
+          <!-- Sub-panel supply source selector (only shown when panelType === 'sub') -->
+          <div id="subpanel-source-box" class="hidden p-3 rounded-xl bg-amber-50/80 border border-amber-300 space-y-2">
+            <div class="font-extrabold text-xs text-amber-950">מקור ההזנה של הלוח המשני</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label class="field-lbl">מוזן מלוח (בחר או הקלד)</label>
+                <input id="pnl-fedfrom" oninput="syncPanelFields()" placeholder="למשל: לוח ראשי" class="field-inp" />
+              </div>
+              <div>
+                <label class="field-lbl">מבטח מזין בלוח האם (אופציונלי)</label>
+                <input id="pnl-fedbreaker" oninput="syncPanelFields()" placeholder="למשל: מא&quot;ז Q6 3x25A" class="field-inp" />
+              </div>
+            </div>
+            <div id="fedfrom-quick-chips" class="flex flex-wrap items-center gap-1.5 pt-0.5"></div>
+          </div>
+
+          <!-- Incoming Feeder Lines -->
           <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-            <div class="font-bold text-xs text-slate-700">קווים ראשיים (מהמונה ללוח)</div>
+            <div id="feeder-section-lbl" class="font-bold text-xs text-slate-700">קו הזנה ללוח (מהמונה ללוח)</div>
             <div class="grid grid-cols-3 gap-2">
               <div>
                 <label class="field-lbl">סוג מוליך הזנה</label>
-                <select id="m-feedtype" onchange="syncProjectFields()" class="field-inp">
+                <select id="m-feedtype" onchange="syncPanelFields()" class="field-inp">
                   <option value="כבל N2XY">כבל N2XY (XLPE)</option>
                   <option value="חוטים בצינור">חוטים בצינור</option>
                   <option value="כבל NYY">כבל NYY</option>
@@ -180,34 +189,37 @@
                 <select id="m-feedsize" onchange="onFeedSizeChange(this.value)" class="field-inp"></select>
               </div>
               <div>
-                <label class="field-lbl">הארקה ראשית (PE)</label>
-                <select id="m-pesize" onchange="syncProjectFields()" class="field-inp">
-                  <option>1x6</option><option selected>1x10</option><option>1x16</option><option>1x25</option><option>1x35</option><option>1x50</option>
+                <label class="field-lbl">הארקה (PE)</label>
+                <select id="m-pesize" onchange="syncPanelFields()" class="field-inp">
+                  <option>1x2.5</option><option>1x4</option><option>1x6</option><option selected>1x10</option><option>1x16</option><option>1x25</option><option>1x35</option><option>1x50</option><option>בכבל ההזנה</option>
                 </select>
               </div>
             </div>
           </div>
 
-          <!-- Main Breaker -->
+          <!-- Main Breaker / Isolator -->
           <div class="grid grid-cols-3 gap-2">
             <div>
-              <label class="field-lbl">מפסק ראשי (Q0)</label>
-              <select id="m-poles" onchange="syncProjectFields()" class="field-inp">
+              <label class="field-lbl">מפסק ראשי בלוח (Q0)</label>
+              <select id="m-poles" onchange="syncPanelFields()" class="field-inp">
                 <option value="3P">מא"ז 3P</option>
                 <option value="1P">מא"ז 1P</option>
                 <option value="MCCB 3P">מפסק MCCB 3P</option>
+                <option value="מנתק 3P">מנתק עומס 3P</option>
+                <option value="מנתק 1P">מנתק עומס 1P</option>
+                <option value="ללא">ללא (ישיר לפחת)</option>
               </select>
             </div>
             <div>
               <label class="field-lbl">זרם ראשי (A)</label>
-              <select id="m-amps" onchange="syncProjectFields()" class="field-inp">
-                <option>25</option><option>32</option><option selected>40</option><option>50</option><option>63</option><option>80</option><option>100</option><option>125</option><option>160</option><option>250</option>
+              <select id="m-amps" onchange="syncPanelFields()" class="field-inp">
+                <option>16</option><option>20</option><option>25</option><option>32</option><option selected>40</option><option>50</option><option>63</option><option>80</option><option>100</option><option>125</option><option>160</option><option>250</option>
               </select>
             </div>
             <div>
               <label class="field-lbl">אופיין</label>
-              <select id="m-curve" onchange="syncProjectFields()" class="field-inp">
-                <option>C</option><option>B</option><option>D</option><option>TM</option>
+              <select id="m-curve" onchange="syncPanelFields()" class="field-inp">
+                <option>C</option><option>B</option><option>D</option><option>TM</option><option value="-">ללא (מנתק)</option>
               </select>
             </div>
           </div>
@@ -216,24 +228,24 @@
           <div class="grid grid-cols-2 gap-2">
             <div class="p-2.5 rounded-xl bg-blue-50/70 border border-blue-200 space-y-2">
               <label class="flex items-center gap-2 font-bold text-xs text-blue-900 cursor-pointer">
-                <input id="m-rcd-on" type="checkbox" checked onchange="syncProjectFields()" class="w-4 h-4 accent-blue-600" />
+                <input id="m-rcd-on" type="checkbox" checked onchange="syncPanelFields()" class="w-4 h-4 accent-blue-600" />
                 <span>פחת ראשי (F0)</span>
               </label>
               <div class="grid grid-cols-2 gap-1.5">
-                <select id="m-rcd-amps" onchange="syncProjectFields()" class="field-inp text-xs py-1">
+                <select id="m-rcd-amps" onchange="syncPanelFields()" class="field-inp text-xs py-1">
                   <option>25A</option><option selected>40A</option><option>63A</option><option>80A</option><option>100A</option>
                 </select>
-                <select id="m-rcd-sens" onchange="syncProjectFields()" class="field-inp text-xs py-1">
+                <select id="m-rcd-sens" onchange="syncPanelFields()" class="field-inp text-xs py-1">
                   <option selected>30mA A</option><option>30mA AC</option><option>300mA A</option><option>30mA B</option>
                 </select>
               </div>
             </div>
             <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2">
               <label class="flex items-center gap-2 font-bold text-xs text-emerald-900 cursor-pointer">
-                <input id="m-spd-on" type="checkbox" checked onchange="syncProjectFields()" class="w-4 h-4 accent-emerald-600" />
+                <input id="m-spd-on" type="checkbox" checked onchange="syncPanelFields()" class="w-4 h-4 accent-emerald-600" />
                 <span>מגן ברקים (SPD)</span>
               </label>
-              <select id="m-spd-type" onchange="syncProjectFields()" class="field-inp text-xs py-1">
+              <select id="m-spd-type" onchange="syncPanelFields()" class="field-inp text-xs py-1">
                 <option value="T2 4P 40kA">T2 4P (40kA)</option>
                 <option value="T1+T2 4P">T1+T2 4P</option>
                 <option value="T2 2P 40kA">T2 2P (40kA)</option>
@@ -242,7 +254,50 @@
           </div>
         </div>
 
-        <!-- ELECTRICIAN DETAILS (SAVED AUTOMATICALLY) -->
+        <!-- 3. IEC ORDER DETAILS (SHARED ACROSS ALL PANELS IN PROJECT) -->
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-extrabold text-sm text-slate-900">3. פרטי הזמנה להגדלת חיבור (משותף לכל הלוחות)</h2>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="field-lbl">שם הלקוח / הפרויקט</label>
+              <input id="p-client" oninput="syncProjectMeta()" placeholder="למשל: ישראל ישראלי" class="field-inp" />
+            </div>
+            <div>
+              <label class="field-lbl">מס' הזמנה בחח"י / מונה</label>
+              <input id="p-order" oninput="syncProjectMeta()" placeholder="למשל: 400123456" class="field-inp" />
+            </div>
+          </div>
+          <div>
+            <label class="field-lbl">כתובת הנכס</label>
+            <input id="p-address" oninput="syncProjectMeta()" placeholder="רחוב, מספר בית, עיר" class="field-inp" />
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="field-lbl">חיבור קיים</label>
+              <select id="p-existing" onchange="syncProjectMeta()" class="field-inp">
+                <option>1x25A</option><option>1x40A</option><option selected>3x25A</option><option>3x40A</option><option>3x63A</option><option>3x80A</option><option>3x100A</option><option>חיבור חדש</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-lbl">חיבור מבוקש</label>
+              <select id="p-requested" onchange="syncProjectMeta()" class="field-inp">
+                <option>1x40A</option><option>3x25A</option><option selected>3x40A</option><option>3x63A</option><option>3x80A</option><option>3x100A</option><option>3x125A</option><option>3x160A</option><option>3x250A</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-lbl">שיטת הגנה</label>
+              <select id="p-earthing" onchange="syncProjectMeta()" class="field-inp">
+                <option value="TN-C-S">איפוס TN-C-S</option>
+                <option value="TN-S">TN-S</option>
+                <option value="TT">הארקת הגנה TT</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. ELECTRICIAN DETAILS (SAVED AUTOMATICALLY) -->
         <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 space-y-2.5">
           <div class="flex items-center justify-between">
             <h2 class="font-extrabold text-sm text-slate-900">4. פרטי החשמלאי המתכנן (להדפסה ב-PDF)</h2>
@@ -283,15 +338,16 @@
       <!-- Quick Add Bar -->
       <div class="bg-white border-b border-slate-200 px-3 py-2 shrink-0 space-y-2">
         <div class="flex items-center justify-between gap-2">
-          <div class="font-extrabold text-xs text-slate-800">הוספה מהירה של מעגל (ברירת מחדל: חוטים בצינור)</div>
+          <div class="font-extrabold text-xs text-slate-800">מעגלים בלוח: <span id="circ-panel-name" class="text-sky-700"></span></div>
           <span id="phase-summary-mini" class="text-[11px] font-bold text-sky-700"></span>
         </div>
         <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-xs">
           <button onclick="quickAddCircuit('light')" class="px-2.5 py-1.5 rounded-xl bg-amber-100 text-amber-900 font-bold shrink-0">+ תאורה 10A</button>
           <button onclick="quickAddCircuit('socket')" class="px-2.5 py-1.5 rounded-xl bg-sky-100 text-sky-900 font-bold shrink-0">+ שקעים 16A</button>
-          <button onclick="quickAddCircuit('ac1p')" class="px-2.5 py-1.5 rounded-xl bg-cyan-100 text-cyan-900 font-bold shrink-0">+ מזגן 16A/20A</button>
+          <button onclick="quickAddCircuit('ac1p')" class="px-2.5 py-1.5 rounded-xl bg-cyan-100 text-cyan-900 font-bold shrink-0">+ מזגן 16A</button>
           <button onclick="quickAddCircuit('boiler')" class="px-2.5 py-1.5 rounded-xl bg-orange-100 text-orange-900 font-bold shrink-0">+ דוד (שעון+מגען)</button>
           <button onclick="quickAddCircuit('3p')" class="px-2.5 py-1.5 rounded-xl bg-indigo-100 text-indigo-900 font-bold shrink-0">+ כוח 3P 16A</button>
+          <button onclick="quickAddCircuit('subfeed')" class="px-2.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 font-bold shrink-0">+ הזנה ללוח משני</button>
           <button onclick="quickAddCircuit('rcbo')" class="px-2.5 py-1.5 rounded-xl bg-purple-100 text-purple-900 font-bold shrink-0">+ משולב פחת RCBO</button>
         </div>
       </div>
@@ -304,14 +360,14 @@
     <section id="view-sld" class="hidden w-full h-full flex flex-col bg-slate-100">
       <div class="bg-white border-b border-slate-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0 text-xs">
         <div>
-          <div class="font-extrabold text-slate-900 text-sm">שרטוט חד-קווי להגשה לחברת החשמל</div>
-          <div class="text-[11px] text-slate-500">כולל חוטים בצינור/כבלים ומגעי שעון ומגען בטור למא"זים</div>
+          <div id="sld-header-title" class="font-extrabold text-slate-900 text-sm">שרטוט חד-קווי להגשה לחברת החשמל</div>
+          <div id="sld-header-sub" class="text-[11px] text-slate-500">כולל חוטים בצינור/כבלים ומגעי שעון ומגען בטור למא"זים</div>
         </div>
         <div class="flex items-center gap-1.5">
           <button onclick="sldZoom(-0.15)" class="w-8 h-8 rounded-lg bg-slate-100 font-bold text-sm">-</button>
           <button onclick="fitSLD()" class="px-2.5 h-8 rounded-lg bg-slate-100 font-bold text-xs">התאם</button>
           <button onclick="sldZoom(0.15)" class="w-8 h-8 rounded-lg bg-slate-100 font-bold text-sm">+</button>
-          <button onclick="printSubmissionPDF()" class="px-3 h-8 rounded-lg bg-emerald-600 text-white font-extrabold text-xs">הדפס / PDF</button>
+          <button onclick="printSubmissionPDF('current')" class="px-3 h-8 rounded-lg bg-emerald-600 text-white font-extrabold text-xs">PDF לוח זה</button>
         </div>
       </div>
       <div id="sld-scroll-wrap" class="flex-1 overflow-auto scroll-thin p-3 bg-slate-200/70">
@@ -325,23 +381,33 @@
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="font-extrabold text-base text-slate-900">תיק הגשה לחברת החשמל (PDF)</h2>
-            <p class="text-xs text-slate-500">מפיק שרטוט חד-קווי לרוחב A4 + טבלת מעגלים מלאה + חתימת חשמלאי</p>
+            <p id="report-pdf-sub" class="text-xs text-slate-500">מפיק שרטוט חד-קווי לרוחב A4 + טבלת מעגלים מלאה לכל הלוחות בפרויקט</p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <button onclick="exportJSON()" class="px-3 py-2 rounded-xl bg-slate-200 text-slate-800 font-bold text-xs">גיבוי JSON</button>
-            <button onclick="printSubmissionPDF()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-extrabold text-xs shadow">📄 הפק PDF להגשה</button>
+            <button id="btn-pdf-single" onclick="printSubmissionPDF('current')" class="hidden px-3 py-2 rounded-xl bg-sky-600 text-white font-bold text-xs">PDF ללוח הנוכחי</button>
+            <button id="btn-pdf-all" onclick="printSubmissionPDF('all')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-extrabold text-xs shadow">📄 הפק PDF להגשה</button>
           </div>
         </div>
 
-        <!-- Phase Balance -->
+        <!-- Multi-Panel Overview Card -->
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
-          <h3 class="font-bold text-sm mb-2.5">סיכום איזון פאזות (סכום זרמי מא"זים)</h3>
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="font-bold text-sm">לוחות החשמל בפרויקט (<span id="report-panels-count">1</span>)</h3>
+            <button onclick="addNewPanel()" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-xs">＋ הוסף לוח נוסף</button>
+          </div>
+          <div id="report-panels-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+        </div>
+
+        <!-- Phase Balance (Active Panel) -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+          <h3 class="font-bold text-sm mb-2.5">איזון פאזות — <span id="report-active-panel-lbl" class="text-sky-700"></span></h3>
           <div id="report-phases" class="grid grid-cols-3 gap-2.5 text-center"></div>
         </div>
 
-        <!-- Circuit Table -->
+        <!-- Circuit Table (Active Panel) -->
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 overflow-x-auto">
-          <h3 class="font-bold text-sm mb-2.5">מקרא מעגלים מפורט</h3>
+          <h3 class="font-bold text-sm mb-2.5">מקרא מעגלים מפורט (לוח פעיל)</h3>
           <table class="w-full text-xs text-right border-collapse">
             <thead>
               <tr class="bg-slate-100 border-b text-slate-700">
@@ -389,7 +455,7 @@
           <button onclick="loadPreset('home40')" class="px-3.5 py-2 rounded-xl bg-sky-600 text-white font-bold shrink-0">טען</button>
         </div>
         <div class="p-3 rounded-2xl border border-indigo-200 bg-indigo-50 flex items-center justify-between gap-2">
-          <div><div class="font-bold text-sm">לוח בית פרטי / וילה (3x63A)</div><div class="text-slate-600">הזנה 5x16, עמדת טעינה RCBO, שעון שבת תאורת חוץ ומגענים</div></div>
+          <div><div class="font-bold text-sm">בית פרטי דו-קומתי (לוח ראשי + לוח משני)</div><div class="text-slate-600">דוגמה מוכנה של 2 לוחות באותה הזמנה (3x63A)</div></div>
           <button onclick="loadPreset('villa63')" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white font-bold shrink-0">טען</button>
         </div>
         <div class="p-3 rounded-2xl border border-emerald-200 bg-emerald-50 flex items-center justify-between gap-2">
@@ -405,7 +471,7 @@
   </div>
 </div>
 
-<!-- AI API KEY MODAL (OPTIONAL REAL VISION SCAN) -->
+<!-- AI API KEY MODAL -->
 <div id="ai-modal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
   <div class="bg-white text-slate-900 rounded-3xl w-full max-w-md overflow-hidden shadow-2xl">
     <div class="px-5 py-4 border-b flex items-center justify-between">
@@ -448,9 +514,9 @@
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
-const uid = () => 'c' + Math.random().toString(36).slice(2, 8);
+const uid = () => 'id' + Math.random().toString(36).slice(2, 9);
 
-const MAIN_FEED_SIZES = ['3x6','3x10','3x16','5x6','5x10','5x16','5x25','5x35','5x50','4x10','4x16','4x25','4x35','4x50','4x70','4x95','4x120'];
+const MAIN_FEED_SIZES = ['3x2.5','3x4','3x6','3x10','3x16','5x2.5','5x4','5x6','5x10','5x16','5x25','5x35','5x50','4x10','4x16','4x25','4x35','4x50','4x70','4x95','4x120'];
 const CONDUIT_SIZES = ['3x1.5','3x2.5','3x4','3x6','3x10','5x1.5','5x2.5','5x4','5x6','5x10','5x16','2x1.5','1x1.5'];
 const CABLE_SIZES = ['3x1.5','3x2.5','3x4','3x6','3x10','3x16','5x1.5','5x2.5','5x4','5x6','5x10','5x16','5x25','5x35','5x50','4x10','4x16','4x25','4x35','4x50','4x70','4x95'];
 const PIPE_DIAMS = ['Ø16','Ø20','Ø23','Ø25','Ø29','Ø32','ללא'];
@@ -473,29 +539,19 @@ const WIRE_MODES = [
 ];
 
 let project = {
-  client: 'דוגמה — הגדלת חיבור דירתי',
+  client: '',
   orderNo: '',
   address: '',
   existing: '3x25A',
   requested: '3x40A',
   earthing: 'TN-C-S',
-  feedType: 'כבל N2XY',
-  feedSize: '5x10',
-  peSize: '1x10',
-  mainPoles: '3P',
-  mainAmps: '40',
-  mainCurve: 'C',
-  rcdOn: true,
-  rcdAmps: '40A',
-  rcdSens: '30mA A',
-  spdOn: true,
-  spdType: 'T2 4P 40kA',
-  circuits: []
+  panels: []
 };
 
 let ui = {
   tab: 'setup',
-  photoDataUrl: null,
+  activePanelId: null,
+  photos: {}, // panelId -> dataUrl
   sldScale: 1
 };
 
@@ -504,12 +560,12 @@ function makeCircuit(o={}) {
     id: o.id || uid(),
     tag: o.tag || 'F1',
     name: o.name || 'מעגל חדש',
-    breakerType: o.breakerType || 'mcb_1p', // mcb_1p | mcb_3p | rcbo_1p | rcbo_3p
+    breakerType: o.breakerType || 'mcb_1p',
     amps: o.amps ?? 16,
     curve: o.curve || 'C',
     phase: o.phase || 'L1',
     afterRcd: o.afterRcd ?? true,
-    wireMode: o.wireMode || 'conduit', // conduit | n2xy | nyy | other
+    wireMode: o.wireMode || 'conduit',
     wireSize: o.wireSize || '3x2.5',
     pipeDiam: o.pipeDiam || 'Ø16',
     control: o.control || 'none',
@@ -517,12 +573,205 @@ function makeCircuit(o={}) {
   };
 }
 
+function makePanel(o={}) {
+  const isSub = o.panelType === 'sub';
+  return {
+    id: o.id || uid(),
+    name: o.name || (isSub ? 'לוח משני' : 'לוח ראשי'),
+    panelType: isSub ? 'sub' : 'main', // 'main' | 'sub'
+    fedFrom: o.fedFrom ?? (isSub ? 'לוח ראשי' : ''),
+    fedFromBreaker: o.fedFromBreaker ?? '',
+    feedType: o.feedType || 'כבל N2XY',
+    feedSize: o.feedSize || (isSub ? '5x6' : '5x10'),
+    peSize: o.peSize || (isSub ? 'בכבל ההזנה' : '1x10'),
+    mainPoles: o.mainPoles || '3P',
+    mainAmps: String(o.mainAmps ?? (isSub ? '25' : '40')),
+    mainCurve: o.mainCurve || 'C',
+    rcdOn: o.rcdOn ?? true,
+    rcdAmps: o.rcdAmps || '40A',
+    rcdSens: o.rcdSens || '30mA A',
+    spdOn: o.spdOn ?? (!isSub),
+    spdType: o.spdType || 'T2 4P 40kA',
+    circuits: Array.isArray(o.circuits) ? o.circuits.map(c => makeCircuit(c)) : []
+  };
+}
+
+function curPanel() {
+  if (!project.panels.length) {
+    const p = makePanel({ name:'לוח ראשי', panelType:'main' });
+    project.panels.push(p);
+    ui.activePanelId = p.id;
+  }
+  let p = project.panels.find(x => x.id === ui.activePanelId);
+  if (!p) {
+    p = project.panels[0];
+    ui.activePanelId = p.id;
+  }
+  return p;
+}
+
+function migrateProject(data) {
+  if (!data || typeof data !== 'object') return;
+  if (Array.isArray(data.panels) && data.panels.length) {
+    return {
+      client: data.client || '',
+      orderNo: data.orderNo || '',
+      address: data.address || '',
+      existing: data.existing || '3x25A',
+      requested: data.requested || '3x40A',
+      earthing: data.earthing || 'TN-C-S',
+      panels: data.panels.map(p => makePanel(p))
+    };
+  }
+  // Migrate legacy single-panel saved project seamlessly
+  return {
+    client: data.client || '',
+    orderNo: data.orderNo || '',
+    address: data.address || '',
+    existing: data.existing || '3x25A',
+    requested: data.requested || '3x40A',
+    earthing: data.earthing || 'TN-C-S',
+    panels: [makePanel({
+      name: 'לוח ראשי',
+      panelType: 'main',
+      feedType: data.feedType,
+      feedSize: data.feedSize,
+      peSize: data.peSize,
+      mainPoles: data.mainPoles,
+      mainAmps: data.mainAmps,
+      mainCurve: data.mainCurve,
+      rcdOn: data.rcdOn,
+      rcdAmps: data.rcdAmps,
+      rcdSens: data.rcdSens,
+      spdOn: data.spdOn,
+      spdType: data.spdType,
+      circuits: data.circuits || []
+    })]
+  };
+}
+
+/* ===== MULTI-PANEL MANAGEMENT ===== */
+function renderPanelTabs() {
+  const active = curPanel();
+  $('panel-tabs-bar').innerHTML = project.panels.map(p => {
+    const isAct = p.id === active.id;
+    const badge = p.panelType === 'sub' ? 'משני' : 'ראשי';
+    const badgeCls = isAct
+      ? 'bg-white/20 text-white'
+      : (p.panelType === 'sub' ? 'bg-amber-500/20 text-amber-300' : 'bg-sky-500/20 text-sky-300');
+    return `
+      <button onclick="selectPanel('${p.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shrink-0 ${isAct ? 'bg-sky-600 text-white shadow' : 'bg-slate-800 text-slate-200 hover:bg-slate-700'}">
+        <span>${esc(p.name || 'לוח')}</span>
+        <span class="text-[9px] px-1.5 py-0.5 rounded-md font-extrabold ${badgeCls}">${badge}</span>
+      </button>`;
+  }).join('');
+}
+
+function selectPanel(id) {
+  ui.activePanelId = id;
+  populateSetupForm();
+  showPhotoUI();
+  renderAll();
+  if (ui.tab === 'sld') setTimeout(fitSLD, 30);
+}
+
+function addNewPanel() {
+  const subCount = project.panels.filter(p => p.panelType === 'sub').length + 1;
+  const mainRef = project.panels.find(p => p.panelType === 'main') || project.panels[0];
+  const newP = makePanel({
+    name: `לוח משני ${subCount}`,
+    panelType: 'sub',
+    fedFrom: mainRef ? mainRef.name : 'לוח ראשי',
+    fedFromBreaker: '',
+    feedType: 'כבל N2XY',
+    feedSize: '5x6',
+    peSize: 'בכבל ההזנה',
+    mainPoles: '3P',
+    mainAmps: '25',
+    mainCurve: 'C',
+    rcdOn: true,
+    rcdAmps: '40A',
+    rcdSens: '30mA A',
+    spdOn: false,
+    circuits: []
+  });
+  project.panels.push(newP);
+  ui.activePanelId = newP.id;
+  populateSetupForm();
+  showPhotoUI();
+  switchTab('setup');
+  renderAll();
+  const setupEl = $('view-setup');
+  if (setupEl) setupEl.scrollTop = 0;
+}
+
+function duplicateActivePanel() {
+  const src = curPanel();
+  const copy = makePanel(JSON.parse(JSON.stringify(src)));
+  copy.id = uid();
+  copy.name = (src.name || 'לוח') + ' (עותק)';
+  copy.circuits.forEach(c => c.id = uid());
+  project.panels.push(copy);
+  ui.activePanelId = copy.id;
+  populateSetupForm();
+  showPhotoUI();
+  renderAll();
+}
+
+function deleteActivePanel() {
+  if (project.panels.length <= 1) {
+    alert('חייב להישאר לפחות לוח אחד בפרויקט.');
+    return;
+  }
+  const p = curPanel();
+  if (!confirm(`למחוק את "${p.name}" וכל המעגלים שבו?`)) return;
+  delete ui.photos[p.id];
+  project.panels = project.panels.filter(x => x.id !== p.id);
+  ui.activePanelId = project.panels[0].id;
+  populateSetupForm();
+  showPhotoUI();
+  renderAll();
+}
+
+function setPanelType(type) {
+  const p = curPanel();
+  p.panelType = type;
+  if (type === 'sub' && !p.fedFrom) {
+    const otherMain = project.panels.find(x => x.id !== p.id && x.panelType === 'main') || project.panels.find(x => x.id !== p.id);
+    p.fedFrom = otherMain ? otherMain.name : 'לוח ראשי';
+  }
+  if (type === 'sub' && p.name === 'לוח ראשי') p.name = 'לוח משני';
+  if (type === 'main' && p.name === 'לוח משני') p.name = 'לוח ראשי';
+  populateSetupForm();
+  renderAll();
+}
+
+function pickFedFromPanel(name) {
+  const p = curPanel();
+  p.fedFrom = name;
+  $('pnl-fedfrom').value = name;
+  renderAll();
+}
+
+function renderFedFromQuickChips() {
+  const p = curPanel();
+  const others = project.panels.filter(x => x.id !== p.id);
+  const presets = others.map(x => x.name).filter(Boolean);
+  if (!presets.includes('לוח ראשי') && p.name !== 'לוח ראשי') presets.push('לוח ראשי');
+  if (!presets.length) {
+    $('fedfrom-quick-chips').innerHTML = '';
+    return;
+  }
+  $('fedfrom-quick-chips').innerHTML = `<span class="text-[10px] font-bold text-amber-900">בחירה מהירה:</span>` +
+    presets.map(name => `<button type="button" onclick="pickFedFromPanel('${esc(name)}')" class="px-2 py-0.5 rounded-lg bg-white border border-amber-300 text-amber-900 font-bold text-[10px] hover:bg-amber-100">${esc(name)}</button>`).join('');
+}
+
+/* ===== PRESETS & BLANK PROJECT ===== */
 function loadPreset(key) {
+  ui.photos = {};
   if (key === 'home40') {
-    project = {
-      ...project,
-      client: 'לוח דירתי תלת-פאזי',
-      existing: '3x25A', requested: '3x40A', earthing: 'TN-C-S',
+    const p1 = makePanel({
+      name: 'לוח ראשי דירתי', panelType: 'main',
       feedType: 'כבל N2XY', feedSize: '5x10', peSize: '1x10',
       mainPoles: '3P', mainAmps: '40', mainCurve: 'C',
       rcdOn: true, rcdAmps: '40A', rcdSens: '30mA A',
@@ -537,31 +786,41 @@ function loadPreset(key) {
         makeCircuit({tag:'F7', name:'מזגן מיני מרכזי', breakerType:'mcb_3p', amps:16, phase:'3P', wireMode:'n2xy', wireSize:'5x2.5', pipeDiam:'ללא'}),
         makeCircuit({tag:'F8', name:'כיריים אינדוקציה', breakerType:'mcb_3p', amps:16, phase:'3P', wireMode:'conduit', wireSize:'5x2.5', pipeDiam:'Ø20'})
       ]
-    };
+    });
+    project = { client:'לוח דירתי תלת-פאזי', orderNo:'', address:'', existing:'3x25A', requested:'3x40A', earthing:'TN-C-S', panels:[p1] };
   } else if (key === 'villa63') {
-    project = {
-      ...project,
-      client: 'לוח בית פרטי 3x63A',
-      existing: '3x40A', requested: '3x63A', earthing: 'TN-C-S',
+    const pMain = makePanel({
+      name: 'לוח ראשי קומה א', panelType: 'main',
       feedType: 'כבל N2XY', feedSize: '5x16', peSize: '1x16',
       mainPoles: '3P', mainAmps: '63', mainCurve: 'C',
       rcdOn: true, rcdAmps: '63A', rcdSens: '30mA A',
       spdOn: true, spdType: 'T1+T2 4P',
       circuits: [
+        makeCircuit({tag:'Q1', name:'הזנה ללוח משני קומה ב', breakerType:'mcb_3p', amps:25, phase:'3P', afterRcd:false, wireMode:'n2xy', wireSize:'5x6'}),
         makeCircuit({tag:'QF1', name:'עמדת טעינה רכב EV', breakerType:'rcbo_3p', amps:16, phase:'3P', afterRcd:false, wireMode:'n2xy', wireSize:'5x4'}),
         makeCircuit({tag:'F1', name:'תאורת פנים קומה א', amps:10, phase:'L1', wireMode:'conduit', wireSize:'3x1.5', pipeDiam:'Ø16'}),
         makeCircuit({tag:'F2', name:'תאורת חוץ וגינה', amps:10, phase:'L2', wireMode:'n2xy', wireSize:'3x1.5', control:'astro', ctrlTag:'KT1'}),
         makeCircuit({tag:'F3', name:'שקעים סלון ומטבח', amps:16, phase:'L3', wireMode:'conduit', wireSize:'3x2.5', pipeDiam:'Ø16'}),
-        makeCircuit({tag:'F4', name:'דוד חימום', amps:16, phase:'L1', wireMode:'conduit', wireSize:'3x2.5', pipeDiam:'Ø16', control:'timer_contactor', ctrlTag:'KT2+K1 25A'}),
-        makeCircuit({tag:'F5', name:'מזגן VRF ראשי', breakerType:'mcb_3p', amps:25, phase:'3P', wireMode:'n2xy', wireSize:'5x6'}),
-        makeCircuit({tag:'F6', name:'לוח משנה קומה ב', breakerType:'mcb_3p', amps:25, phase:'3P', afterRcd:false, wireMode:'n2xy', wireSize:'5x6'})
+        makeCircuit({tag:'F4', name:'דוד חימום', amps:16, phase:'L1', wireMode:'conduit', wireSize:'3x2.5', pipeDiam:'Ø16', control:'timer_contactor', ctrlTag:'KT2+K1 25A'})
       ]
-    };
+    });
+    const pSub = makePanel({
+      name: 'לוח משני קומה ב', panelType: 'sub',
+      fedFrom: 'לוח ראשי קומה א', fedFromBreaker: 'מא"ז Q1 3x25A',
+      feedType: 'כבל N2XY', feedSize: '5x6', peSize: 'בכבל ההזנה',
+      mainPoles: 'מנתק 3P', mainAmps: '40', mainCurve: '-',
+      rcdOn: true, rcdAmps: '40A', rcdSens: '30mA A', spdOn: false,
+      circuits: [
+        makeCircuit({tag:'F1', name:'תאורה חדרי שינה', amps:10, phase:'L1', wireMode:'conduit', wireSize:'3x1.5', pipeDiam:'Ø16'}),
+        makeCircuit({tag:'F2', name:'שקעים חדרים קומה ב', amps:16, phase:'L2', wireMode:'conduit', wireSize:'3x2.5', pipeDiam:'Ø16'}),
+        makeCircuit({tag:'F3', name:'מזגן חדר הורים', amps:16, phase:'L3', wireMode:'conduit', wireSize:'3x2.5', pipeDiam:'Ø16'}),
+        makeCircuit({tag:'F4', name:'חדר רחצה + תנור אמבטיה', amps:16, phase:'L1', wireMode:'conduit', wireSize:'3x2.5', pipeDiam:'Ø16'})
+      ]
+    });
+    project = { client:'בית פרטי דו-קומתי 3x63A', orderNo:'', address:'', existing:'3x40A', requested:'3x63A', earthing:'TN-C-S', panels:[pMain, pSub] };
   } else {
-    project = {
-      ...project,
-      client: 'לוח חנות / עסק 3x63A',
-      existing: '3x25A', requested: '3x63A', earthing: 'TN-C-S',
+    const pShop = makePanel({
+      name: 'לוח ראשי חנות', panelType: 'main',
       feedType: 'כבל N2XY', feedSize: '5x16', peSize: '1x16',
       mainPoles: '3P', mainAmps: '63', mainCurve: 'C',
       rcdOn: true, rcdAmps: '63A', rcdSens: '30mA A',
@@ -573,83 +832,124 @@ function loadPreset(key) {
         makeCircuit({tag:'F4', name:'מזגן מרכזי 1', breakerType:'mcb_3p', amps:20, phase:'3P', wireMode:'n2xy', wireSize:'5x4'}),
         makeCircuit({tag:'F5', name:'משאבת מים / אוורור', breakerType:'mcb_3p', amps:16, phase:'3P', wireMode:'n2xy', wireSize:'5x2.5', control:'contactor_thermal', ctrlTag:'K2+FR1'})
       ]
-    };
+    });
+    project = { client:'לוח חנות / עסק 3x63A', orderNo:'', address:'', existing:'3x25A', requested:'3x63A', earthing:'TN-C-S', panels:[pShop] };
   }
+  ui.activePanelId = project.panels[0].id;
   $('projects-modal').classList.add('hidden');
   populateSetupForm();
+  showPhotoUI();
   renderAll();
 }
 
 function newBlankProject() {
-  project = {
-    client: 'הזמנת לוח חדשה', orderNo: '', address: '',
-    existing: '3x25A', requested: '3x40A', earthing: 'TN-C-S',
-    feedType: 'כבל N2XY', feedSize: '5x10', peSize: '1x10',
-    mainPoles: '3P', mainAmps: '40', mainCurve: 'C',
-    rcdOn: true, rcdAmps: '40A', rcdSens: '30mA A',
-    spdOn: true, spdType: 'T2 4P 40kA',
-    circuits: []
-  };
+  ui.photos = {};
+  const p = makePanel({ name:'לוח ראשי', panelType:'main', circuits:[] });
+  project = { client:'הזמנת לוח חדשה', orderNo:'', address:'', existing:'3x25A', requested:'3x40A', earthing:'TN-C-S', panels:[p] };
+  ui.activePanelId = p.id;
   $('projects-modal').classList.add('hidden');
   populateSetupForm();
+  showPhotoUI();
   renderAll();
 }
 
+/* ===== FORM BINDING ===== */
 function renderFeedSizeOptions() {
+  const p = curPanel();
   const sel = $('m-feedsize');
-  const cur = project.feedSize || '5x10';
+  const cur = p.feedSize || '5x10';
   const extra = !MAIN_FEED_SIZES.includes(cur) ? `<option value="${esc(cur)}" selected>${esc(cur)}</option>` : '';
   sel.innerHTML = extra + MAIN_FEED_SIZES.map(s => `<option value="${s}" ${s===cur?'selected':''}>${s}</option>`).join('') + `<option value="__custom__">אחר (ידני)...</option>`;
 }
 
 function onFeedSizeChange(val) {
+  const p = curPanel();
   if (val === '__custom__') {
-    const c = prompt('הזן חתך מוליכי הזנה ראשית (למשל 4x50+25 או 5x16):', project.feedSize);
-    if (c && c.trim()) project.feedSize = c.trim();
+    const c = prompt('הזן חתך מוליכי הזנה ללוח (למשל 4x50+25 או 5x16):', p.feedSize);
+    if (c && c.trim()) p.feedSize = c.trim();
     renderFeedSizeOptions();
   } else {
-    project.feedSize = val;
+    p.feedSize = val;
   }
   renderAll();
 }
 
 function populateSetupForm() {
+  const p = curPanel();
+  // Project meta
   $('p-client').value = project.client || '';
   $('p-order').value = project.orderNo || '';
   $('p-address').value = project.address || '';
   $('p-existing').value = project.existing || '3x25A';
   $('p-requested').value = project.requested || '3x40A';
   $('p-earthing').value = project.earthing || 'TN-C-S';
-  $('m-feedtype').value = project.feedType || 'כבל N2XY';
+
+  // Panel specifics
+  $('setup-panel-title').textContent = p.name || 'לוח';
+  $('pnl-name').value = p.name || '';
+  $('pnl-fedfrom').value = p.fedFrom || '';
+  $('pnl-fedbreaker').value = p.fedFromBreaker || '';
+
+  const isSub = p.panelType === 'sub';
+  $('btn-type-main').className = !isSub
+    ? 'py-2 px-2 rounded-xl border-2 border-sky-600 bg-sky-50 text-sky-900 text-xs font-extrabold transition'
+    : 'py-2 px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs font-bold transition';
+  $('btn-type-sub').className = isSub
+    ? 'py-2 px-2 rounded-xl border-2 border-amber-500 bg-amber-50 text-amber-950 text-xs font-extrabold transition'
+    : 'py-2 px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs font-bold transition';
+  $('subpanel-source-box').classList.toggle('hidden', !isSub);
+  $('feeder-section-lbl').textContent = isSub
+    ? `קו הזנה ללוח המשני (מ${p.fedFrom || 'לוח ראשי'})`
+    : 'קווים ראשיים (מהמונה / חח"י ללוח)';
+  $('btn-del-panel').classList.toggle('hidden', project.panels.length <= 1);
+  if (isSub) renderFedFromQuickChips();
+
+  $('m-feedtype').value = p.feedType || 'כבל N2XY';
   renderFeedSizeOptions();
-  $('m-pesize').value = project.peSize || '1x10';
-  $('m-poles').value = project.mainPoles || '3P';
-  $('m-amps').value = String(project.mainAmps || '40');
-  $('m-curve').value = project.mainCurve || 'C';
-  $('m-rcd-on').checked = !!project.rcdOn;
-  $('m-rcd-amps').value = project.rcdAmps || '40A';
-  $('m-rcd-sens').value = project.rcdSens || '30mA A';
-  $('m-spd-on').checked = !!project.spdOn;
-  $('m-spd-type').value = project.spdType || 'T2 4P 40kA';
+  $('m-pesize').value = p.peSize || '1x10';
+  $('m-poles').value = p.mainPoles || '3P';
+  $('m-amps').value = String(p.mainAmps || '40');
+  $('m-curve').value = p.mainCurve || 'C';
+  $('m-rcd-on').checked = !!p.rcdOn;
+  $('m-rcd-amps').value = p.rcdAmps || '40A';
+  $('m-rcd-sens').value = p.rcdSens || '30mA A';
+  $('m-spd-on').checked = !!p.spdOn;
+  $('m-spd-type').value = p.spdType || 'T2 4P 40kA';
 }
 
-function syncProjectFields() {
+function syncPanelFields() {
+  const p = curPanel();
+  p.name = $('pnl-name').value;
+  p.fedFrom = $('pnl-fedfrom').value;
+  p.fedFromBreaker = $('pnl-fedbreaker').value;
+  p.feedType = $('m-feedtype').value;
+  p.peSize = $('m-pesize').value;
+  p.mainPoles = $('m-poles').value;
+  p.mainAmps = $('m-amps').value;
+  p.mainCurve = $('m-curve').value;
+  p.rcdOn = $('m-rcd-on').checked;
+  p.rcdAmps = $('m-rcd-amps').value;
+  p.rcdSens = $('m-rcd-sens').value;
+  p.spdOn = $('m-spd-on').checked;
+  p.spdType = $('m-spd-type').value;
+
+  $('setup-panel-title').textContent = p.name || 'לוח';
+  if (p.panelType === 'sub') {
+    $('feeder-section-lbl').textContent = `קו הזנה ללוח המשני (מ${p.fedFrom || 'לוח ראשי'})`;
+  }
+  renderPanelTabs();
+  updateHeader();
+  if (ui.tab === 'sld') renderSLD();
+  if (ui.tab === 'report') renderReport();
+}
+
+function syncProjectMeta() {
   project.client = $('p-client').value;
   project.orderNo = $('p-order').value;
   project.address = $('p-address').value;
   project.existing = $('p-existing').value;
   project.requested = $('p-requested').value;
   project.earthing = $('p-earthing').value;
-  project.feedType = $('m-feedtype').value;
-  project.peSize = $('m-pesize').value;
-  project.mainPoles = $('m-poles').value;
-  project.mainAmps = $('m-amps').value;
-  project.mainCurve = $('m-curve').value;
-  project.rcdOn = $('m-rcd-on').checked;
-  project.rcdAmps = $('m-rcd-amps').value;
-  project.rcdSens = $('m-rcd-sens').value;
-  project.spdOn = $('m-spd-on').checked;
-  project.spdType = $('m-spd-type').value;
   updateHeader();
   if (ui.tab === 'sld') renderSLD();
   if (ui.tab === 'report') renderReport();
@@ -670,13 +970,13 @@ function saveElectricianProfile() {
   localStorage.setItem('sld_pro_elec_v1', JSON.stringify(e));
 }
 
-/* ===== PHOTO HANDLING & OPTIONAL GEMINI VISION AI ===== */
+/* ===== PHOTO HANDLING (PER PANEL) & GEMINI VISION AI ===== */
 function onPhotoSelected(ev) {
   const file = ev.target.files && ev.target.files[0];
   if (!file) return;
+  const p = curPanel();
   const reader = new FileReader();
   reader.onload = () => {
-    // Resize image cleanly for fast viewing & AI upload
     const img = new Image();
     img.onload = () => {
       const maxDim = 1400;
@@ -688,7 +988,7 @@ function onPhotoSelected(ev) {
       const cv = document.createElement('canvas');
       cv.width = w; cv.height = h;
       cv.getContext('2d').drawImage(img, 0, 0, w, h);
-      ui.photoDataUrl = cv.toDataURL('image/jpeg', 0.82);
+      ui.photos[p.id] = cv.toDataURL('image/jpeg', 0.82);
       showPhotoUI();
     };
     img.src = reader.result;
@@ -698,22 +998,29 @@ function onPhotoSelected(ev) {
 }
 
 function showPhotoUI() {
-  const has = !!ui.photoDataUrl;
+  const p = curPanel();
+  const photo = ui.photos[p.id] || null;
+  const has = !!photo;
   $('photo-preview-box').classList.toggle('hidden', !has);
   $('sticky-photo-bar').classList.toggle('hidden', !(has && ui.tab === 'circuits'));
+  $('ai-status-msg').classList.add('hidden');
   if (has) {
-    $('main-photo-preview').src = ui.photoDataUrl;
-    $('mini-photo-thumb').src = ui.photoDataUrl;
-    $('lightbox-img').src = ui.photoDataUrl;
+    $('main-photo-preview').src = photo;
+    $('mini-photo-thumb').src = photo;
+    $('mini-photo-label').textContent = `צילום: ${p.name || 'לוח'}`;
+    $('lightbox-img').src = photo;
   }
 }
 function removePhoto() {
-  ui.photoDataUrl = null;
+  const p = curPanel();
+  delete ui.photos[p.id];
   $('ai-status-msg').classList.add('hidden');
   showPhotoUI();
 }
 function openLightbox() {
-  if (!ui.photoDataUrl) return;
+  const p = curPanel();
+  if (!ui.photos[p.id]) return;
+  $('lightbox-img').src = ui.photos[p.id];
   $('photo-lightbox').classList.remove('hidden');
 }
 
@@ -735,22 +1042,22 @@ function clearAIKey() {
 }
 
 async function runAIAnalysis() {
-  if (!ui.photoDataUrl) { alert('אנא צלם או בחר קודם תמונה של הלוח.'); return; }
+  const p = curPanel();
+  const photo = ui.photos[p.id];
+  if (!photo) { alert('אנא צלם או בחר קודם תמונה של הלוח הנוכחי.'); return; }
   const key = localStorage.getItem('sld_pro_gemini_key');
-  if (!key) {
-    openAIModal();
-    return;
-  }
+  if (!key) { openAIModal(); return; }
+
   const st = $('ai-status-msg');
   st.className = 'text-xs font-semibold p-2.5 rounded-xl bg-indigo-50 text-indigo-800 border border-indigo-200';
-  st.textContent = '⏳ מנתח את צילום הלוח ומזהה מפסק ראשי, פחת, מא"זים, שעונים ומגענים...';
+  st.textContent = `⏳ מנתח את צילום "${p.name}" ומזהה ראשי, פחת, מא"זים, שעונים ומגענים...`;
   st.classList.remove('hidden');
 
   try {
-    const b64 = ui.photoDataUrl.split(',')[1];
+    const b64 = photo.split(',')[1];
     const promptText = `אתה מהנדס חשמל ישראלי. נתח את צילום לוח החשמל והחזר JSON בלבד (בלי markdown ובלי טקסט מסביב) במבנה הבא:
 {
-  "mainPoles": "3P" או "1P",
+  "mainPoles": "3P" או "1P" או "מנתק 3P",
   "mainAmps": "40",
   "mainCurve": "C",
   "rcdOn": true,
@@ -808,7 +1115,6 @@ async function runAIAnalysis() {
     }
 
     if (!res || !res.ok) {
-      // Auto-discover latest available Gemini Flash model for this API key
       try {
         const lr = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
         if (lr.ok) {
@@ -831,16 +1137,16 @@ async function runAIAnalysis() {
     const jsonStr = (firstBrace >= 0 && lastBrace > firstBrace) ? cleaned.slice(firstBrace, lastBrace + 1) : cleaned;
     const parsed = JSON.parse(jsonStr);
 
-    if (parsed.mainPoles) project.mainPoles = parsed.mainPoles;
-    if (parsed.mainAmps) project.mainAmps = String(parsed.mainAmps).replace(/[^\d]/g,'') || '40';
-    if (parsed.mainCurve) project.mainCurve = parsed.mainCurve;
-    if (typeof parsed.rcdOn === 'boolean') project.rcdOn = parsed.rcdOn;
-    if (parsed.rcdAmps) project.rcdAmps = parsed.rcdAmps;
-    if (parsed.rcdSens) project.rcdSens = parsed.rcdSens;
-    if (typeof parsed.spdOn === 'boolean') project.spdOn = parsed.spdOn;
+    if (parsed.mainPoles) p.mainPoles = parsed.mainPoles;
+    if (parsed.mainAmps) p.mainAmps = String(parsed.mainAmps).replace(/[^\d]/g,'') || '40';
+    if (parsed.mainCurve) p.mainCurve = parsed.mainCurve;
+    if (typeof parsed.rcdOn === 'boolean') p.rcdOn = parsed.rcdOn;
+    if (parsed.rcdAmps) p.rcdAmps = parsed.rcdAmps;
+    if (parsed.rcdSens) p.rcdSens = parsed.rcdSens;
+    if (typeof parsed.spdOn === 'boolean') p.spdOn = parsed.spdOn;
 
     if (Array.isArray(parsed.circuits) && parsed.circuits.length) {
-      project.circuits = parsed.circuits.map((c, idx) => makeCircuit({
+      p.circuits = parsed.circuits.map((c, idx) => makeCircuit({
         tag: c.tag || ('F' + (idx + 1)),
         name: c.name || ('מעגל ' + (idx + 1)),
         breakerType: c.breakerType || 'mcb_1p',
@@ -858,7 +1164,7 @@ async function runAIAnalysis() {
     populateSetupForm();
     renderAll();
     st.className = 'text-xs font-semibold p-2.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200';
-    st.textContent = `✓ זוהו ${project.circuits.length} מעגלים מהצילום! עובר למסך המעגלים לבדיקה ושיוך שעון/מגען...`;
+    st.textContent = `✓ זוהו ${p.circuits.length} מעגלים עבור "${p.name}"! עובר למסך המעגלים לבדיקה...`;
     setTimeout(() => switchTab('circuits'), 800);
   } catch (err) {
     st.className = 'text-xs font-semibold p-2.5 rounded-xl bg-rose-50 text-rose-800 border border-rose-200';
@@ -866,33 +1172,10 @@ async function runAIAnalysis() {
   }
 }
 
-/* ===== CIRCUITS MANAGEMENT ===== */
-function nextBalancedPhase() {
-  const L = calcPhaseLoads();
-  if (L.L1 <= L.L2 && L.L1 <= L.L3) return 'L1';
-  if (L.L2 <= L.L1 && L.L2 <= L.L3) return 'L2';
-  return 'L3';
-}
-
-function quickAddCircuit(kind) {
-  const n = project.circuits.length + 1;
-  const ph = nextBalancedPhase();
-  let c;
-  if (kind === 'light') c = makeCircuit({tag:'F'+n, name:'תאורה', amps:10, phase:ph, wireMode:'conduit', wireSize:'3x1.5', pipeDiam:'Ø16'});
-  else if (kind === 'socket') c = makeCircuit({tag:'F'+n, name:'שקעים', amps:16, phase:ph, wireMode:'conduit', wireSize:'3x2.5', pipeDiam:'Ø16'});
-  else if (kind === 'ac1p') c = makeCircuit({tag:'F'+n, name:'מזגן', amps:16, phase:ph, wireMode:'conduit', wireSize:'3x2.5', pipeDiam:'Ø16'});
-  else if (kind === 'boiler') c = makeCircuit({tag:'F'+n, name:'דוד שמש / חשמל', amps:16, phase:ph, wireMode:'conduit', wireSize:'3x2.5', pipeDiam:'Ø16', control:'timer_contactor', ctrlTag:'KT1+K1'});
-  else if (kind === '3p') c = makeCircuit({tag:'Q'+n, name:'מעגל כוח 3P', breakerType:'mcb_3p', amps:16, phase:'3P', wireMode:'conduit', wireSize:'5x2.5', pipeDiam:'Ø20'});
-  else c = makeCircuit({tag:'QF'+n, name:'מעגל משולב פחת', breakerType:'rcbo_1p', amps:16, phase:ph, afterRcd:false, wireMode:'conduit', wireSize:'3x2.5', pipeDiam:'Ø16'});
-  project.circuits.push(c);
-  renderAll();
-  const list = $('circuits-list');
-  list.scrollTop = list.scrollHeight;
-}
-
-function calcPhaseLoads() {
+/* ===== CIRCUITS MANAGEMENT (ACTIVE PANEL) ===== */
+function calcPhaseLoads(panel) {
   const L = { L1:0, L2:0, L3:0 };
-  project.circuits.forEach(c => {
+  (panel.circuits || []).forEach(c => {
     const a = Number(c.amps) || 0;
     if (c.phase === '3P') { L.L1 += a; L.L2 += a; L.L3 += a; }
     else if (L[c.phase] !== undefined) L[c.phase] += a;
@@ -900,10 +1183,35 @@ function calcPhaseLoads() {
   return L;
 }
 
+function nextBalancedPhase(panel) {
+  const L = calcPhaseLoads(panel);
+  if (L.L1 <= L.L2 && L.L1 <= L.L3) return 'L1';
+  if (L.L2 <= L.L1 && L.L2 <= L.L3) return 'L2';
+  return 'L3';
+}
+
+function quickAddCircuit(kind) {
+  const p = curPanel();
+  const n = p.circuits.length + 1;
+  const ph = nextBalancedPhase(p);
+  let c;
+  if (kind === 'light') c = makeCircuit({tag:'F'+n, name:'תאורה', amps:10, phase:ph, wireMode:'conduit', wireSize:'3x1.5', pipeDiam:'Ø16'});
+  else if (kind === 'socket') c = makeCircuit({tag:'F'+n, name:'שקעים', amps:16, phase:ph, wireMode:'conduit', wireSize:'3x2.5', pipeDiam:'Ø16'});
+  else if (kind === 'ac1p') c = makeCircuit({tag:'F'+n, name:'מזגן', amps:16, phase:ph, wireMode:'conduit', wireSize:'3x2.5', pipeDiam:'Ø16'});
+  else if (kind === 'boiler') c = makeCircuit({tag:'F'+n, name:'דוד שמש / חשמל', amps:16, phase:ph, wireMode:'conduit', wireSize:'3x2.5', pipeDiam:'Ø16', control:'timer_contactor', ctrlTag:'KT1+K1'});
+  else if (kind === '3p') c = makeCircuit({tag:'Q'+n, name:'מעגל כוח 3P', breakerType:'mcb_3p', amps:16, phase:'3P', wireMode:'conduit', wireSize:'5x2.5', pipeDiam:'Ø20'});
+  else if (kind === 'subfeed') c = makeCircuit({tag:'Q'+n, name:'הזנה ללוח משני', breakerType:'mcb_3p', amps:25, phase:'3P', afterRcd:false, wireMode:'n2xy', wireSize:'5x6', pipeDiam:'ללא'});
+  else c = makeCircuit({tag:'QF'+n, name:'מעגל משולב פחת', breakerType:'rcbo_1p', amps:16, phase:ph, afterRcd:false, wireMode:'conduit', wireSize:'3x2.5', pipeDiam:'Ø16'});
+  p.circuits.push(c);
+  renderAll();
+  const list = $('circuits-list');
+  list.scrollTop = list.scrollHeight;
+}
+
 function formatWiringText(c) {
   if (c.wireMode === 'conduit') {
-    const p = (c.pipeDiam && c.pipeDiam !== 'ללא') ? ` ${c.pipeDiam}` : '';
-    return `חוטים בצינור ${c.wireSize}${p}`;
+    const pd = (c.pipeDiam && c.pipeDiam !== 'ללא') ? ` ${c.pipeDiam}` : '';
+    return `חוטים בצינור ${c.wireSize}${pd}`;
   }
   if (c.wireMode === 'n2xy') return `כבל N2XY ${c.wireSize}`;
   if (c.wireMode === 'nyy') return `כבל NYY ${c.wireSize}`;
@@ -911,9 +1219,9 @@ function formatWiringText(c) {
 }
 
 function formatBreakerText(c) {
-  const p = c.breakerType.includes('3p') ? '3P' : '1P';
+  const pol = c.breakerType.includes('3p') ? '3P' : '1P';
   const rcbo = c.breakerType.startsWith('rcbo') ? ' RCBO 30mA' : '';
-  return `${p} ${c.curve}${c.amps}A${rcbo}`;
+  return `${pol} ${c.curve}${c.amps}A${rcbo}`;
 }
 
 function formatControlText(c) {
@@ -923,18 +1231,20 @@ function formatControlText(c) {
 }
 
 function renderCircuitsList() {
-  const L = calcPhaseLoads();
+  const p = curPanel();
+  const L = calcPhaseLoads(p);
+  $('circ-panel-name').textContent = `${p.name} (${p.panelType === 'sub' ? 'משני' : 'ראשי'})`;
   $('phase-summary-mini').textContent = `L1:${L.L1}A | L2:${L.L2}A | L3:${L.L3}A`;
 
-  if (!project.circuits.length) {
+  if (!p.circuits.length) {
     $('circuits-list').innerHTML = `
       <div class="bg-white rounded-2xl p-8 text-center border border-dashed border-slate-300 text-slate-500 text-sm">
-        אין עדיין מעגלים ברשימה.<br/>השתמש בכפתורי ההוספה המהירה למעלה או זהה מהצילום.
+        אין עדיין מעגלים ב-<b>${esc(p.name)}</b>.<br/>השתמש בכפתורי ההוספה המהירה למעלה או זהה מהצילום.
       </div>`;
     return;
   }
 
-  $('circuits-list').innerHTML = project.circuits.map((c, idx) => {
+  $('circuits-list').innerHTML = p.circuits.map((c, idx) => {
     const is3p = c.breakerType.includes('3p');
     const sizes = c.wireMode === 'conduit' ? CONDUIT_SIZES : CABLE_SIZES;
     const extraSize = !sizes.includes(c.wireSize) ? `<option value="${esc(c.wireSize)}" selected>${esc(c.wireSize)}</option>` : '';
@@ -943,7 +1253,6 @@ function renderCircuitsList() {
 
     return `
       <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200 space-y-2.5">
-        <!-- Row 1: Tag, Name, Move/Delete -->
         <div class="flex items-center gap-2">
           <input value="${esc(c.tag)}" onchange="updC('${c.id}','tag',this.value)" class="w-14 text-center font-extrabold text-xs text-white rounded-lg py-1.5 ${phaseColor} outline-none shrink-0" />
           <input value="${esc(c.name)}" oninput="updC('${c.id}','name',this.value,true)" placeholder="שם המעגל / צרכן" class="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-xs outline-none focus:border-sky-500" />
@@ -954,7 +1263,6 @@ function renderCircuitsList() {
           </div>
         </div>
 
-        <!-- Row 2: Breaker Type, Amps, Curve, Phase -->
         <div class="grid grid-cols-4 gap-1.5 text-xs">
           <div>
             <label class="field-lbl">מבטח</label>
@@ -980,12 +1288,11 @@ function renderCircuitsList() {
           <div>
             <label class="field-lbl">פאזה</label>
             <select onchange="updC('${c.id}','phase',this.value)" class="field-inp text-xs py-1.5 px-1.5" ${is3p?'disabled':''}>
-              ${is3p ? '<option value="3P" selected>3P</option>' : ['L1','L2','L3'].map(p=>`<option ${c.phase===p?'selected':''}>${p}</option>`).join('')}
+              ${is3p ? '<option value="3P" selected>3P</option>' : ['L1','L2','L3'].map(ph=>`<option ${c.phase===ph?'selected':''}>${ph}</option>`).join('')}
             </select>
           </div>
         </div>
 
-        <!-- Row 3: Wiring Mode (Conduit vs Cable), Gauge, Pipe Diameter -->
         <div class="grid ${c.wireMode==='conduit'?'grid-cols-3':'grid-cols-2'} gap-1.5 text-xs bg-slate-50 p-2 rounded-xl border border-slate-200/80">
           <div>
             <label class="field-lbl">סוג התקנה</label>
@@ -1006,7 +1313,6 @@ function renderCircuitsList() {
           </div>` : ''}
         </div>
 
-        <!-- Row 4: Series Control (Timer / Contactor) & RCD Group -->
         <div class="grid grid-cols-2 gap-1.5 text-xs">
           <div>
             <label class="field-lbl">שיוך בטור למא"ז (שעון / מגען)</label>
@@ -1040,34 +1346,38 @@ function renderCircuitsList() {
 }
 
 function updC(id, field, val, silent=false) {
-  const c = project.circuits.find(x => x.id === id);
+  const p = curPanel();
+  const c = p.circuits.find(x => x.id === id);
   if (!c) return;
   c[field] = val;
   updateHeader();
   if (!silent) renderCircuitsList();
 }
 function updBreakerType(id, val) {
-  const c = project.circuits.find(x => x.id === id);
+  const p = curPanel();
+  const c = p.circuits.find(x => x.id === id);
   if (!c) return;
   c.breakerType = val;
   if (val.includes('3p')) {
     c.phase = '3P';
     if (c.wireSize.startsWith('3x')) c.wireSize = c.wireSize.replace('3x','5x');
   } else {
-    if (c.phase === '3P') c.phase = nextBalancedPhase();
+    if (c.phase === '3P') c.phase = nextBalancedPhase(p);
     if (c.wireSize.startsWith('5x')) c.wireSize = c.wireSize.replace('5x','3x');
   }
   if (val.startsWith('rcbo')) c.afterRcd = false;
   renderAll();
 }
 function updWireMode(id, val) {
-  const c = project.circuits.find(x => x.id === id);
+  const p = curPanel();
+  const c = p.circuits.find(x => x.id === id);
   if (!c) return;
   c.wireMode = val;
   renderAll();
 }
 function updWireSize(id, val) {
-  const c = project.circuits.find(x => x.id === id);
+  const p = curPanel();
+  const c = p.circuits.find(x => x.id === id);
   if (!c) return;
   if (val === '__custom__') {
     const custom = prompt('הזן חתך מוליכים (למשל 5x16 או 3x2.5):', c.wireSize);
@@ -1078,37 +1388,49 @@ function updWireSize(id, val) {
   renderAll();
 }
 function moveC(idx, dir) {
+  const p = curPanel();
   const t = idx + dir;
-  if (t < 0 || t >= project.circuits.length) return;
-  const [item] = project.circuits.splice(idx, 1);
-  project.circuits.splice(t, 0, item);
+  if (t < 0 || t >= p.circuits.length) return;
+  const [item] = p.circuits.splice(idx, 1);
+  p.circuits.splice(t, 0, item);
   renderAll();
 }
 function delC(id) {
-  project.circuits = project.circuits.filter(c => c.id !== id);
+  const p = curPanel();
+  p.circuits = p.circuits.filter(c => c.id !== id);
   renderAll();
 }
 
-/* ===== PROFESSIONAL IEC 60617 SINGLE-LINE DIAGRAM (SLD) ===== */
-function buildSLDSVG() {
+/* ===== PROFESSIONAL IEC 60617 SINGLE-LINE DIAGRAM (PER PANEL) ===== */
+function buildSLDSVG(panel) {
+  const p = panel || curPanel();
   const elec = getElectricianProfile();
-  const is3P = project.mainPoles.includes('3P') || project.requested.startsWith('3x');
-  const directCircs = project.rcdOn ? project.circuits.filter(c => !c.afterRcd) : project.circuits;
-  const rcdCircs = project.rcdOn ? project.circuits.filter(c => c.afterRcd) : [];
+  const isSub = p.panelType === 'sub';
+  const hasMainDev = p.mainPoles !== 'ללא';
+  const isIsolator = p.mainPoles.includes('מנתק');
+  const is3P = p.mainPoles.includes('3P') || (p.feedSize || '').startsWith('5x') || (p.feedSize || '').startsWith('4x') || (!isSub && project.requested.startsWith('3x'));
 
-  const hasDirect = project.rcdOn && directCircs.length > 0;
+  const directCircs = p.rcdOn ? p.circuits.filter(c => !c.afterRcd) : p.circuits;
+  const rcdCircs = p.rcdOn ? p.circuits.filter(c => c.afterRcd) : [];
+  const hasDirect = p.rcdOn && directCircs.length > 0;
   const allOrdered = [...directCircs, ...rcdCircs];
+
   const colW = 136;
   const count = Math.max(1, allOrdered.length);
   const gapBetweenGroups = (hasDirect && rcdCircs.length > 0) ? 56 : 0;
-  const W = Math.max(820, count * colW + gapBetweenGroups + 120);
+  const W = Math.max(840, count * colW + gapBetweenGroups + 130);
   const hasAnySeries = allOrdered.some(c => c.control !== 'none');
-  const busMainY = hasDirect ? 215 : (project.rcdOn ? 280 : 210);
-  const busRcdY = hasDirect ? 320 : busMainY;
+  const busMainY = hasDirect ? 225 : (p.rcdOn ? 285 : 215);
+  const busRcdY = hasDirect ? 330 : busMainY;
   const branchLen = hasAnySeries ? 205 : 135;
   const cardY = Math.max(busMainY, busRcdY) + branchLen;
   const H = cardY + 145;
   const cx = W / 2;
+
+  const supplyLineTitle = isSub
+    ? `מוזן מ: ${p.fedFrom || 'לוח ראשי'}${p.fedFromBreaker ? ' (' + p.fedFromBreaker + ')' : ''}`
+    : `הזנה מחח"י (${is3P ? '3x400/230V 50Hz' : '1x230V 50Hz'})`;
+  const supplyLineSub = `${p.feedType} ${p.feedSize} mm²${isSub ? (is3P ? ' | 3x400/230V' : ' | 1x230V') : ''}`;
 
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="direction:ltr;font-family:Heebo,sans-serif;background:#fff;">`;
   // Outer engineering frame
@@ -1117,58 +1439,71 @@ function buildSLDSVG() {
   s += `<rect x="14" y="14" width="${W-28}" height="${H-28}" fill="none" stroke="#cbd5e1" stroke-width="0.9"/>`;
 
   // Top Right Title Block
-  s += `<text x="${W-26}" y="38" text-anchor="end" font-size="15" font-weight="800" fill="#0f172a">שרטוט חד-קווי להגשה לחברת החשמל (IEC 60617)</text>`;
-  s += `<text x="${W-26}" y="56" text-anchor="end" font-size="11.5" font-weight="700" fill="#0369a1">לקוח: ${esc(project.client || '—')} ${project.address ? '| ' + esc(project.address) : ''}</text>`;
-  s += `<text x="${W-26}" y="73" text-anchor="end" font-size="11" fill="#334155">הגדלת חיבור: ${esc(project.existing)} ➔ ${esc(project.requested)} | שיטת הגנה: ${esc(project.earthing)} ${project.orderNo ? '| הזמנה/מונה: ' + esc(project.orderNo) : ''}</text>`;
+  const roleTag = isSub ? 'לוח משני' : 'לוח ראשי';
+  s += `<text x="${W-26}" y="37" text-anchor="end" font-size="15" font-weight="800" fill="#0f172a">שרטוט חד-קווי — ${esc(p.name || roleTag)} (${roleTag})</text>`;
+  s += `<text x="${W-26}" y="55" text-anchor="end" font-size="11.5" font-weight="700" fill="#0369a1">לקוח: ${esc(project.client || '—')} ${project.address ? '| ' + esc(project.address) : ''}</text>`;
+  s += `<text x="${W-26}" y="72" text-anchor="end" font-size="10.5" fill="#334155">הגדלת חיבור: ${esc(project.existing)} ➔ ${esc(project.requested)} | שיטת הגנה: ${esc(project.earthing)} ${project.orderNo ? '| הזמנה/מונה: ' + esc(project.orderNo) : ''}</text>`;
 
   // Top Left Earthing / PE Bar Info
-  s += `<rect x="26" y="24" width="185" height="54" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.3"/>`;
-  s += `<text x="198" y="42" text-anchor="end" font-size="11" font-weight="800" fill="#166534">פס הארקות / פה"פ (PE)</text>`;
-  s += `<text x="198" y="58" text-anchor="end" font-size="10" font-weight="700" fill="#15803d">מוליך הארקה ראשי: ${esc(project.peSize)} mm²</text>`;
-  s += `<text x="198" y="72" text-anchor="end" font-size="9.5" fill="#166534">שיטת הגנה: ${esc(project.earthing)}</text>`;
+  s += `<rect x="26" y="24" width="192" height="54" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.3"/>`;
+  s += `<text x="205" y="42" text-anchor="end" font-size="11" font-weight="800" fill="#166534">פס הארקות ${isSub ? 'בלוח משני' : '/ פה"פ'} (PE)</text>`;
+  s += `<text x="205" y="58" text-anchor="end" font-size="10" font-weight="700" fill="#15803d">הארקה: ${esc(p.peSize)}${p.peSize !== 'בכבל ההזנה' ? ' mm²' : ''}</text>`;
+  s += `<text x="205" y="72" text-anchor="end" font-size="9.5" fill="#166534">שיטת הגנה: ${esc(project.earthing)}</text>`;
 
   // Incoming Feeder Line
-  s += `<line x1="${cx}" y1="54" x2="${cx}" y2="112" stroke="#0f172a" stroke-width="2.6"/>`;
-  s += `<polygon points="${cx-5},64 ${cx+5},64 ${cx},52" fill="#0f172a"/>`;
+  const supplyTopY = 56;
+  const q0StartY = 114;
+  s += `<line x1="${cx}" y1="${supplyTopY}" x2="${cx}" y2="${hasMainDev ? q0StartY : ((!hasDirect && p.rcdOn) ? 188 : busMainY)}" stroke="#0f172a" stroke-width="2.6"/>`;
+  s += `<polygon points="${cx-5},${supplyTopY+10} ${cx+5},${supplyTopY+10} ${cx},${supplyTopY-2}" fill="#0f172a"/>`;
   if (is3P) {
-    s += `<line x1="${cx-7}" y1="78" x2="${cx+7}" y2="70" stroke="#0f172a" stroke-width="1.5"/>`;
-    s += `<line x1="${cx-7}" y1="84" x2="${cx+7}" y2="76" stroke="#0f172a" stroke-width="1.5"/>`;
-    s += `<line x1="${cx-7}" y1="90" x2="${cx+7}" y2="82" stroke="#0f172a" stroke-width="1.5"/>`;
+    s += `<line x1="${cx-7}" y1="80" x2="${cx+7}" y2="72" stroke="#0f172a" stroke-width="1.5"/>`;
+    s += `<line x1="${cx-7}" y1="86" x2="${cx+7}" y2="78" stroke="#0f172a" stroke-width="1.5"/>`;
+    s += `<line x1="${cx-7}" y1="92" x2="${cx+7}" y2="84" stroke="#0f172a" stroke-width="1.5"/>`;
   }
-  s += `<text x="${cx+16}" y="78" font-size="11" font-weight="800" fill="#0f172a">הזנה מחח"י (${is3P ? '3x400/230V 50Hz' : '1x230V 50Hz'})</text>`;
-  s += `<text x="${cx+16}" y="94" font-size="10.5" font-weight="700" fill="#475569">${esc(project.feedType)} ${esc(project.feedSize)} mm²</text>`;
+  s += `<text x="${cx+16}" y="80" font-size="11" font-weight="800" fill="${isSub ? '#b45309' : '#0f172a'}">${esc(supplyLineTitle)}</text>`;
+  s += `<text x="${cx+16}" y="96" font-size="10.5" font-weight="700" fill="#475569">${esc(supplyLineSub)}</text>`;
 
-  // Main Breaker Q0 Symbol
-  s += `<line x1="${cx-5}" y1="107" x2="${cx+5}" y2="117" stroke="#0f172a" stroke-width="2"/>`;
-  s += `<line x1="${cx+5}" y1="107" x2="${cx-5}" y2="117" stroke="#0f172a" stroke-width="2"/>`;
-  s += `<line x1="${cx}" y1="112" x2="${cx-12}" y2="144" stroke="#0f172a" stroke-width="2.6"/>`;
-  const afterQ0Y = (!hasDirect && project.rcdOn) ? 185 : busMainY;
-  s += `<line x1="${cx}" y1="146" x2="${cx}" y2="${afterQ0Y}" stroke="#0f172a" stroke-width="2.6"/>`;
-  s += `<text x="${cx+16}" y="128" font-size="12" font-weight="800" fill="#0f172a">Q0 | ראשי ${esc(project.mainPoles)} ${esc(project.mainCurve)}${esc(project.mainAmps)}A</text>`;
+  // Main Breaker / Isolator Q0 Symbol (if present)
+  if (hasMainDev) {
+    if (isIsolator) {
+      // Load-break isolator symbol (circle contact instead of X trip)
+      s += `<circle cx="${cx}" cy="${q0StartY}" r="3.2" fill="#fff" stroke="#0f172a" stroke-width="2"/>`;
+      s += `<line x1="${cx}" y1="${q0StartY+3}" x2="${cx-12}" y2="${q0StartY+32}" stroke="#0f172a" stroke-width="2.6"/>`;
+    } else {
+      // Circuit breaker symbol (X + arm)
+      s += `<line x1="${cx-5}" y1="${q0StartY-5}" x2="${cx+5}" y2="${q0StartY+5}" stroke="#0f172a" stroke-width="2"/>`;
+      s += `<line x1="${cx+5}" y1="${q0StartY-5}" x2="${cx-5}" y2="${q0StartY+5}" stroke="#0f172a" stroke-width="2"/>`;
+      s += `<line x1="${cx}" y1="${q0StartY}" x2="${cx-12}" y2="${q0StartY+32}" stroke="#0f172a" stroke-width="2.6"/>`;
+    }
+    const afterQ0Y = (!hasDirect && p.rcdOn) ? 188 : busMainY;
+    s += `<line x1="${cx}" y1="${q0StartY+34}" x2="${cx}" y2="${afterQ0Y}" stroke="#0f172a" stroke-width="2.6"/>`;
+    const curveLbl = (p.mainCurve && p.mainCurve !== '-') ? p.mainCurve : '';
+    s += `<text x="${cx+16}" y="${q0StartY+18}" font-size="11.5" font-weight="800" fill="#0f172a">Q0 | ${isIsolator ? esc(p.mainPoles) : 'ראשי ' + esc(p.mainPoles)} ${esc(curveLbl)}${esc(p.mainAmps)}A</text>`;
+  }
 
   // SPD Branch if enabled
-  if (project.spdOn) {
-    const sx = cx - 145;
-    s += `<circle cx="${cx}" cy="166" r="3.5" fill="#0f172a"/>`;
-    s += `<line x1="${cx}" y1="166" x2="${sx}" y2="166" stroke="#0f172a" stroke-width="1.8"/>`;
-    s += `<line x1="${sx}" y1="166" x2="${sx}" y2="180" stroke="#0f172a" stroke-width="1.8"/>`;
-    s += `<rect x="${sx-14}" y="180" width="28" height="24" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>`;
-    s += `<path d="M${sx+2} 184 L${sx-4} 192 L${sx+1} 192 L${sx-2} 200" fill="none" stroke="#059669" stroke-width="1.8"/>`;
-    s += `<line x1="${sx}" y1="204" x2="${sx}" y2="218" stroke="#16a34a" stroke-width="1.8"/>`;
-    s += `<line x1="${sx-10}" y1="218" x2="${sx+10}" y2="218" stroke="#16a34a" stroke-width="1.8"/>`;
-    s += `<line x1="${sx-6}" y1="223" x2="${sx+6}" y2="223" stroke="#16a34a" stroke-width="1.4"/>`;
-    s += `<text x="${sx-18}" y="196" text-anchor="end" font-size="10" font-weight="700" fill="#065f46">SPD ${esc(project.spdType)}</text>`;
+  if (p.spdOn) {
+    const sx = cx - 150;
+    s += `<circle cx="${cx}" cy="170" r="3.5" fill="#0f172a"/>`;
+    s += `<line x1="${cx}" y1="170" x2="${sx}" y2="170" stroke="#0f172a" stroke-width="1.8"/>`;
+    s += `<line x1="${sx}" y1="170" x2="${sx}" y2="184" stroke="#0f172a" stroke-width="1.8"/>`;
+    s += `<rect x="${sx-14}" y="184" width="28" height="24" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>`;
+    s += `<path d="M${sx+2} 188 L${sx-4} 196 L${sx+1} 196 L${sx-2} 204" fill="none" stroke="#059669" stroke-width="1.8"/>`;
+    s += `<line x1="${sx}" y1="208" x2="${sx}" y2="222" stroke="#16a34a" stroke-width="1.8"/>`;
+    s += `<line x1="${sx-10}" y1="222" x2="${sx+10}" y2="222" stroke="#16a34a" stroke-width="1.8"/>`;
+    s += `<line x1="${sx-6}" y1="227" x2="${sx+6}" y2="227" stroke="#16a34a" stroke-width="1.4"/>`;
+    s += `<text x="${sx-18}" y="200" text-anchor="end" font-size="10" font-weight="700" fill="#065f46">SPD ${esc(p.spdType)}</text>`;
   }
 
-  // Case A: Standard single bus after RCD (when all circuits are after RCD)
-  if (!hasDirect && project.rcdOn) {
-    s += `<ellipse cx="${cx}" cy="198" rx="13" ry="6.5" fill="none" stroke="#2563eb" stroke-width="2.2"/>`;
-    s += `<line x1="${cx}" y1="205" x2="${cx-12}" y2="236" stroke="#0f172a" stroke-width="2.6"/>`;
-    s += `<line x1="${cx}" y1="238" x2="${cx}" y2="${busMainY}" stroke="#0f172a" stroke-width="2.6"/>`;
-    s += `<text x="${cx+18}" y="220" font-size="11.5" font-weight="800" fill="#1d4ed8">F0 | פחת ראשי ${is3P?'4P':'2P'} ${esc(project.rcdAmps)} ${esc(project.rcdSens)}</text>`;
+  // Case A: Standard single bus after RCD
+  if (!hasDirect && p.rcdOn) {
+    s += `<ellipse cx="${cx}" cy="202" rx="13" ry="6.5" fill="none" stroke="#2563eb" stroke-width="2.2"/>`;
+    s += `<line x1="${cx}" y1="209" x2="${cx-12}" y2="240" stroke="#0f172a" stroke-width="2.6"/>`;
+    s += `<line x1="${cx}" y1="242" x2="${cx}" y2="${busMainY}" stroke="#0f172a" stroke-width="2.6"/>`;
+    s += `<text x="${cx+18}" y="224" font-size="11.5" font-weight="800" fill="#1d4ed8">F0 | פחת ${is3P?'4P':'2P'} ${esc(p.rcdAmps)} ${esc(p.rcdSens)}</text>`;
   }
 
-  // Compute X positions for all circuits (RTL visual order: F1 on the right!)
+  // Compute X positions (RTL: F1 on the right)
   const totalSpan = (allOrdered.length - 1) * colW + gapBetweenGroups;
   const startRightX = cx + totalSpan / 2;
 
@@ -1189,17 +1524,16 @@ function buildSLDSVG() {
     s += `<line x1="${cx-180}" y1="${busMainY}" x2="${cx+180}" y2="${busMainY}" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round"/>`;
     s += `<text x="${cx}" y="${busMainY+60}" text-anchor="middle" font-size="13" font-weight="700" fill="#64748b">הוסף מעגלים בלשונית "מעגלים" כדי ליצור את הענפים היוצאים</text>`;
   } else if (!hasDirect) {
-    const minX = Math.min(...positions.map(p => p.x)) - 30;
-    const maxX = Math.max(...positions.map(p => p.x)) + 30;
+    const minX = Math.min(...positions.map(pt => pt.x)) - 30;
+    const maxX = Math.max(...positions.map(pt => pt.x)) + 30;
     s += `<line x1="${Math.min(minX, cx-40)}" y1="${busMainY}" x2="${Math.max(maxX, cx+40)}" y2="${busMainY}" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round"/>`;
-    s += `<text x="${Math.max(maxX, cx+40)}" y="${busMainY-9}" text-anchor="end" font-size="10" font-weight="700" fill="#334155">פס חלוקה ראשי (${is3P ? 'L1/L2/L3/N/PE' : 'L/N/PE'})</text>`;
+    s += `<text x="${Math.max(maxX, cx+40)}" y="${busMainY-9}" text-anchor="end" font-size="10" font-weight="700" fill="#334155">פס חלוקה (${is3P ? 'L1/L2/L3/N/PE' : 'L/N/PE'})</text>`;
   } else {
-    // Upper busbar (Direct from Q0, before RCD) + drop into RCD -> lower busbar
-    const directPos = positions.filter(p => p.group === 'direct');
-    const rcdPos = positions.filter(p => p.group === 'rcd');
-    const rcdTapX = rcdPos.length ? (Math.min(...rcdPos.map(p => p.x)) + Math.max(...rcdPos.map(p => p.x))) / 2 : cx - 120;
-    const topMin = Math.min(cx, rcdTapX, ...directPos.map(p => p.x)) - 25;
-    const topMax = Math.max(cx, rcdTapX, ...directPos.map(p => p.x)) + 25;
+    const directPos = positions.filter(pt => pt.group === 'direct');
+    const rcdPos = positions.filter(pt => pt.group === 'rcd');
+    const rcdTapX = rcdPos.length ? (Math.min(...rcdPos.map(pt => pt.x)) + Math.max(...rcdPos.map(pt => pt.x))) / 2 : cx - 120;
+    const topMin = Math.min(cx, rcdTapX, ...directPos.map(pt => pt.x)) - 25;
+    const topMax = Math.max(cx, rcdTapX, ...directPos.map(pt => pt.x)) + 25;
     s += `<line x1="${topMin}" y1="${busMainY}" x2="${topMax}" y2="${busMainY}" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round"/>`;
     s += `<text x="${topMax}" y="${busMainY-9}" text-anchor="end" font-size="10" font-weight="700" fill="#334155">פס ישיר (לפני פחת ראשי)</text>`;
 
@@ -1209,26 +1543,23 @@ function buildSLDSVG() {
       s += `<ellipse cx="${rcdTapX}" cy="${busMainY+40}" rx="12" ry="6" fill="none" stroke="#2563eb" stroke-width="2.2"/>`;
       s += `<line x1="${rcdTapX}" y1="${busMainY+46}" x2="${rcdTapX-11}" y2="${busMainY+76}" stroke="#0f172a" stroke-width="2.5"/>`;
       s += `<line x1="${rcdTapX}" y1="${busMainY+78}" x2="${rcdTapX}" y2="${busRcdY}" stroke="#0f172a" stroke-width="2.5"/>`;
-      s += `<text x="${rcdTapX-16}" y="${busMainY+62}" text-anchor="end" font-size="10.5" font-weight="800" fill="#1d4ed8">F0 פחת ${esc(project.rcdAmps)} ${esc(project.rcdSens)}</text>`;
+      s += `<text x="${rcdTapX-16}" y="${busMainY+62}" text-anchor="end" font-size="10.5" font-weight="800" fill="#1d4ed8">F0 פחת ${esc(p.rcdAmps)} ${esc(p.rcdSens)}</text>`;
 
-      const rMin = Math.min(...rcdPos.map(p => p.x)) - 25;
-      const rMax = Math.max(...rcdPos.map(p => p.x)) + 25;
+      const rMin = Math.min(...rcdPos.map(pt => pt.x)) - 25;
+      const rMax = Math.max(...rcdPos.map(pt => pt.x)) + 25;
       s += `<line x1="${rMin}" y1="${busRcdY}" x2="${rMax}" y2="${busRcdY}" stroke="#1d4ed8" stroke-width="4.2" stroke-linecap="round"/>`;
       s += `<text x="${rMax}" y="${busRcdY-8}" text-anchor="end" font-size="10" font-weight="700" fill="#1d4ed8">פס חלוקה מוגן פחת (F0)</text>`;
     }
   }
 
-  // Draw Each Outgoing Feeder with Series Control (Timer / Contactor / Thermal)
+  // Draw Each Outgoing Feeder with Series Control
   positions.forEach(({ c, x, busY }) => {
     const col = c.phase==='L1'?'#92400e':c.phase==='L2'?'#0f172a':c.phase==='L3'?'#475569':'#0369a1';
     const isC3P = c.breakerType.includes('3p');
     const isRCBO = c.breakerType.startsWith('rcbo');
 
-    // Tap from busbar
     s += `<circle cx="${x}" cy="${busY}" r="3.8" fill="#0f172a"/>`;
     s += `<line x1="${x}" y1="${busY}" x2="${x}" y2="${busY+28}" stroke="${col}" stroke-width="2.2"/>`;
-
-    // Breaker symbol (MCB / RCBO)
     s += `<line x1="${x-4.5}" y1="${busY+23.5}" x2="${x+4.5}" y2="${busY+32.5}" stroke="${col}" stroke-width="1.8"/>`;
     s += `<line x1="${x+4.5}" y1="${busY+23.5}" x2="${x-4.5}" y2="${busY+32.5}" stroke="${col}" stroke-width="1.8"/>`;
     s += `<line x1="${x}" y1="${busY+28}" x2="${x-10}" y2="${busY+54}" stroke="${col}" stroke-width="2.3"/>`;
@@ -1240,14 +1571,11 @@ function buildSLDSVG() {
       curY += 16;
     }
 
-    // SERIES CONTROL DEVICES DIRECTLY UNDER BREAKER!
     if (c.control === 'timer' || c.control === 'astro') {
       const lbl = c.ctrlTag || (c.control === 'astro' ? 'KT אסטרו' : 'KT שעון');
       s += `<line x1="${x}" y1="${curY}" x2="${x}" y2="${curY+18}" stroke="${col}" stroke-width="2.1"/>`;
-      // Timer contact in series
       s += `<line x1="${x}" y1="${curY+18}" x2="${x-9}" y2="${curY+42}" stroke="#4338ca" stroke-width="2.3"/>`;
       s += `<circle cx="${x}" cy="${curY+18}" r="2.2" fill="#4338ca"/><circle cx="${x}" cy="${curY+43}" r="2.2" fill="#4338ca"/>`;
-      // Clock symbol connected with dashed line
       s += `<line x1="${x-5}" y1="${curY+30}" x2="${x-22}" y2="${curY+30}" stroke="#4338ca" stroke-width="1.3" stroke-dasharray="3 2"/>`;
       s += `<circle cx="${x-31}" cy="${curY+30}" r="9" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>`;
       s += `<path d="M${x-31} ${curY+25} V${curY+30} H${x-27}" fill="none" stroke="#4338ca" stroke-width="1.5"/>`;
@@ -1256,7 +1584,6 @@ function buildSLDSVG() {
     } else if (c.control === 'contactor') {
       const lbl = c.ctrlTag || 'K מגען';
       s += `<line x1="${x}" y1="${curY}" x2="${x}" y2="${curY+18}" stroke="${col}" stroke-width="2.1"/>`;
-      // Contactor contact in series (IEC arc + arm)
       s += `<path d="M${x-2} ${curY+18} A 4.5 4.5 0 0 1 ${x+2} ${curY+24}" fill="none" stroke="#0284c7" stroke-width="1.8"/>`;
       s += `<line x1="${x}" y1="${curY+18}" x2="${x-9}" y2="${curY+42}" stroke="#0284c7" stroke-width="2.3"/>`;
       s += `<circle cx="${x}" cy="${curY+43}" r="2.2" fill="#0284c7"/>`;
@@ -1265,11 +1592,9 @@ function buildSLDSVG() {
     } else if (c.control === 'timer_contactor') {
       const lbl = c.ctrlTag || 'KT+K';
       s += `<line x1="${x}" y1="${curY}" x2="${x}" y2="${curY+16}" stroke="${col}" stroke-width="2.1"/>`;
-      // Contactor power contact in series
       s += `<path d="M${x-2} ${curY+16} A 4.5 4.5 0 0 1 ${x+2} ${curY+22}" fill="none" stroke="#0284c7" stroke-width="1.8"/>`;
       s += `<line x1="${x}" y1="${curY+16}" x2="${x-9}" y2="${curY+42}" stroke="#0284c7" stroke-width="2.4"/>`;
       s += `<circle cx="${x}" cy="${curY+43}" r="2.2" fill="#0284c7"/>`;
-      // Dashed control link to Timer (KT) driving Contactor (K)
       s += `<line x1="${x-5}" y1="${curY+29}" x2="${x-22}" y2="${curY+29}" stroke="#4338ca" stroke-width="1.4" stroke-dasharray="3 2"/>`;
       s += `<circle cx="${x-31}" cy="${curY+29}" r="9" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>`;
       s += `<path d="M${x-31} ${curY+24} V${curY+29} H${x-27}" fill="none" stroke="#4338ca" stroke-width="1.5"/>`;
@@ -1279,10 +1604,8 @@ function buildSLDSVG() {
     } else if (c.control === 'contactor_thermal') {
       const lbl = c.ctrlTag || 'K+FR';
       s += `<line x1="${x}" y1="${curY}" x2="${x}" y2="${curY+14}" stroke="${col}" stroke-width="2.1"/>`;
-      // Contactor in series
       s += `<line x1="${x}" y1="${curY+14}" x2="${x-8}" y2="${curY+34}" stroke="#0284c7" stroke-width="2.2"/>`;
       s += `<line x1="${x}" y1="${curY+35}" x2="${x}" y2="${curY+44}" stroke="${col}" stroke-width="2.1"/>`;
-      // Thermal overload relay in series
       s += `<rect x="${x-9}" y="${curY+44}" width="18" height="20" rx="2" fill="#fef3c7" stroke="#b45309" stroke-width="1.6"/>`;
       s += `<path d="M${x-5} ${curY+49} h10 v5 h-10 v5 h10" fill="none" stroke="#b45309" stroke-width="1.4"/>`;
       s += `<text x="${x+12}" y="${curY+32}" font-size="9" font-weight="800" fill="#0369a1">K</text>`;
@@ -1297,7 +1620,6 @@ function buildSLDSVG() {
       curY += 42;
     }
 
-    // Line down to load card + 3-phase hash marks if 3P
     const arrowTipY = cardY - 6;
     s += `<line x1="${x}" y1="${curY}" x2="${x}" y2="${arrowTipY}" stroke="${col}" stroke-width="2.1"/>`;
     if (isC3P) {
@@ -1308,19 +1630,14 @@ function buildSLDSVG() {
     }
     s += `<polygon points="${x-4},${arrowTipY-7} ${x+4},${arrowTipY-7} ${x},${arrowTipY+1}" fill="${col}"/>`;
 
-    // Bottom Load Info Card
     const cardW = 122, cardH = 86;
     s += `<rect x="${x-cardW/2}" y="${cardY}" width="${cardW}" height="${cardH}" rx="7" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>`;
-    // Header strip inside card
     s += `<rect x="${x-cardW/2}" y="${cardY}" width="${cardW}" height="19" rx="7" fill="${col}"/>`;
     s += `<rect x="${x-cardW/2}" y="${cardY+11}" width="${cardW}" height="8" fill="${col}"/>`;
     s += `<text x="${x}" y="${cardY+13}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">${esc(c.tag)} | ${esc(c.phase)}</text>`;
-    // Breaker details
     s += `<text x="${x}" y="${cardY+34}" text-anchor="middle" font-size="10" font-weight="800" fill="#0369a1">${esc(formatBreakerText(c))}</text>`;
-    // Wiring details (Conduit vs Cable)
     const wTxt = formatWiringText(c);
     s += `<text x="${x}" y="${cardY+49}" text-anchor="middle" font-size="9" font-weight="700" fill="#334155">${esc(wTxt.slice(0,24))}</text>`;
-    // Circuit name (wrapped to 2 lines if needed)
     const nm = c.name || '';
     if (nm.length <= 16) {
       s += `<text x="${x}" y="${cardY+68}" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">${esc(nm)}</text>`;
@@ -1330,19 +1647,23 @@ function buildSLDSVG() {
     }
   });
 
-  // Bottom Footer Bar inside SVG (Electrician & Date)
+  // Footer Bar inside SVG
   const fy = H - 30;
   s += `<line x1="20" y1="${fy-14}" x2="${W-20}" y2="${fy-14}" stroke="#cbd5e1" stroke-width="1"/>`;
   const eStr = [elec.name, elec.grade, elec.license ? 'רישיון מס\' ' + elec.license : '', elec.phone].filter(Boolean).join(' | ');
   s += `<text x="${W-24}" y="${fy+2}" text-anchor="end" font-size="10.5" font-weight="700" fill="#0f172a">מתכנן / מבצע: ${esc(eStr || 'חשמלאי מוסמך')}</text>`;
-  s += `<text x="24" y="${fy+2}" text-anchor="start" font-size="10" fill="#475569">תאריך: ${new Date().toLocaleDateString('he-IL')} | סה"כ מעגלים: ${allOrdered.length}</text>`;
+  const idx = project.panels.findIndex(x => x.id === p.id) + 1;
+  s += `<text x="24" y="${fy+2}" text-anchor="start" font-size="10" fill="#475569">לוח ${idx} מתוך ${project.panels.length} | תאריך: ${new Date().toLocaleDateString('he-IL')} | מעגלים: ${allOrdered.length}</text>`;
 
   s += `</svg>`;
   return s;
 }
 
 function renderSLD() {
-  $('sld-canvas-box').innerHTML = buildSLDSVG();
+  const p = curPanel();
+  $('sld-header-title').textContent = `חד-קווי: ${p.name} (${p.panelType === 'sub' ? 'מוזן מ: ' + (p.fedFrom || 'לוח ראשי') : 'מוזן מחח"י'})`;
+  $('sld-header-sub').textContent = `${p.feedType} ${p.feedSize} | ${p.circuits.length} מעגלים — לחץ על לוח בסרגל למעלה למעבר בין לוחות`;
+  $('sld-canvas-box').innerHTML = buildSLDSVG(p);
   $('sld-canvas-box').style.transform = `scale(${ui.sldScale})`;
 }
 function sldZoom(d) {
@@ -1353,22 +1674,43 @@ function fitSLD() {
   const wrap = $('sld-scroll-wrap');
   const svg = $('sld-canvas-box').querySelector('svg');
   if (!wrap || !svg) return;
-  const svgW = parseFloat(svg.getAttribute('width')) || 820;
+  const svgW = parseFloat(svg.getAttribute('width')) || 840;
   const avail = wrap.clientWidth - 36;
   ui.sldScale = Math.min(1, Math.max(0.38, +(avail / svgW).toFixed(2)));
   $('sld-canvas-box').style.transform = `scale(${ui.sldScale})`;
 }
 
-/* ===== REPORT & PDF EXPORT ===== */
+/* ===== REPORT & MULTI-PANEL PDF EXPORT ===== */
 function renderReport() {
-  const L = calcPhaseLoads();
-  $('report-phases').innerHTML = ['L1','L2','L3'].map(p => `
+  const p = curPanel();
+  const cnt = project.panels.length;
+  $('report-panels-count').textContent = cnt;
+  $('report-active-panel-lbl').textContent = p.name;
+  $('btn-pdf-single').classList.toggle('hidden', cnt <= 1);
+  $('btn-pdf-all').textContent = cnt > 1 ? `📄 הפק PDF לכל הלוחות (${cnt})` : '📄 הפק PDF להגשה';
+
+  $('report-panels-grid').innerHTML = project.panels.map(pn => {
+    const isAct = pn.id === p.id;
+    const srcTxt = pn.panelType === 'sub' ? `מוזן מ: ${pn.fedFrom || 'לוח ראשי'}` : 'לוח ראשי (מוזן מחח"י)';
+    return `
+      <div onclick="selectPanel('${pn.id}')" class="p-3 rounded-xl border cursor-pointer transition ${isAct ? 'border-sky-500 bg-sky-50/70 ring-2 ring-sky-200' : 'border-slate-200 bg-slate-50 hover:bg-slate-100'}">
+        <div class="flex items-center justify-between gap-2">
+          <div class="font-extrabold text-slate-900">${esc(pn.name)}</div>
+          <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${pn.panelType==='sub' ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-sky-800'}">${pn.panelType==='sub' ? 'משני' : 'ראשי'}</span>
+        </div>
+        <div class="text-[11px] text-slate-600 mt-1">${esc(srcTxt)} | ${esc(pn.feedType)} ${esc(pn.feedSize)}</div>
+        <div class="text-[11px] font-bold text-slate-700 mt-0.5">${pn.circuits.length} מעגלים</div>
+      </div>`;
+  }).join('');
+
+  const L = calcPhaseLoads(p);
+  $('report-phases').innerHTML = ['L1','L2','L3'].map(ph => `
     <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-      <div class="text-xs font-bold text-slate-500">פאזה ${p}</div>
-      <div class="text-lg font-extrabold text-slate-900 mt-0.5">${L[p]}A</div>
+      <div class="text-xs font-bold text-slate-500">פאזה ${ph}</div>
+      <div class="text-lg font-extrabold text-slate-900 mt-0.5">${L[ph]}A</div>
     </div>`).join('');
 
-  $('report-tbody').innerHTML = project.circuits.map(c => `
+  $('report-tbody').innerHTML = p.circuits.map(c => `
     <tr class="border-b border-slate-100">
       <td class="p-2 font-extrabold text-sky-700">${esc(c.tag)}</td>
       <td class="p-2 font-bold">${esc(c.name)}</td>
@@ -1376,12 +1718,17 @@ function renderReport() {
       <td class="p-2 font-bold">${esc(c.phase)}</td>
       <td class="p-2 text-indigo-700 font-semibold">${esc(formatControlText(c))}</td>
       <td class="p-2 font-semibold">${esc(formatWiringText(c))}</td>
-    </tr>`).join('') || '<tr><td colspan="6" class="p-4 text-center text-slate-400">אין מעגלים</td></tr>';
+    </tr>`).join('') || '<tr><td colspan="6" class="p-4 text-center text-slate-400">אין מעגלים בלוח זה</td></tr>';
 }
 
-function printSubmissionPDF() {
+function buildPanelPrintSection(p, idx, total) {
   const elec = getElectricianProfile();
-  const rows = project.circuits.map(c => `
+  const isSub = p.panelType === 'sub';
+  const supplyTxt = isSub
+    ? `לוח משני — מוזן מ: ${p.fedFrom || 'לוח ראשי'}${p.fedFromBreaker ? ' (' + p.fedFromBreaker + ')' : ''}`
+    : `לוח ראשי — מוזן מחברת החשמל (${project.existing} ➔ ${project.requested})`;
+
+  const rows = p.circuits.map(c => `
     <tr>
       <td style="border:1px solid #94a3b8;padding:5px;font-weight:700;">${esc(c.tag)}</td>
       <td style="border:1px solid #94a3b8;padding:5px;font-weight:700;">${esc(c.name)}</td>
@@ -1392,43 +1739,51 @@ function printSubmissionPDF() {
       <td style="border:1px solid #94a3b8;padding:5px;">${esc(formatWiringText(c))}</td>
     </tr>`).join('');
 
-  const svgScaled = buildSLDSVG().replace('<svg ', '<svg style="width:100%;height:auto;max-height:175mm;" ');
+  const svgScaled = buildSLDSVG(p).replace('<svg ', '<svg style="width:100%;height:auto;max-height:175mm;" ');
 
-  $('print-area').innerHTML = `
-    <div dir="rtl" style="font-family:Heebo,sans-serif;">
-      <div style="margin-bottom:8px;">${svgScaled}</div>
-      <div class="page-break"></div>
-      <h2 style="margin:0 0 6px;font-size:16px;">מקרא מעגלים ונתוני הזמנה לחברת החשמל</h2>
-      <div style="font-size:12px;margin-bottom:10px;padding:8px;border:1px solid #cbd5e1;background:#f8fafc;">
-        <b>לקוח:</b> ${esc(project.client)} | <b>כתובת:</b> ${esc(project.address || '—')} | <b>מס' הזמנה/מונה:</b> ${esc(project.orderNo || '—')}<br/>
-        <b>הגדלת חיבור:</b> ${esc(project.existing)} ➔ ${esc(project.requested)} | <b>הזנה ראשית:</b> ${esc(project.feedType)} ${esc(project.feedSize)} mm² | <b>הארקה (PE):</b> ${esc(project.peSize)} mm² (${esc(project.earthing)})
-      </div>
-      <table style="width:100%;border-collapse:collapse;font-size:11.5px;text-align:right;">
-        <thead>
-          <tr style="background:#e2e8f0;">
-            <th style="border:1px solid #94a3b8;padding:6px;">תג</th>
-            <th style="border:1px solid #94a3b8;padding:6px;">תיאור המעגל</th>
-            <th style="border:1px solid #94a3b8;padding:6px;">מבטח</th>
-            <th style="border:1px solid #94a3b8;padding:6px;">פאזה</th>
-            <th style="border:1px solid #94a3b8;padding:6px;">שיוך פחת</th>
-            <th style="border:1px solid #94a3b8;padding:6px;">בקרה בטור (שעון/מגען)</th>
-            <th style="border:1px solid #94a3b8;padding:6px;">מוליכים / צנרת</th>
-          </tr>
-        </thead>
-        <tbody>${rows}</tbody>
-      </table>
-      <div style="margin-top:24px;display:flex;justify-content:space-between;font-size:12px;border-top:1px solid #94a3b8;padding-top:12px;">
-        <div><b>חשמלאי מתכנן / מבצע:</b> ${esc(elec.name || '________________')} | <b>דרגה:</b> ${esc(elec.grade || '')} | <b>מס' רישיון:</b> ${esc(elec.license || '________')}</div>
-        <div><b>חתימה וחותמת:</b> ___________________ | <b>תאריך:</b> ${new Date().toLocaleDateString('he-IL')}</div>
-      </div>
+  return `
+    ${idx > 0 ? '<div class="page-break"></div>' : ''}
+    <div style="margin-bottom:8px;">${svgScaled}</div>
+    <div class="page-break"></div>
+    <h2 style="margin:0 0 6px;font-size:16px;">מקרא מעגלים — ${esc(p.name)} (${idx + 1}/${total})</h2>
+    <div style="font-size:12px;margin-bottom:10px;padding:8px;border:1px solid #cbd5e1;background:#f8fafc;">
+      <b>לקוח:</b> ${esc(project.client)} | <b>כתובת:</b> ${esc(project.address || '—')} | <b>מס' הזמנה/מונה:</b> ${esc(project.orderNo || '—')}<br/>
+      <b>מקור הזנה:</b> ${esc(supplyTxt)} | <b>מוליכי הזנה:</b> ${esc(p.feedType)} ${esc(p.feedSize)} mm² | <b>הארקה (PE):</b> ${esc(p.peSize)} (${esc(project.earthing)})
+    </div>
+    <table style="width:100%;border-collapse:collapse;font-size:11.5px;text-align:right;">
+      <thead>
+        <tr style="background:#e2e8f0;">
+          <th style="border:1px solid #94a3b8;padding:6px;">תג</th>
+          <th style="border:1px solid #94a3b8;padding:6px;">תיאור המעגל</th>
+          <th style="border:1px solid #94a3b8;padding:6px;">מבטח</th>
+          <th style="border:1px solid #94a3b8;padding:6px;">פאזה</th>
+          <th style="border:1px solid #94a3b8;padding:6px;">שיוך פחת</th>
+          <th style="border:1px solid #94a3b8;padding:6px;">בקרה בטור (שעון/מגען)</th>
+          <th style="border:1px solid #94a3b8;padding:6px;">מוליכים / צנרת</th>
+        </tr>
+      </thead>
+      <tbody>${rows || '<tr><td colspan="7" style="border:1px solid #94a3b8;padding:8px;text-align:center;">אין מעגלים בלוח זה</td></tr>'}</tbody>
+    </table>
+    <div style="margin-top:22px;display:flex;justify-content:space-between;font-size:12px;border-top:1px solid #94a3b8;padding-top:10px;">
+      <div><b>חשמלאי מתכנן / מבצע:</b> ${esc(elec.name || '________________')} | <b>דרגה:</b> ${esc(elec.grade || '')} | <b>מס' רישיון:</b> ${esc(elec.license || '________')}</div>
+      <div><b>חתימה וחותמת:</b> ___________________ | <b>תאריך:</b> ${new Date().toLocaleDateString('he-IL')}</div>
     </div>`;
+}
+
+function printSubmissionPDF(scope='all') {
+  const list = scope === 'current' ? [curPanel()] : project.panels;
+  const html = list.map((pn, i) => buildPanelPrintSection(pn, i, list.length)).join('');
+  $('print-area').innerHTML = `<div dir="rtl" style="font-family:Heebo,sans-serif;">${html}</div>`;
   window.print();
 }
 
 /* ===== NAVIGATION & STORAGE ===== */
 function updateHeader() {
+  const p = curPanel();
+  const totalCircs = project.panels.reduce((sum, x) => sum + x.circuits.length, 0);
   $('hdr-title').textContent = project.client || 'שרטוט חד-קווי לחח"י';
-  $('hdr-sub').textContent = `${project.existing} ➔ ${project.requested} | ${project.circuits.length} מעגלים | ${project.feedType} ${project.feedSize}`;
+  const subTxt = p.panelType === 'sub' ? `מוזן מ-${p.fedFrom || 'ראשי'}` : `${project.existing} ➔ ${project.requested}`;
+  $('hdr-sub').textContent = `${project.panels.length} לוחות (${totalCircs} מעגלים) | ${p.name}: ${subTxt}`;
 }
 
 function switchTab(tab) {
@@ -1448,6 +1803,7 @@ function switchTab(tab) {
 }
 
 function renderAll() {
+  renderPanelTabs();
   updateHeader();
   if (ui.tab === 'circuits') renderCircuitsList();
   if (ui.tab === 'sld') renderSLD();
@@ -1458,8 +1814,8 @@ const PROJ_KEY = 'sld_iec_projects_v1';
 const getSavedList = () => { try { return JSON.parse(localStorage.getItem(PROJ_KEY) || '[]'); } catch { return []; } };
 
 function saveCurrentProject() {
-  const defaultName = project.client || 'לוח ללא שם';
-  const name = prompt('שם לשמירת הפרויקט במכשיר:', defaultName);
+  const defaultName = project.client || 'פרויקט ללא שם';
+  const name = prompt('שם לשמירת הפרויקט (כולל כל הלוחות) במכשיר:', defaultName);
   if (!name) return;
   project.client = name.trim();
   $('p-client').value = project.client;
@@ -1467,35 +1823,47 @@ function saveCurrentProject() {
   list.unshift({ name: project.client, date: new Date().toLocaleDateString('he-IL'), data: JSON.parse(JSON.stringify(project)) });
   localStorage.setItem(PROJ_KEY, JSON.stringify(list));
   updateHeader();
-  alert('הפרויקט נשמר באייפון בהצלחה!');
+  alert(`הפרויקט נשמר בהצלחה (${project.panels.length} לוחות)!`);
 }
 
 function openProjectsModal() {
   const list = getSavedList();
-  $('saved-projects-list').innerHTML = list.length ? list.map((p, i) => `
-    <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
-      <div><div class="font-bold text-slate-900">${esc(p.name)}</div><div class="text-[10px] text-slate-500">${p.date} | ${p.data.existing} ➔ ${p.data.requested}</div></div>
-      <div class="flex gap-1.5">
-        <button onclick="loadSavedProject(${i})" class="px-3 py-1.5 rounded-lg bg-sky-600 text-white font-bold">טען</button>
-        <button onclick="deleteSavedProject(${i})" class="px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-700 font-bold">✕</button>
-      </div>
-    </div>`).join('') : '<div class="text-slate-400 text-center py-3">אין עדיין פרויקטים שמורים</div>';
+  $('saved-projects-list').innerHTML = list.length ? list.map((item, i) => {
+    const pCnt = Array.isArray(item.data?.panels) ? item.data.panels.length : 1;
+    return `
+      <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+        <div>
+          <div class="font-bold text-slate-900">${esc(item.name)}</div>
+          <div class="text-[10px] text-slate-500">${item.date} | ${pCnt} לוחות | ${esc(item.data?.existing||'')} ➔ ${esc(item.data?.requested||'')}</div>
+        </div>
+        <div class="flex gap-1.5">
+          <button onclick="loadSavedProject(${i})" class="px-3 py-1.5 rounded-lg bg-sky-600 text-white font-bold">טען</button>
+          <button onclick="deleteSavedProject(${i})" class="px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-700 font-bold">✕</button>
+        </div>
+      </div>`;
+  }).join('') : '<div class="text-slate-400 text-center py-3">אין עדיין פרויקטים שמורים</div>';
   $('projects-modal').classList.remove('hidden');
 }
+
 function loadSavedProject(i) {
   const list = getSavedList();
   if (!list[i]) return;
-  project = JSON.parse(JSON.stringify(list[i].data));
+  ui.photos = {};
+  project = migrateProject(JSON.parse(JSON.stringify(list[i].data)));
+  ui.activePanelId = project.panels[0].id;
   $('projects-modal').classList.add('hidden');
   populateSetupForm();
+  showPhotoUI();
   renderAll();
 }
+
 function deleteSavedProject(i) {
   const list = getSavedList();
   list.splice(i, 1);
   localStorage.setItem(PROJ_KEY, JSON.stringify(list));
   openProjectsModal();
 }
+
 function exportJSON() {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(project, null, 2)], { type:'application/json' }));
