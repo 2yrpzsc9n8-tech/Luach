@@ -51,6 +51,7 @@
       </div>
     </div>
     <div class="flex items-center gap-1.5 shrink-0">
+      <button onclick="goToOrderMenu()" title="תפריט הזמנה ופרטים" class="px-2.5 h-8 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold flex items-center gap-1">📋 <span class="hidden sm:inline">הזמנה</span></button>
       <button onclick="openProjectsModal()" title="פרויקטים ותבניות" class="px-2.5 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold flex items-center gap-1">📁 <span class="hidden sm:inline">פרויקטים</span></button>
       <button onclick="saveCurrentProject()" title="שמור פרויקט" class="px-2.5 h-8 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-bold flex items-center gap-1">💾 <span class="hidden sm:inline">שמור</span></button>
       <button onclick="printSubmissionPDF('all')" title="ייצוא PDF" class="px-2.5 h-8 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold">PDF</button>
@@ -379,8 +380,11 @@
       <!-- Quick Add Bar -->
       <div class="bg-white border-b border-slate-200 px-3 py-2 shrink-0 space-y-2">
         <div class="flex items-center justify-between gap-2">
-          <div class="font-extrabold text-xs text-slate-800">מעגלים בלוח: <span id="circ-panel-name" class="text-sky-700"></span></div>
-          <span id="phase-summary-mini" class="text-[11px] font-bold text-sky-700"></span>
+          <div class="flex items-center gap-2 min-w-0">
+            <button onclick="goToOrderMenu()" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-extrabold text-[11px] shrink-0">⬅ הזמנה</button>
+            <div class="font-extrabold text-xs text-slate-800 truncate">מעגלים בלוח: <span id="circ-panel-name" class="text-sky-700"></span></div>
+          </div>
+          <span id="phase-summary-mini" class="text-[11px] font-bold text-sky-700 shrink-0"></span>
         </div>
         <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-xs">
           <button onclick="quickAddCircuit('light')" class="px-2.5 py-1.5 rounded-xl bg-amber-100 text-amber-900 font-bold shrink-0">+ תאורה 10A</button>
@@ -418,6 +422,7 @@
           <button onclick="sldZoom(-0.15)" class="w-8 h-8 rounded-lg bg-slate-100 font-bold text-sm">-</button>
           <button onclick="fitSLD()" class="px-2.5 h-8 rounded-lg bg-slate-100 font-bold text-xs">התאם</button>
           <button onclick="sldZoom(0.15)" class="w-8 h-8 rounded-lg bg-slate-100 font-bold text-sm">+</button>
+          <button onclick="goToOrderMenu()" class="px-2.5 h-8 rounded-lg bg-slate-900 text-white font-extrabold text-xs">⬅ הזמנה</button>
           <button onclick="printSubmissionPDF('current')" class="px-3 h-8 rounded-lg bg-emerald-600 text-white font-extrabold text-xs">PDF לוח זה</button>
         </div>
       </div>
@@ -610,14 +615,14 @@
 </div>
 
 <!-- PDF EXPORT & PREVIEW MODAL (WORKS IN iOS HOME SCREEN PWA!) -->
-<div id="pdf-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-3">
+<div id="pdf-modal" onclick="onPdfBackdropClick(event)" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-3">
   <div class="bg-white text-slate-900 rounded-3xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
     <div class="px-5 py-3.5 border-b flex items-center justify-between gap-2">
       <div>
         <h2 class="font-extrabold text-base text-slate-900">📄 הפקת PDF והדפסה להגשה</h2>
         <div id="pdf-modal-sub" class="text-[11px] text-slate-500">מכין את עמודי השרטוט והמקרא...</div>
       </div>
-      <button onclick="closePdfModal()" class="w-8 h-8 rounded-full bg-slate-100 font-bold shrink-0">✕</button>
+      <button onclick="closePdfModal()" class="px-3 h-8 rounded-xl bg-slate-900 text-white font-extrabold text-xs shrink-0">⬅ חזור</button>
     </div>
 
     <div class="p-4 overflow-auto space-y-3 text-xs flex-1">
@@ -657,6 +662,10 @@
           <div id="pdf-thumbs-list" class="space-y-2.5"></div>
         </div>
       </div>
+    </div>
+    <div class="px-4 py-2.5 border-t bg-slate-50 flex items-center justify-between gap-2 shrink-0">
+      <span class="text-[11px] text-slate-500 font-semibold">תצוגת PDF להדפסה</span>
+      <button onclick="closePdfModal()" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-extrabold text-xs">⬅ חזור למסך האפליקציה</button>
     </div>
   </div>
 </div>
@@ -848,6 +857,7 @@ function renderPanelTabs() {
 function selectPanel(id) {
   ui.activePanelId = id;
   populateSetupForm();
+  if (tab === 'setup') populateSetupForm();
   showPhotoUI();
   renderAll();
   if (ui.tab === 'sld') setTimeout(fitSLD, 30);
@@ -2905,7 +2915,35 @@ function showPdfStatus(msg) {
 
 function closePdfModal() {
   $('pdf-modal').classList.add('hidden');
+  if (pdfState.blobUrl) {
+    try { URL.revokeObjectURL(pdfState.blobUrl); } catch (_) {}
+    pdfState.blobUrl = null;
+  }
+  pdfState.blob = null;
 }
+
+function onPdfBackdropClick(ev) {
+  if (ev && ev.target === $('pdf-modal')) closePdfModal();
+}
+
+function goToOrderMenu() {
+  closePdfModal();
+  $('projects-modal').classList.add('hidden');
+  $('ai-modal').classList.add('hidden');
+  closeLightbox();
+  switchTab('setup');
+  const setupEl = $('view-setup');
+  if (setupEl) setupEl.scrollTop = 0;
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closePdfModal();
+    $('projects-modal').classList.add('hidden');
+    $('ai-modal').classList.add('hidden');
+    closeLightbox();
+  }
+});
 
 async function shareGeneratedPDF() {
   if (!pdfState.blob) return;
