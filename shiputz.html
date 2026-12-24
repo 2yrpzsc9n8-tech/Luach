@@ -194,8 +194,8 @@
 
       <div class="grid-2" style="margin-top: 12px;">
         <div class="field">
-          <label>חדר / אזור (פנים או חוץ)</label>
-          <select id="itemRoom" onchange="toggleCustomRoom()">
+          <label for="itemRoom">חדר / אזור (פנים או חוץ)</label>
+          <select id="itemRoom">
             <option value="חדר רחצה">חדר רחצה</option>
             <option value="מטבח">מטבח</option>
             <option value="סלון">סלון</option>
@@ -211,20 +211,20 @@
           </select>
         </div>
         <div class="field">
-          <label>כמות / מ"ר</label>
+          <label for="itemQty">כמות / מ"ר</label>
           <input id="itemQty" type="number" step="0.5" min="1" value="1" />
         </div>
       </div>
 
-      <!-- Always accessible custom room input so iOS keyboard always opens on tap -->
-      <div id="customRoomField" class="field hidden">
-        <label>שם אזור ידני (למשל: חצר אחורית, פרגולה, שער)</label>
-        <input id="itemCustomRoom" type="text" placeholder="הקלד אזור..." autocomplete="off" />
+      <!-- ALWAYS VISIBLE custom room input so iOS keyboard always opens on tap -->
+      <div id="customRoomField" class="field">
+        <label for="itemCustomRoom">שם אזור ידני / עבודת חוץ (אופציונלי)</label>
+        <input id="itemCustomRoom" type="text" placeholder="למשל: חצר אחורית, פרגולה, שער, חזית..." autocomplete="off" />
       </div>
 
       <div class="grid-2">
         <div class="field">
-          <label>יחידה</label>
+          <label for="itemUnit">יחידה</label>
           <select id="itemUnit">
             <option value="קומפלט / יח׳">קומפלט / יח׳</option>
             <option value='מ"ר'>מ"ר</option>
@@ -233,7 +233,7 @@
           </select>
         </div>
         <div class="field">
-          <label>רמת גמר</label>
+          <label for="itemLevel">רמת גמר</label>
           <select id="itemLevel">
             <option value="1">סטנדרטי (x1.0)</option>
             <option value="1.25">משודרג (x1.25)</option>
@@ -267,9 +267,9 @@
       </div>
 
       <div style="margin-top:14px;">
-        <div class="field"><label>כותרת הסעיף (עברית)</label><input id="itemTitleHe" type="text" placeholder="לדוגמה: החלפת אגנית / תיקון שביל חוץ / איטום גג" /></div>
-        <div class="field"><label>תיאור הבעיה (עברית)</label><textarea id="itemIssueHe" placeholder="תאר את הבעיה או הליקוי..."></textarea></div>
-        <div class="field"><label>הפתרון המומלץ (עברית)</label><textarea id="itemSolutionHe" placeholder="תאר את העבודה והחומרים..."></textarea></div>
+        <div class="field"><label for="itemTitleHe">כותרת הסעיף (עברית)</label><input id="itemTitleHe" type="text" placeholder="לדוגמה: החלפת אגנית / תיקון שביל חוץ / איטום גג" /></div>
+        <div class="field"><label for="itemIssueHe">תיאור הבעיה (עברית)</label><textarea id="itemIssueHe" placeholder="תאר את הבעיה או הליקוי..."></textarea></div>
+        <div class="field"><label for="itemSolutionHe">הפתרון המומלץ (עברית)</label><textarea id="itemSolutionHe" placeholder="תאר את העבודה והחומרים..."></textarea></div>
 
         <details style="margin:10px 0; background:#eff6ff; padding:10px; border-radius:12px; border:1px solid #bfdbfe;">
           <summary style="font-weight:700; font-size:0.86rem; color:#1e40af; cursor:pointer;">תרגום לאנגלית לדוח (אופציונלי)</summary>
@@ -336,7 +336,7 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'zohar_zahran_shiputz_v6';
+    const STORAGE_KEY = 'zohar_zahran_shiputz_v7';
     let state = { contractorName: 'זוהר&זהרן / שיפוצים', contractorPhone: '', clientName: '', clientAddress: '', quoteDate: new Date().toISOString().slice(0, 10), vatEnabled: true, vatRate: 18, items: [] };
     let currentPhoto = '', currentVideoName = '', editingIndex = -1, pendingDrafts = [], reportLang = 'he';
     let recognition = null, isRecording = false, mediaRecorder = null, audioChunks = [], activeStream = null;
@@ -366,30 +366,19 @@
       el.classList.remove('hidden');
     }
 
-    function toggleCustomRoom() {
-      const sel = document.getElementById('itemRoom').value;
-      const box = document.getElementById('customRoomField');
-      const input = document.getElementById('itemCustomRoom');
-      const isCustom = sel === 'אחר (הזנה ידנית)';
-      box.classList.toggle('hidden', !isCustom);
-      if (isCustom) {
-        setTimeout(() => {
-          try { input.focus(); input.click(); } catch (e) {}
-        }, 80);
-      }
-    }
-
     function getSelectedRoom() {
-      const sel = document.getElementById('itemRoom').value;
-      if (sel === 'אחר (הזנה ידנית)') {
-        return document.getElementById('itemCustomRoom').value.trim() || 'חוץ / ידני';
-      }
-      return sel;
+      const custom = document.getElementById('itemCustomRoom').value.trim();
+      if (custom) return custom;
+      return document.getElementById('itemRoom').value;
     }
 
     function loadState() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('zohar_zahran_shiputz_v5') || localStorage.getItem('zohar_zahran_shiputz_v4') || localStorage.getItem('zohar_zahran_shiputz_v3');
+        const saved = localStorage.getItem(STORAGE_KEY)
+          || localStorage.getItem('zohar_zahran_shiputz_v6')
+          || localStorage.getItem('zohar_zahran_shiputz_v5')
+          || localStorage.getItem('zohar_zahran_shiputz_v4')
+          || localStorage.getItem('zohar_zahran_shiputz_v3');
         if (saved) state = { ...state, ...JSON.parse(saved) };
       } catch (e) {}
       document.getElementById('contractorName').value = state.contractorName || 'זוהר&זהרן / שיפוצים';
@@ -567,8 +556,7 @@
     }
 
     function splitIntoClauses(raw) {
-      return raw.replace(/
-+/g, ' | ').replace(/[.;]+/g, ' | ').replace(/\s+(וגם|ובנוסף|בנוסף)\s+/g, ' | ').split('|').map(s => s.trim()).filter(s => s.length >= 3);
+      return raw.replace(/\n+/g, ' | ').replace(/[.;]+/g, ' | ').replace(/\s+(וגם|ובנוסף|בנוסף)\s+/g, ' | ').split('|').map(s => s.trim()).filter(s => s.length >= 3);
     }
 
     function runSmartPricing() {
@@ -639,6 +627,7 @@
 
     function editItem(i) {
       const it = state.items[i]; editingIndex = i; fillForm(it);
+      document.getElementById('itemCustomRoom').value = it.room || '';
       document.getElementById('addItemBtn').textContent = '💾 שמור עדכון';
       window.scrollTo({ top: 180, behavior: 'smooth' });
     }
@@ -689,8 +678,8 @@
       const vatOn = document.getElementById('vatEnabled').checked;
       const vatRate = parseFloat(document.getElementById('vatRate').value) || 0;
       const sumVat = vatOn ? Math.round(sumSub * (vatRate / 100)) : 0;
-      const rows = state.items.map((it, i) => `<tr><td>${i + 1}</td><td><strong>${isHe ? it.titleHe : (it.titleEn || it.titleHe)}</strong></td><td>${isHe ? it.issueHe : (it.issueEn || it.issueHe)}</td><td>${isHe ? it.solutionHe : (it.solutionEn || it.solutionHe)}</td><td><strong>₪ ${(it.mat + it.lab).toLocaleString()}</strong></td></tr>`).join('');
-      document.getElementById('reportBody').innerHTML = `<div dir="${isHe ? 'rtl' : 'ltr'}"><div class="report-header"><div><h2 style="margin:0;">${state.contractorName || 'זוהר&זהרן'}</h2><p style="margin:4px 0 0; font-size:0.85rem;">${state.quoteDate}</p></div><div>${document.getElementById('appLogoSvg').outerHTML}</div></div><p><strong>${isHe ? 'לכבוד:' : 'Client:'}</strong> ${state.clientName || '-'} | <strong>${isHe ? 'כתובת:' : 'Address:'}</strong> ${state.clientAddress || '-'}</p><table class="report-table"><thead><tr><th>#</th><th>${isHe ? 'סעיף' : 'Item'}</th><th>${isHe ? 'בעיה' : 'Issue'}</th><th>${isHe ? 'פתרון' : 'Solution'}</th><th>${isHe ? 'מחיר' : 'Price'}</th></tr></thead><tbody>${rows || '<tr><td colspan="5">אין סעיפים</td></tr>'}</tbody></table><div class="summary-total"><span>${isHe ? 'סה"כ לתשלום:' : 'Total:'}</span><span>₪ ${(sumSub + sumVat).toLocaleString()}</span></div></div>`;
+      const rows = state.items.map((it, i) => `<tr><td>${i + 1}</td><td><strong>${isHe ? it.titleHe : (it.titleEn || it.titleHe)}</strong><br/><span style="font-size:0.78rem; color:#475569;">${it.room}</span></td><td>${isHe ? it.issueHe : (it.issueEn || it.issueHe)}</td><td>${isHe ? it.solutionHe : (it.solutionEn || it.solutionHe)}</td><td><strong>₪ ${(it.mat + it.lab).toLocaleString()}</strong></td></tr>`).join('');
+      document.getElementById('reportBody').innerHTML = `<div dir="${isHe ? 'rtl' : 'ltr'}"><div class="report-header"><div><h2 style="margin:0;">${state.contractorName || 'זוהר&זהרן'}</h2><p style="margin:4px 0 0; font-size:0.85rem;">${state.quoteDate}</p></div><div>${document.getElementById('appLogoSvg').outerHTML}</div></div><p><strong>${isHe ? 'לכבוד:' : 'Client:'}</strong> ${state.clientName || '-'} | <strong>${isHe ? 'כתובת:' : 'Address:'}</strong> ${state.clientAddress || '-'}</p><table class="report-table"><thead><tr><th>#</th><th>${isHe ? 'סעיף / אזור' : 'Item / Area'}</th><th>${isHe ? 'בעיה' : 'Issue'}</th><th>${isHe ? 'פתרון' : 'Solution'}</th><th>${isHe ? 'מחיר' : 'Price'}</th></tr></thead><tbody>${rows || '<tr><td colspan="5">אין סעיפים</td></tr>'}</tbody></table><div class="summary-total"><span>${isHe ? 'סה"כ לתשלום:' : 'Total:'}</span><span>₪ ${(sumSub + sumVat).toLocaleString()}</span></div></div>`;
     }
 
     function shareWhatsAppPro() {
@@ -698,15 +687,8 @@
       const vatOn = document.getElementById('vatEnabled').checked;
       const vatRate = parseFloat(document.getElementById('vatRate').value) || 0;
       const total = vatOn ? Math.round(sumSub * (1 + vatRate / 100)) : sumSub;
-      const lines = state.items.map((it, i) => `*${i + 1}. ${it.titleHe}* (${it.room}) — ₪${(it.mat + it.lab).toLocaleString()}`).join('
-');
-      const msg = `*הצעת מחיר | ${state.contractorName}*
-לכבוד: ${state.clientName || '-'}
-כתובת: ${state.clientAddress || '-'}
-
-${lines}
-
-*סה"כ לתשלום: ₪${total.toLocaleString()}*`;
+      const lines = state.items.map((it, i) => `*${i + 1}. ${it.titleHe}* (${it.room}) — ₪${(it.mat + it.lab).toLocaleString()}`).join('\n');
+      const msg = `*הצעת מחיר | ${state.contractorName}*\nלכבוד: ${state.clientName || '-'}\nכתובת: ${state.clientAddress || '-'}\n\n${lines}\n\n*סה"כ לתשלום: ₪${total.toLocaleString()}*`;
       window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
     }
 
