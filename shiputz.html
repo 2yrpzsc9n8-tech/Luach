@@ -2,1306 +2,1122 @@
 <html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <!-- Viewport permitting pinch-to-zoom up to 500% on iOS/Android -->
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=5.0" />
-  <title>שפץ חכם / Smart Reno — תמחור שיפוצים ודוחות</title>
-
-  <!-- PWA Meta Tags for Home Screen Installation -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="שפץ חכם" />
-  <meta name="mobile-web-app-capable" content="yes" />
-
-  <!-- Custom Brand Icon SVG (Favicon + iOS Fallback; upgraded to 180x180 PNG dynamically on load) -->
-  <link id="favicon-link" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230f172a'/%3E%3Cpath d='M90 28L32 76h18v66h80V76h18L90 28z' fill='none' stroke='%23f59e0b' stroke-width='10' stroke-linejoin='round'/%3E%3Cpath d='M96 64L74 98h18l-8 28 24-36H90l6-26z' fill='%23f59e0b'/%3E%3C/svg%3E" />
-  <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230f172a'/%3E%3Cpath d='M90 28L32 76h18v66h80V76h18L90 28z' fill='none' stroke='%23f59e0b' stroke-width='10' stroke-linejoin='round'/%3E%3Cpath d='M96 64L74 98h18l-8 28 24-36H90l6-26z' fill='%23f59e0b'/%3E%3C/svg%3E" />
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Google Fonts: Heebo (Hebrew) & Inter (English) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-
+  <meta name="apple-mobile-web-app-title" content="זוהר&זהרן" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
+  <title>שפץ חכם | זוהר&זהרן - Zohar & Zahran</title>
   <style>
-    * {
-      box-sizing: border-box;
-      font-family: 'Heebo', 'Inter', sans-serif;
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --navy: #0f172a;
+      --navy-2: #1e293b;
+      --amber: #f59e0b;
+      --amber-dark: #d97706;
+      --green: #059669;
+      --red: #dc2626;
+      --blue: #2563eb;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 16px;
     }
-
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      background-color: #f1f5f9;
-      color: #0f172a;
-      -webkit-tap-highlight-color: transparent;
-      overflow-x: hidden;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 96px;
+      line-height: 1.45;
     }
+    .header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.2);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo { width: 42px; height: 42px; flex-shrink: 0; }
+    .brand h1 { margin: 0; font-size: 1.15rem; font-weight: 800; letter-spacing: -0.2px; }
+    .brand h1 span { color: var(--amber); }
+    .brand p { margin: 0; font-size: 0.72rem; color: #cbd5e1; }
+    .header-actions { display: flex; gap: 8px; }
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.08); color: #fff; font-size: 1.1rem;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .container { max-width: 720px; margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      background: var(--card); border-radius: var(--radius); padding: 16px;
+      box-shadow: 0 2px 10px rgba(15,23,42,0.06); border: 1px solid var(--border);
+    }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
+    }
+    .card-title { font-weight: 800; font-size: 1rem; display: flex; align-items: center; gap: 8px; margin: 0; }
+    .btn-link {
+      background: none; border: none; color: var(--blue); font-weight: 600; font-size: 0.85rem; cursor: pointer; padding: 4px 6px;
+    }
+    label { display: block; font-size: 0.82rem; font-weight: 700; color: #334155; margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; padding: 11px 12px; border-radius: 12px; border: 1.5px solid var(--border);
+      font-size: 16px; font-family: inherit; background: #fff; color: var(--text); outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(245,158,11,0.16); }
+    textarea { resize: vertical; min-height: 76px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    .field { margin-bottom: 10px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 16px; border-radius: 12px; border: none; font-size: 0.95rem;
+      font-weight: 700; cursor: pointer; width: 100%; transition: transform 0.08s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-amber { background: var(--amber); color: var(--navy); }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-red { background: #fee2e2; color: var(--red); }
+    .btn-outline { background: #f8fafc; color: var(--text); border: 1.5px solid var(--border); }
+    .btn-purple { background: #4f46e5; color: #fff; }
+    .btn-mic { background: #e11d48; color: #fff; }
+    .btn-mic.recording { animation: pulse 1.2s infinite; background: #be123c; }
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.72; } 100% { opacity: 1; } }
 
-    .font-en {
-      font-family: 'Inter', 'Heebo', sans-serif;
+    .media-preview {
+      margin-top: 8px; border: 2px dashed var(--border); border-radius: 12px; padding: 10px;
+      text-align: center; color: var(--muted); font-size: 0.85rem; min-height: 68px;
+      display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px;
     }
+    .media-preview img { max-width: 100%; max-height: 220px; border-radius: 10px; cursor: zoom-in; }
+    .media-preview video { max-width: 100%; max-height: 240px; border-radius: 10px; }
 
-    /* Recording pulse animation */
-    @keyframes pulse-ring {
-      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
-      70% { transform: scale(1); box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
-      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+      background: #fef3c7; color: #92400e;
     }
-    .recording-pulse {
-      animation: pulse-ring 1.5s infinite;
+    .item-card {
+      border: 1.5px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 10px; background: #f8fafc;
     }
+    .item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+    .item-title { font-weight: 800; font-size: 0.96rem; margin: 0; }
+    .item-meta { font-size: 0.84rem; color: #334155; margin: 4px 0; }
+    .item-prices { font-size: 0.84rem; font-weight: 700; color: var(--navy); margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--border); }
+    .item-actions { display: flex; gap: 8px; margin-top: 8px; }
+    .item-actions .btn { padding: 8px 10px; font-size: 0.84rem; }
 
-    /* Lightbox Zoom Container */
-    #photo-lightbox {
-      touch-action: none;
+    .draft-box {
+      background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 14px; padding: 12px; margin-top: 12px;
     }
-    #lightbox-img {
-      transform-origin: center center;
-      transition: transform 0.1s ease-out;
-      user-select: none;
-      -webkit-user-drag: none;
+    .draft-item {
+      background: #fff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 10px; margin-bottom: 8px;
     }
+    .price-box {
+      background: #fefce8; border: 1.5px solid #fde047; border-radius: 14px; padding: 12px; margin: 12px 0;
+    }
+    .total-pill {
+      background: var(--navy); color: var(--amber); border-radius: 12px; padding: 10px;
+      text-align: center; font-weight: 800; font-size: 1.05rem; display: flex; align-items: center; justify-content: center;
+    }
+    .summary-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 0.95rem; }
+    .summary-total {
+      background: var(--navy); color: #fff; padding: 14px 16px; border-radius: 14px;
+      display: flex; justify-content: space-between; align-items: center; margin-top: 8px;
+      font-size: 1.2rem; font-weight: 800;
+    }
+    .summary-total span:last-child { color: var(--amber); }
 
-    /* Print / PDF Styling */
+    .sticky-footer {
+      position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(8px); padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border); z-index: 35;
+    }
+    .sticky-inner { max-width: 720px; margin: 0 auto; }
+
+    /* Modal / Lightbox / Report */
+    .modal {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.85); z-index: 100;
+      display: none; align-items: center; justify-content: center; padding: 12px; overflow-y: auto;
+    }
+    .modal.open { display: flex; }
+    .modal-content {
+      background: #fff; width: 100%; max-width: 780px; max-height: 92vh; overflow-y: auto;
+      border-radius: 18px; padding: 18px; position: relative;
+    }
+    .report-header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 3px solid var(--navy); padding-bottom: 12px; margin-bottom: 14px;
+    }
+    .report-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.88rem; }
+    .report-table th, .report-table td { border: 1px solid var(--border); padding: 8px; vertical-align: top; }
+    .report-table th { background: var(--navy); color: #fff; text-align: start; }
+    .hidden { display: none !important; }
+    .toast {
+      position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
+      background: var(--navy); color: #fff; padding: 10px 16px; border-radius: 999px;
+      font-size: 0.88rem; font-weight: 700; z-index: 120; display: none; box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    }
+    .toast.show { display: block; }
     @media print {
-      body {
-        background: #ffffff !important;
-        color: #000000 !important;
-        padding-bottom: 0 !important;
-      }
-      .no-print {
-        display: none !important;
-      }
-      #report-modal {
-        position: static !important;
-        inset: auto !important;
-        background: #ffffff !important;
-        padding: 0 !important;
-        overflow: visible !important;
-        display: block !important;
-      }
-      #report-content {
-        box-shadow: none !important;
-        border: none !important;
-        margin: 0 !important;
-        max-width: 100% !important;
-        padding: 10px !important;
-      }
-      .report-item-card {
-        break-inside: avoid;
-        page-break-inside: avoid;
-      }
-      .print-video-note {
-        display: block !important;
-      }
-      video {
-        display: none !important;
-      }
+      body > *:not(#reportModal) { display: none !important; }
+      #reportModal { position: static; background: #fff; padding: 0; display: block !important; }
+      .modal-content { max-height: none; box-shadow: none; padding: 0; border-radius: 0; }
+      .no-print { display: none !important; }
     }
   </style>
 </head>
-<body class="min-h-screen pb-28">
+<body>
 
-  <!-- Toast Notification Container (Replaces alert/confirm) -->
-  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 w-[92%] max-w-md pointer-events-none no-print"></div>
-
-  <!-- Top App Bar -->
-  <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-lg no-print">
-    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <!-- Custom Brand Logo SVG (House + Electric Spark / Renovation Motif) -->
-        <div class="w-11 h-11 rounded-2xl bg-slate-800 border border-amber-500/40 flex items-center justify-center shadow-md shrink-0 overflow-hidden">
-          <svg id="brand-logo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" class="w-9 h-9">
-            <rect width="180" height="180" rx="38" fill="#0f172a"/>
-            <!-- Geometric Roof & House Frame -->
-            <path d="M90 26L30 76h19v68h82V76h19L90 26z" fill="none" stroke="#f59e0b" stroke-width="10" stroke-linejoin="round"/>
-            <!-- Subtle Inner Blueprint Line -->
-            <path d="M58 144V86h64v58" fill="none" stroke="#ffffff" stroke-opacity="0.2" stroke-width="4"/>
-            <!-- Electric Spark / Energy Bolt -->
-            <path d="M98 58L70 100h22l-10 32 30-44H90l8-30z" fill="#f59e0b" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <div>
-          <h1 class="text-lg font-extrabold leading-tight tracking-tight">שפץ חכם <span class="text-amber-400 text-xs font-bold">זוהר&amp;זהרן</span></h1>
-          <p class="text-[11px] text-slate-300 font-medium">צילום, וידאו, תמחור קולי ודוח עברית/אנגלית</p>
-        </div>
+  <!-- Header -->
+  <header class="header">
+    <div class="brand">
+      <svg id="appLogoSvg" class="brand-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <rect width="100" height="100" rx="22" fill="#0f172a"/>
+        <path d="M50 18L18 46H27V80H73V46H82L50 18Z" fill="none" stroke="#f59e0b" stroke-width="6" stroke-linejoin="round"/>
+        <path d="M53 38L41 56H51L47 71L59 53H49L53 38Z" fill="#f59e0b"/>
+      </svg>
+      <div>
+        <h1>שפץ חכם <span>זוהר&amp;זהרן</span></h1>
+        <p>צילום, וידאו, תמחור קולי ופיצול סעיפים חכם</p>
       </div>
-
-      <div class="flex items-center gap-2">
-        <button id="btn-install-hint" type="button" title="התקנה למסך הבית" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition active:scale-95">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>
-          </svg>
-        </button>
-        <button id="btn-reset-project" type="button" title="פרויקט חדש" class="p-2 rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white transition active:scale-95">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
-          </svg>
-        </button>
-      </div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" title="ייצוא/שמירה" onclick="exportBackup()">⬇</button>
+      <button class="icon-btn" title="נקה הכל" onclick="clearAll()">🗑</button>
     </div>
   </header>
 
-  <!-- Main Workspace -->
-  <main class="max-w-3xl mx-auto px-3 sm:px-4 pt-4 space-y-4 no-print">
-
-    <!-- 1. Project & Client Details -->
-    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-      <button type="button" id="toggle-project-details" class="w-full px-4 py-3 flex items-center justify-between bg-slate-50 border-b border-slate-200 text-right">
-        <div class="flex items-center gap-2">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
-            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-          </svg>
-          <span class="font-bold text-slate-800 text-sm sm:text-base">פרטי עסק ולקוח</span>
+  <main class="container">
+    <!-- Client & Contractor Details -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">👷 פרטי עסק ולקוח</h2>
+        <button class="btn-link" onclick="toggleDetails()">הסתר / הצג</button>
+      </div>
+      <div id="detailsBody">
+        <div class="grid-2">
+          <div class="field">
+            <label>שם העסק / קבלן</label>
+            <input id="contractorName" type="text" value="זוהר&זהרן / שיפוצים" oninput="saveState()" />
+          </div>
+          <div class="field">
+            <label>טלפון קבלן</label>
+            <input id="contractorPhone" type="tel" placeholder="050-0000000" oninput="saveState()" />
+          </div>
         </div>
-        <span class="text-slate-500 text-xs font-semibold">הסתר / הצג</span>
+        <div class="grid-2">
+          <div class="field">
+            <label>שם הלקוח</label>
+            <input id="clientName" type="text" placeholder="ישראל ישראלי" oninput="saveState()" />
+          </div>
+          <div class="field">
+            <label>כתובת הנכס</label>
+            <input id="clientAddress" type="text" placeholder="רחוב, עיר, דירה" oninput="saveState()" />
+          </div>
+        </div>
+        <div class="field">
+          <label>תאריך הצעה</label>
+          <input id="quoteDate" type="date" oninput="saveState()" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Add Item Section -->
+    <section class="card">
+      <div class="card-header" style="background: var(--navy); color: #fff; margin: -16px -16px 14px; padding: 12px 16px; border-radius: 16px 16px 0 0;">
+        <h2 class="card-title" style="color: var(--amber);">📷 הוספת סעיף / צילום / וידאו</h2>
+      </div>
+
+      <!-- Photo & Video -->
+      <div class="grid-2" style="margin-bottom: 8px;">
+        <div>
+          <label class="btn btn-amber" style="margin:0;">
+            📸 צלם / בחר תמונה
+            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhoto(event)" />
+          </label>
+        </div>
+        <div>
+          <label class="btn btn-purple" style="margin:0;">
+            🎥 צלם / בחר סרטון
+            <input type="file" accept="video/*" capture="environment" class="hidden" onchange="handleVideo(event)" />
+          </label>
+        </div>
+      </div>
+
+      <div id="photoPreviewBox" class="media-preview hidden"></div>
+      <div id="videoPreviewBox" class="media-preview hidden"></div>
+
+      <!-- Room, Qty, Unit, Finish -->
+      <div class="grid-2" style="margin-top: 12px;">
+        <div class="field">
+          <label>חדר / אזור</label>
+          <select id="itemRoom">
+            <option value="חדר רחצה">חדר רחצה</option>
+            <option value="מטבח">מטבח</option>
+            <option value="סלון">סלון</option>
+            <option value="חדר שינה">חדר שינה</option>
+            <option value="מרפסת">מרפסת</option>
+            <option value="כללי">כללי</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>כמות / מ"ר (אופציונלי)</label>
+          <input id="itemQty" type="number" step="0.5" min="1" value="1" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>יחידה</label>
+          <select id="itemUnit">
+            <option value="קומפלט / יח׳">קומפלט / יח׳</option>
+            <option value='מ"ר'>מ"ר</option>
+            <option value="נקודה">נקודה</option>
+            <option value="מטר רץ">מטר רץ</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>רמת גמר</label>
+          <select id="itemLevel">
+            <option value="1">סטנדרטי (x1.0)</option>
+            <option value="1.25">משודרג (x1.25)</option>
+            <option value="1.5">יוקרה (x1.5)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Voice Recording & Transcription -->
+      <div style="background:#f8fafc; border:1.5px solid var(--border); border-radius:14px; padding:12px; margin-top:6px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong style="font-size:0.88rem;">🎙 הקלטה ותמלול קולי חי (עברית)</strong>
+        </div>
+        <button id="micBtn" type="button" class="btn btn-mic" onclick="toggleVoice()">● דבר עכשיו (הקלט)</button>
+        <div class="field" style="margin-top:10px; margin-bottom:6px;">
+          <textarea id="voiceText" placeholder="לדוגמה: יש קילופים בצבע וצריך לגרד ולתקן וגם האגנית במידות 120x90 סדוקה וצריך להחליף אותה..."></textarea>
+        </div>
+        <!-- Audio container only shown when recording actually succeeds and is playable -->
+        <div id="audioWrap" class="hidden" style="display:flex; align-items:center; gap:8px; margin-top:6px;">
+          <audio id="audioPlayer" controls style="width:100%; height:36px;"></audio>
+          <button type="button" class="btn btn-red" style="width:auto; padding:6px 10px;" onclick="clearAudio()">מחק</button>
+        </div>
+      </div>
+
+      <!-- Smart Pricing & Split Button -->
+      <button type="button" class="btn btn-navy" style="margin-top:12px;" onclick="runSmartPricing()">
+        ✨ תמחור חכם ופיצול לסעיפים (עברית + אנגלית)
       </button>
 
-      <div id="project-details-body" class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">שם העסק / קבלן</label>
-          <input type="text" id="contractor-name" placeholder="זוהר&זהרן / שיפוצים" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:border-amber-500 outline-none text-sm" />
+      <!-- Multi-item Auto-Split Preview -->
+      <div id="splitDraftsBox" class="draft-box hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong id="splitDraftsTitle" style="font-size:0.9rem; color:#1e3a8a;">זוהו מספר סעיפים:</strong>
+          <button type="button" class="btn-link" onclick="hideDrafts()">סגור</button>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">טלפון קבלן</label>
-          <input type="tel" id="contractor-phone" placeholder="050-0000000" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:border-amber-500 outline-none text-sm" />
+        <div id="splitDraftsList"></div>
+        <button type="button" class="btn btn-green" onclick="addAllDrafts()">+ הוסף את כל הסעיפים להצעה</button>
+      </div>
+
+      <!-- Manual / Single Item Editor -->
+      <div style="margin-top:14px;">
+        <div class="field">
+          <label>כותרת הסעיף (עברית)</label>
+          <input id="itemTitleHe" type="text" placeholder="לדוגמה: החלפת אגנית מקלחת (120×90 ס״מ)" />
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">שם הלקוח</label>
-          <input type="text" id="client-name" placeholder="ישראל ישראלי" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:border-amber-500 outline-none text-sm" />
+        <div class="field">
+          <label>תיאור הבעיה (עברית)</label>
+          <textarea id="itemIssueHe" placeholder="תאר את הבעיה או הליקוי..."></textarea>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">כתובת הנכס</label>
-          <input type="text" id="client-address" placeholder="רחוב, עיר, דירה" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:border-amber-500 outline-none text-sm" />
+        <div class="field">
+          <label>הפתרון המומלץ (עברית)</label>
+          <textarea id="itemSolutionHe" placeholder="תאר את העבודה והחומרים..."></textarea>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">תאריך הצעה</label>
-          <input type="date" id="quote-date" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:border-amber-500 outline-none text-sm" />
+
+        <details style="margin:10px 0; background:#eff6ff; padding:10px; border-radius:12px; border:1px solid #bfdbfe;">
+          <summary style="font-weight:700; font-size:0.86rem; color:#1e40af; cursor:pointer;">עריכת תרגום לאנגלית לדוח (אופציונלי — נטען אוטומטית בתמחור חכם)</summary>
+          <div class="field" style="margin-top:8px;">
+            <label>Title (English)</label>
+            <input id="itemTitleEn" dir="ltr" type="text" />
+          </div>
+          <div class="field">
+            <label>Issue (English)</label>
+            <textarea id="itemIssueEn" dir="ltr"></textarea>
+          </div>
+          <div class="field">
+            <label>Recommended Solution (English)</label>
+            <textarea id="itemSolutionEn" dir="ltr"></textarea>
+          </div>
+        </details>
+
+        <div class="price-box">
+          <div class="grid-3">
+            <div class="field" style="margin:0;">
+              <label>חומרים (₪)</label>
+              <input id="itemMat" type="number" min="0" value="0" oninput="updateItemTotal()" />
+            </div>
+            <div class="field" style="margin:0;">
+              <label>עבודה (₪)</label>
+              <input id="itemLab" type="number" min="0" value="0" oninput="updateItemTotal()" />
+            </div>
+            <div class="field" style="margin:0;">
+              <label>סה"כ לסעיף</label>
+              <div id="itemTotalDisplay" class="total-pill">₪ 0</div>
+            </div>
+          </div>
         </div>
+
+        <button id="addItemBtn" type="button" class="btn btn-green" onclick="saveCurrentItem()">+ הוסף סעיף להצעה</button>
       </div>
     </section>
 
-    <!-- 2. Add / Edit Item Form -->
-    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-      <div class="px-4 py-3 bg-gradient-to-l from-slate-900 to-slate-800 text-white flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
-            <circle cx="12" cy="13" r="3"/>
-          </svg>
-          <h2 id="form-title" class="font-bold text-sm sm:text-base">הוספת סעיף / צילום / וידאו</h2>
-        </div>
-        <button type="button" id="btn-cancel-edit" class="hidden text-xs bg-slate-700 hover:bg-slate-600 px-2.5 py-1 rounded-lg font-semibold">ביטול עריכה</button>
+    <!-- Items List -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">סעיפים בהצעה <span id="itemsCount" class="badge">0</span></h2>
       </div>
-
-      <div class="p-4 space-y-4">
-        <!-- Photo & Video Capture Buttons -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <!-- Photo -->
-          <div class="space-y-2">
-            <input type="file" id="camera-input" accept="image/*" capture="environment" class="hidden" />
-            <input type="file" id="gallery-input" accept="image/*" class="hidden" />
-            <div class="flex gap-2">
-              <button type="button" onclick="document.getElementById('camera-input').click()" class="flex-1 flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 active:scale-[0.98] text-slate-900 font-extrabold py-2.5 px-3 rounded-xl shadow-sm transition text-sm">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-                צלם תמונה
-              </button>
-              <button type="button" onclick="document.getElementById('gallery-input').click()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2.5 px-3 rounded-xl border border-slate-300 text-xs" title="גלריה">
-                גלריה
-              </button>
-            </div>
-            <div id="image-preview-wrapper" class="relative h-24 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 flex items-center justify-center overflow-hidden">
-              <span id="image-placeholder-text" class="text-[11px] text-slate-400 font-medium text-center px-2">אין תמונה</span>
-              <img id="image-preview" src="" alt="תצוגה מקדימה" class="hidden w-full h-full object-cover cursor-zoom-in" onclick="openLightbox(this.src)" />
-              <button type="button" id="btn-remove-image" class="hidden absolute top-1 left-1 bg-slate-900/75 hover:bg-rose-600 text-white w-6 h-6 rounded-full text-xs flex items-center justify-center">✕</button>
-            </div>
-          </div>
-
-          <!-- Video -->
-          <div class="space-y-2">
-            <input type="file" id="video-input" accept="video/*" capture="environment" class="hidden" />
-            <input type="file" id="video-gallery-input" accept="video/*" class="hidden" />
-            <div class="flex gap-2">
-              <button type="button" onclick="document.getElementById('video-input').click()" class="flex-1 flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white font-extrabold py-2.5 px-3 rounded-xl shadow-sm transition text-sm">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
-                צלם סרטון והסבר
-              </button>
-              <button type="button" onclick="document.getElementById('video-gallery-input').click()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2.5 px-3 rounded-xl border border-slate-300 text-xs" title="העלה וידאו">
-                קובץ
-              </button>
-            </div>
-            <div id="video-preview-wrapper" class="relative h-24 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 flex items-center justify-center overflow-hidden">
-              <span id="video-placeholder-text" class="text-[11px] text-slate-400 font-medium text-center px-2">אין סרטון וידאו</span>
-              <video id="video-preview" controls playsinline class="hidden w-full h-full object-cover bg-black"></video>
-              <button type="button" id="btn-remove-video" class="hidden absolute top-1 left-1 bg-slate-900/75 hover:bg-rose-600 text-white w-6 h-6 rounded-full text-xs flex items-center justify-center z-10">✕</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Room, Qty, Finish Level -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">חדר / אזור</label>
-            <select id="item-room" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium outline-none">
-              <option value="סלון">סלון</option>
-              <option value="מטבח">מטבח</option>
-              <option value="חדר רחצה">חדר רחצה</option>
-              <option value="חדר שינה">חדר שינה</option>
-              <option value="מרפסת">מרפסת</option>
-              <option value="חוץ/כללי">חוץ/כללי</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">כמות / מ״ר</label>
-            <input type="number" id="item-qty" min="1" step="0.5" value="1" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">יחידה</label>
-            <select id="item-unit" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium outline-none">
-              <option value="קומפלט">קומפלט</option>
-              <option value="מ״ר">מ״ר</option>
-              <option value="מטר אורך">מטר אורך</option>
-              <option value="נקודה">נקודה</option>
-              <option value="שעות עבודה">שעות עבודה</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">רמת גמר</label>
-            <select id="item-finish" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium outline-none">
-              <option value="בסיסי">בסיסי (x0.85)</option>
-              <option value="סטנדרטי" selected>סטנדרטי (x1.0)</option>
-              <option value="פרמיום">פרמיום (x1.35)</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Voice Explanation & Dictation -->
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5">
-          <div class="flex items-center justify-between flex-wrap gap-2">
-            <label class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-rose-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
-              הקלטה ותמלול קולי חי (עברית)
-            </label>
-            <button type="button" id="btn-voice-toggle" class="flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-sm transition active:scale-95">
-              <span id="voice-dot" class="w-2 h-2 rounded-full bg-white"></span>
-              <span id="voice-btn-text">דבר עכשיו (הקלט)</span>
-            </button>
-          </div>
-
-          <p id="voice-status" class="text-[11px] text-rose-600 font-semibold hidden">מקשיב ומקליט שמע... תאר את הבעיה, הגודל והחומרים.</p>
-
-          <textarea id="item-voice-notes" rows="2" placeholder="לדוגמה: רטיבות ועובש בתקרה של חדר רחצה 10 מטר, צריך לגרד שפכטל וצבע נגד עובש..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:border-amber-500 outline-none text-sm resize-none"></textarea>
-
-          <!-- Audio Playback -->
-          <div id="audio-playback-wrapper" class="hidden pt-1 flex items-center gap-2">
-            <audio id="audio-playback" controls class="w-full h-9"></audio>
-            <button type="button" id="btn-clear-audio" class="text-xs text-rose-600 font-bold px-2 py-1 rounded-lg hover:bg-rose-50 shrink-0">מחק</button>
-          </div>
-
-          <!-- Smart Pricing Button -->
-          <button type="button" id="btn-smart-estimate" class="w-full flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-amber-400 font-extrabold py-2.5 px-4 rounded-xl shadow-sm transition text-sm">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
-            תמחר חכם (מילוי אוטומטי בעברית ובאנגלית)
-          </button>
-        </div>
-
-        <!-- Structured Item Details (Hebrew + Optional English) -->
-        <div class="space-y-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">כותרת הסעיף (עברית)</label>
-            <input type="text" id="item-title" placeholder="טיפול ברטיבות וצביעת תקרה" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:border-amber-500 outline-none text-sm font-semibold" />
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">תיאור הבעיה (עברית)</label>
-              <textarea id="item-problem" rows="2" placeholder="פירוט המצב הקיים..." class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none text-sm resize-none"></textarea>
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">הפתרון המומלץ (עברית)</label>
-              <textarea id="item-solution" rows="2" placeholder="פירוט העבודה והחומרים..." class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none text-sm resize-none"></textarea>
-            </div>
-          </div>
-
-          <!-- Optional English Overrides (collapsible) -->
-          <details class="bg-blue-50/60 border border-blue-200 rounded-xl p-2.5">
-            <summary class="text-xs font-bold text-blue-800 cursor-pointer select-none">עריכת תרגום לאנגלית לדוח (אופציונלי — נטען אוטומטית בתמחור חכם)</summary>
-            <div class="space-y-2 pt-2.5 font-en" dir="ltr">
-              <input type="text" id="item-title-en" placeholder="Item title in English (optional)" class="w-full px-3 py-2 rounded-lg border border-blue-200 bg-white text-xs font-semibold outline-none" />
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <textarea id="item-problem-en" rows="2" placeholder="Problem description in English..." class="w-full px-3 py-2 rounded-lg border border-blue-200 bg-white text-xs outline-none resize-none"></textarea>
-                <textarea id="item-solution-en" rows="2" placeholder="Proposed solution in English..." class="w-full px-3 py-2 rounded-lg border border-blue-200 bg-white text-xs outline-none resize-none"></textarea>
-              </div>
-            </div>
-          </details>
-
-          <!-- Costs Row -->
-          <div class="grid grid-cols-3 gap-2 sm:gap-3 bg-amber-50/70 border border-amber-200 rounded-xl p-3">
-            <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">חומרים (₪)</label>
-              <input type="number" id="item-materials" min="0" value="0" class="w-full px-2.5 py-2 rounded-lg border border-amber-300 bg-white text-sm font-bold text-slate-900 outline-none" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">עבודה (₪)</label>
-              <input type="number" id="item-labor" min="0" value="0" class="w-full px-2.5 py-2 rounded-lg border border-amber-300 bg-white text-sm font-bold text-slate-900 outline-none" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">סה״כ לסעיף</label>
-              <div id="item-total-preview" class="w-full px-2 py-2 rounded-lg bg-slate-900 text-amber-400 text-sm font-black text-center flex items-center justify-center h-[38px]">0 ₪</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Save Item Button -->
-        <button type="button" id="btn-save-item" class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-extrabold py-3.5 rounded-xl shadow-md transition flex items-center justify-center gap-2 text-base">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-          <span id="save-item-label">הוסף סעיף להצעה</span>
-        </button>
+      <div id="itemsList">
+        <p style="text-align:center; color:var(--muted); font-size:0.9rem;">עדיין לא נוספו סעיפים. צלם תמונה או סרטון והתחל!</p>
       </div>
     </section>
 
-    <!-- 3. Items List -->
-    <section class="space-y-3">
-      <div class="flex items-center justify-between px-1">
-        <h3 class="font-extrabold text-slate-800 text-base flex items-center gap-2">
-          סעיפים בהצעה
-          <span id="items-count-badge" class="bg-slate-200 text-slate-800 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
-        </h3>
+    <!-- Summary -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">סיכום הצעת המחיר</h2>
       </div>
-      <div id="items-list" class="space-y-3"></div>
-    </section>
-
-    <!-- 4. Summary & VAT Card -->
-    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
-      <h3 class="font-extrabold text-slate-800 text-sm border-b border-slate-100 pb-2">סיכום הצעת המחיר</h3>
-      <div class="space-y-2 text-sm">
-        <div class="flex justify-between text-slate-600 font-medium">
-          <span>סה״כ חומרים:</span>
-          <span id="sum-materials">0 ₪</span>
-        </div>
-        <div class="flex justify-between text-slate-600 font-medium">
-          <span>סה״כ עבודה:</span>
-          <span id="sum-labor">0 ₪</span>
-        </div>
-        <div class="flex justify-between text-slate-900 font-bold border-t border-slate-100 pt-2">
-          <span>סה״כ לפני מע״מ:</span>
-          <span id="sum-subtotal">0 ₪</span>
-        </div>
-        <div class="flex items-center justify-between text-slate-700">
-          <label class="flex items-center gap-2 font-medium cursor-pointer">
-            <input type="checkbox" id="vat-toggle" checked class="w-4 h-4 accent-amber-500 rounded" />
-            <span>כולל מע״מ (%)</span>
-            <input type="number" id="vat-rate" min="0" max="30" step="0.5" value="18" class="w-14 px-1.5 py-0.5 rounded-lg border border-slate-300 text-center text-xs font-bold" />
-          </label>
-          <span id="sum-vat" class="font-semibold">0 ₪</span>
-        </div>
-        <div class="flex justify-between items-center bg-slate-900 text-white p-3.5 rounded-xl mt-2">
-          <span class="font-bold text-sm">סה״כ לתשלום:</span>
-          <span id="sum-grand-total" class="text-xl font-black text-amber-400">0 ₪</span>
+      <div class="summary-row"><span>סה"כ חומרים:</span><strong id="sumMat">₪ 0</strong></div>
+      <div class="summary-row"><span>סה"כ עבודה:</span><strong id="sumLab">₪ 0</strong></div>
+      <div class="summary-row"><span>סה"כ לפני מע"מ:</span><strong id="sumSub">₪ 0</strong></div>
+      <div class="summary-row">
+        <label style="display:flex; align-items:center; gap:6px; margin:0; font-size:0.92rem;">
+          <input id="vatEnabled" type="checkbox" checked style="width:18px; height:18px;" onchange="render()" />
+          כולל מע"מ (%)
+        </label>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <input id="vatRate" type="number" value="18" min="0" max="30" style="width:68px; padding:6px 8px; text-align:center;" oninput="render()" />
+          <strong id="sumVat">₪ 0</strong>
         </div>
       </div>
+      <div class="summary-total">
+        <span>סה"כ לתשלום:</span>
+        <span id="sumGrand">₪ 0</span>
+      </div>
     </section>
-
   </main>
 
-  <!-- Sticky Bottom Action Bar -->
-  <div class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 p-3 z-30 shadow-lg no-print">
-    <div class="max-w-3xl mx-auto flex items-center gap-2.5">
-      <div class="hidden sm:flex flex-col leading-tight min-w-[110px]">
-        <span class="text-[11px] text-slate-500 font-semibold">סה״כ לתשלום</span>
-        <span id="footer-total" class="text-base font-black text-slate-900">0 ₪</span>
-      </div>
-      <button type="button" id="btn-open-report" class="flex-1 bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-amber-400 font-extrabold py-3 px-4 rounded-xl shadow flex items-center justify-center gap-2 text-sm sm:text-base">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-        הפק דוח ללקוח (עברית / English)
-      </button>
+  <!-- Sticky Footer -->
+  <div class="sticky-footer">
+    <div class="sticky-inner">
+      <button type="button" class="btn btn-navy" onclick="openReport()">📄 הפק דוח ללקוח (עברית / English)</button>
     </div>
   </div>
 
-  <!-- Photo Lightbox Modal with Pinch-to-Zoom -->
-  <div id="photo-lightbox" class="hidden fixed inset-0 z-[80] bg-black/95 flex flex-col no-print">
-    <div class="flex items-center justify-between p-3 bg-black/60 text-white z-10">
-      <div class="flex items-center gap-2">
-        <button type="button" id="zoom-out" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-lg font-bold">−</button>
-        <span id="zoom-level-text" class="text-xs font-bold min-w-[42px] text-center">100%</span>
-        <button type="button" id="zoom-in" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-lg font-bold">+</button>
-        <button type="button" id="zoom-reset" class="px-2.5 h-9 rounded-full bg-white/15 hover:bg-white/25 text-xs font-bold">איפוס</button>
+  <!-- Report Modal -->
+  <div id="reportModal" class="modal">
+    <div class="modal-content">
+      <div class="no-print" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <button class="btn btn-navy" style="width:auto; flex:1;" onclick="setReportLang('he')">עברית (RTL)</button>
+        <button class="btn btn-outline" style="width:auto; flex:1;" onclick="setReportLang('en')">English (LTR)</button>
+        <button class="btn btn-amber" style="width:auto;" onclick="window.print()">🖨 הדפסה / PDF</button>
+        <button class="btn btn-green" style="width:auto;" onclick="shareWhatsApp()">💬 וואטסאפ</button>
+        <button class="btn btn-red" style="width:auto;" onclick="closeReport()">✕</button>
       </div>
-      <button type="button" onclick="closeLightbox()" class="w-9 h-9 rounded-full bg-rose-600 hover:bg-rose-700 text-white font-bold">✕</button>
-    </div>
-    <div id="lightbox-stage" class="flex-1 flex items-center justify-center overflow-hidden relative">
-      <img id="lightbox-img" src="" alt="זום תמונה" class="max-w-full max-h-full object-contain" />
+      <div id="reportBody"></div>
     </div>
   </div>
 
-  <!-- 5. Bilingual Client Report Modal -->
-  <div id="report-modal" class="hidden fixed inset-0 z-[60] bg-slate-900/80 backdrop-blur-sm overflow-y-auto p-2 sm:p-6">
-    <div class="max-w-3xl mx-auto">
-      <!-- Report Controls -->
-      <div class="bg-slate-800 text-white rounded-t-2xl p-3 flex flex-wrap items-center justify-between gap-2 no-print">
-        <!-- Language Switcher -->
-        <div class="flex items-center bg-slate-900 rounded-xl p-1 border border-slate-700">
-          <button type="button" id="lang-btn-he" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-amber-500 text-slate-900 transition">עברית (RTL)</button>
-          <button type="button" id="lang-btn-en" class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-300 hover:text-white transition font-en">English (LTR)</button>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <button type="button" id="btn-share-whatsapp" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3 py-2 rounded-xl transition">וואטסאפ / Copy</button>
-          <button type="button" id="btn-print-report" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-extrabold text-xs px-3 py-2 rounded-xl transition">PDF / הדפס</button>
-          <button type="button" id="btn-close-report" class="bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs px-3 py-2 rounded-xl">סגור</button>
-        </div>
-      </div>
-
-      <!-- Printable Report Sheet -->
-      <div id="report-content" class="bg-white rounded-b-2xl shadow-2xl p-5 sm:p-8 text-slate-900 space-y-6" dir="rtl">
-        <!-- Rendered dynamically by renderReport() -->
-      </div>
-    </div>
+  <!-- Photo Lightbox -->
+  <div id="lightboxModal" class="modal" onclick="this.classList.remove('open')">
+    <img id="lightboxImg" style="max-width:96%; max-height:92vh; border-radius:12px;" alt="preview" />
   </div>
 
-  <!-- Application Script -->
+  <div id="toast" class="toast"></div>
+
   <script>
-    // ==============================
-    // State & Persistence (localStorage)
-    // ==============================
-    const STORAGE_KEY = 'smart_reno_shiputz_v1';
-
-    let appState = {
-      project: {
-        contractorName: 'זוהר&זהרן / שיפוצים',
-        contractorPhone: '',
-        clientName: '',
-        clientAddress: '',
-        quoteDate: new Date().toISOString().split('T')[0],
-        vatEnabled: true,
-        vatRate: 18
-      },
+    const STORAGE_KEY = 'zohar_zahran_shiputz_v2';
+    let state = {
+      contractorName: 'זוהר&זהרן / שיפוצים',
+      contractorPhone: '',
+      clientName: '',
+      clientAddress: '',
+      quoteDate: new Date().toISOString().slice(0, 10),
+      vatEnabled: true,
+      vatRate: 18,
       items: []
     };
-
-    let reportLang = 'he'; // 'he' | 'en'
-    let currentImageData = '';
-    let currentVideoUrl = '';
+    let currentPhoto = '';
     let currentVideoName = '';
-    let editingItemId = null;
+    let editingIndex = -1;
+    let pendingDrafts = [];
+    let reportLang = 'he';
+    let recognition = null;
+    let isRecording = false;
+    let mediaRecorder = null;
+    let audioChunks = [];
 
-    // Room translations
-    const ROOM_MAP_EN = {
-      'סלון': 'Living Room',
-      'מטבח': 'Kitchen',
-      'חדר רחצה': 'Bathroom',
-      'חדר שינה': 'Bedroom',
-      'מרפסת': 'Balcony',
-      'חוץ/כללי': 'Exterior / General'
-    };
-
-    const UNIT_MAP_EN = {
-      'קומפלט': 'Lump Sum',
-      'מ״ר': 'Sqm',
-      'מטר אורך': 'Linear m',
-      'נקודה': 'Point',
-      'שעות עבודה': 'Hours'
-    };
-
-    const FINISH_MULTIPLIER = {
-      'בסיסי': 0.85,
-      'סטנדרטי': 1.0,
-      'פרמיום': 1.35
-    };
-
-    // Smart Pricing Knowledge Base (Hebrew + English)
-    const PRICING_RULES = [
-      {
-        keywords: ['רטיבות', 'עובש', 'נזילה', 'פטרייה', 'התנפחות'],
-        title: 'טיפול ברטיבות, עובש ושיקום קיר',
-        titleEn: 'Dampness, Mold Treatment & Wall Restoration',
-        problem: 'כתמי רטיבות/עובש וקילוף צבע הנגרמים מלחות או נזילה קודמת.',
-        problemEn: 'Dampness stains, mold, and peeling paint caused by moisture or previous leaks.',
-        solution: 'ייבוש וחיטוי האזור, גירוד טיח פגוע, מריחת חומר איטום נגד עובש, שפכטל וצביעה.',
-        solutionEn: 'Drying and disinfecting the area, scraping damaged plaster, applying anti-mold sealant, skimming, and painting.',
-        unitMat: 45, unitLab: 95, defaultQty: 8, unit: 'מ״ר'
-      },
-      {
-        keywords: ['צבע', 'צביעה', 'סיוד', 'קילוף', 'קילופים', 'קיר', 'תקרה'],
-        title: 'עבודות הכנה וצביעת קירות/תקרה',
-        titleEn: 'Wall/Ceiling Preparation & Painting',
-        problem: 'צבע דהוי, קילופים או סימני בלאי הדורשים חידוש והחלקה.',
-        problemEn: 'Faded paint, peeling areas, or wear marks requiring restoration and smoothing.',
-        solution: 'גירוד אזורים רופפים, תיקוני שפכטל, שיוף, פריימר ו-2 שכבות צבע אקרילי איכותי.',
-        solutionEn: 'Scraping loose paint, spackling, sanding, applying primer, and 2 coats of high-grade acrylic paint.',
-        unitMat: 25, unitLab: 65, defaultQty: 12, unit: 'מ״ר'
-      },
-      {
-        keywords: ['גבס', 'הנמכה', 'נישה', 'סינר'],
-        title: 'עבודות גבס והנמכת תקרה / מחיצה',
-        titleEn: 'Drywall Partition / Dropped Ceiling Works',
-        problem: 'צורך בחלוקת חלל, הסתרת תשתיות או בניית אלמנט מגבס.',
-        problemEn: 'Need to divide space, conceal utilities, or construct a drywall feature.',
-        solution: 'הקמת קונסטרוקציית פח תקנית, חיפוי לוחות גבס, סרטים, שפכטל ב-2 שכבות והכנה לצבע.',
-        solutionEn: 'Installing metal framing, mounting gypsum boards, taping, 2 coats of joint compound, and paint prep.',
-        unitMat: 90, unitLab: 160, defaultQty: 6, unit: 'מ״ר'
-      },
-      {
-        keywords: ['ריצוף', 'אריחים', 'קרמיקה', 'גרניט', 'פורצלן', 'רצפה', 'פנל'],
-        title: 'החלפה / הדבקת ריצוף ואריחים',
-        titleEn: 'Tile Replacement / Flooring Installation',
-        problem: 'אריחים שבורים, רופפים או שחוקים הדורשים חידוש.',
-        problemEn: 'Cracked, loose, or worn tiles requiring replacement or resurfacing.',
-        solution: 'הכנת תשתית, דבק קרמיקה גמיש, יישום אריחים, פילוס ומילוי רובה אקרילית.',
-        solutionEn: 'Surface preparation, flexible adhesive, laying tiles, leveling, and acrylic grouting.',
-        unitMat: 120, unitLab: 180, defaultQty: 10, unit: 'מ״ר'
-      },
-      {
-        keywords: ['אינסטלציה', 'צנרת', 'ברז', 'ניקוז', 'כיור', 'אסלה', 'ביוב'],
-        title: 'עבודות אינסטלציה ותיקון צנרת',
-        titleEn: 'Plumbing & Piping Works',
-        problem: 'תקלה במערכת המים/הניקוז או צורך בהחלפת כלים סניטריים.',
-        problemEn: 'Water/drainage malfunction or replacement of sanitary fixtures.',
-        solution: 'פירוק ציוד ישן, התקנת צנרת/אביזר תקני חדש, איטום חיבורים ובדיקת לחץ.',
-        solutionEn: 'Dismantling old fittings, installing new standard piping/fixtures, sealing joints, and pressure testing.',
-        unitMat: 280, unitLab: 450, defaultQty: 1, unit: 'קומפלט'
-      },
-      {
-        keywords: ['חשמל', 'שקע', 'מפסק', 'תאורה', 'גוף תאורה', 'נקודת חשמל', 'לוח'],
-        title: 'עבודות חשמל והתקנת נקודות/תאורה',
-        titleEn: 'Electrical Points & Lighting Installation',
-        problem: 'צורך בהוספה, החלפה או תיקון של נקודות חשמל או גופי תאורה.',
-        problemEn: 'Need to add, replace, or repair electrical outlets, switches, or light fixtures.',
-        solution: 'חציבה/השחלת חוטים תקניים, התקנת קופסה ואביזר קצה, בדיקת הארקה והפעלה בטיחותית.',
-        solutionEn: 'Running standard wiring, installing boxes and fixtures, grounding check, and safety testing.',
-        unitMat: 95, unitLab: 220, defaultQty: 2, unit: 'נקודה'
-      }
-    ];
-
-    // ==============================
-    // UI Helpers
-    // ==============================
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container');
-      const colors = {
-        info: 'bg-slate-900 text-white border-slate-700',
-        success: 'bg-emerald-600 text-white border-emerald-500',
-        warn: 'bg-amber-500 text-slate-900 border-amber-400'
-      };
-      const el = document.createElement('div');
-      el.className = `px-4 py-3 rounded-xl shadow-xl border text-sm font-bold text-center transition-all duration-300 pointer-events-auto ${colors[type] || colors.info}`;
-      el.textContent = message;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        setTimeout(() => el.remove(), 300);
-      }, 3000);
+    // Generate iOS apple-touch-icon PNG from inline SVG
+    function generateAppleIcon() {
+      try {
+        const svg = document.getElementById('appLogoSvg');
+        const svgData = new XMLSerializer().serializeToString(svg);
+        const canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 180;
+        const ctx = canvas.getContext('2d');
+        const img = new Image();
+        img.onload = function() {
+          ctx.drawImage(img, 0, 0, 180, 180);
+          document.getElementById('apple-touch-icon').href = canvas.toDataURL('image/png');
+        };
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgData);
+      } catch (e) {}
     }
 
-    function formatNIS(num) {
-      return `${Math.round(Number(num) || 0).toLocaleString('he-IL')} ₪`;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2600);
     }
 
     function loadState() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (parsed && parsed.project && Array.isArray(parsed.items)) {
-            appState = parsed;
-          }
-        }
+        if (saved) state = { ...state, ...JSON.parse(saved) };
       } catch (e) {}
-
-      document.getElementById('contractor-name').value = appState.project.contractorName || 'זוהר&זהרן / שיפוצים';
-      document.getElementById('contractor-phone').value = appState.project.contractorPhone || '';
-      document.getElementById('client-name').value = appState.project.clientName || '';
-      document.getElementById('client-address').value = appState.project.clientAddress || '';
-      document.getElementById('quote-date').value = appState.project.quoteDate || new Date().toISOString().split('T')[0];
-      document.getElementById('vat-toggle').checked = appState.project.vatEnabled !== false;
-      document.getElementById('vat-rate').value = appState.project.vatRate ?? 18;
+      document.getElementById('contractorName').value = state.contractorName || 'זוהר&זהרן / שיפוצים';
+      document.getElementById('contractorPhone').value = state.contractorPhone || '';
+      document.getElementById('clientName').value = state.clientName || '';
+      document.getElementById('clientAddress').value = state.clientAddress || '';
+      document.getElementById('quoteDate').value = state.quoteDate || new Date().toISOString().slice(0, 10);
+      document.getElementById('vatEnabled').checked = state.vatEnabled !== false;
+      document.getElementById('vatRate').value = state.vatRate ?? 18;
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-      } catch (e) {
-        showToast('זיכרון המכשיר כמעט מלא', 'warn');
-      }
+      state.contractorName = document.getElementById('contractorName').value;
+      state.contractorPhone = document.getElementById('contractorPhone').value;
+      state.clientName = document.getElementById('clientName').value;
+      state.clientAddress = document.getElementById('clientAddress').value;
+      state.quoteDate = document.getElementById('quoteDate').value;
+      state.vatEnabled = document.getElementById('vatEnabled').checked;
+      state.vatRate = parseFloat(document.getElementById('vatRate').value) || 0;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
-    function bindProjectInputs() {
-      const mapping = {
-        'contractor-name': 'contractorName',
-        'contractor-phone': 'contractorPhone',
-        'client-name': 'clientName',
-        'client-address': 'clientAddress',
-        'quote-date': 'quoteDate'
-      };
-      Object.entries(mapping).forEach(([id, key]) => {
-        document.getElementById(id).addEventListener('input', (e) => {
-          appState.project[key] = e.target.value;
-          saveState();
-        });
-      });
-
-      document.getElementById('vat-toggle').addEventListener('change', (e) => {
-        appState.project.vatEnabled = e.target.checked;
-        saveState();
-        updateTotals();
-      });
-
-      document.getElementById('vat-rate').addEventListener('input', (e) => {
-        appState.project.vatRate = Math.max(0, Number(e.target.value) || 0);
-        saveState();
-        updateTotals();
-      });
-
-      document.getElementById('toggle-project-details').addEventListener('click', () => {
-        document.getElementById('project-details-body').classList.toggle('hidden');
-      });
+    function toggleDetails() {
+      document.getElementById('detailsBody').classList.toggle('hidden');
     }
 
-    // ==============================
-    // Photo & Video Handling
-    // ==============================
-    function handleImageFile(file) {
+    function handlePhoto(e) {
+      const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const MAX_DIM = 1024;
-          let w = img.width, h = img.height;
-          if (w > MAX_DIM || h > MAX_DIM) {
-            if (w > h) { h = Math.round((h * MAX_DIM) / w); w = MAX_DIM; }
-            else { w = Math.round((w * MAX_DIM) / h); h = MAX_DIM; }
-          }
-          canvas.width = w; canvas.height = h;
-          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          currentImageData = canvas.toDataURL('image/jpeg', 0.78);
-          updateMediaPreviews();
-          showToast('תמונה צורפה!', 'success');
-        };
-        img.src = e.target.result;
+      reader.onload = () => {
+        currentPhoto = reader.result;
+        const box = document.getElementById('photoPreviewBox');
+        box.classList.remove('hidden');
+        box.innerHTML = `<img src="${currentPhoto}" onclick="openLightbox('${currentPhoto}')" /><button type="button" class="btn btn-red" style="width:auto; padding:4px 10px;" onclick="clearPhoto()">הסר תמונה</button>`;
       };
       reader.readAsDataURL(file);
     }
 
-    function handleVideoFile(file) {
+    function clearPhoto() {
+      currentPhoto = '';
+      const box = document.getElementById('photoPreviewBox');
+      box.innerHTML = '';
+      box.classList.add('hidden');
+    }
+
+    function handleVideo(e) {
+      const file = e.target.files[0];
       if (!file) return;
-      if (currentVideoUrl) URL.revokeObjectURL(currentVideoUrl);
-      currentVideoUrl = URL.createObjectURL(file);
-      currentVideoName = file.name || 'video_clip.mp4';
-      updateMediaPreviews();
-      showToast('סרטון צורף לתצוגה!', 'success');
+      currentVideoName = file.name;
+      const url = URL.createObjectURL(file);
+      const box = document.getElementById('videoPreviewBox');
+      box.classList.remove('hidden');
+      box.innerHTML = `<video src="${url}" controls playsinline></video><button type="button" class="btn btn-red" style="width:auto; padding:4px 10px;" onclick="clearVideo()">הסר סרטון</button>`;
     }
 
-    function updateMediaPreviews() {
-      const imgEl = document.getElementById('image-preview');
-      const imgPh = document.getElementById('image-placeholder-text');
-      const imgRm = document.getElementById('btn-remove-image');
-      if (currentImageData) {
-        imgEl.src = currentImageData;
-        imgEl.classList.remove('hidden'); imgPh.classList.add('hidden'); imgRm.classList.remove('hidden');
-      } else {
-        imgEl.src = '';
-        imgEl.classList.add('hidden'); imgPh.classList.remove('hidden'); imgRm.classList.add('hidden');
-      }
-
-      const vidEl = document.getElementById('video-preview');
-      const vidPh = document.getElementById('video-placeholder-text');
-      const vidRm = document.getElementById('btn-remove-video');
-      if (currentVideoUrl) {
-        vidEl.src = currentVideoUrl;
-        vidEl.classList.remove('hidden'); vidPh.classList.add('hidden'); vidRm.classList.remove('hidden');
-      } else {
-        vidEl.src = '';
-        vidEl.classList.add('hidden'); vidPh.classList.remove('hidden'); vidRm.classList.add('hidden');
-      }
+    function clearVideo() {
+      currentVideoName = '';
+      const box = document.getElementById('videoPreviewBox');
+      box.innerHTML = '';
+      box.classList.add('hidden');
     }
 
-    document.getElementById('camera-input').addEventListener('change', e => handleImageFile(e.target.files[0]));
-    document.getElementById('gallery-input').addEventListener('change', e => handleImageFile(e.target.files[0]));
-    document.getElementById('btn-remove-image').addEventListener('click', () => {
-      currentImageData = '';
-      document.getElementById('camera-input').value = '';
-      document.getElementById('gallery-input').value = '';
-      updateMediaPreviews();
-    });
-
-    document.getElementById('video-input').addEventListener('change', e => handleVideoFile(e.target.files[0]));
-    document.getElementById('video-gallery-input').addEventListener('change', e => handleVideoFile(e.target.files[0]));
-    document.getElementById('btn-remove-video').addEventListener('click', () => {
-      if (currentVideoUrl) URL.revokeObjectURL(currentVideoUrl);
-      currentVideoUrl = ''; currentVideoName = '';
-      document.getElementById('video-input').value = '';
-      document.getElementById('video-gallery-input').value = '';
-      updateMediaPreviews();
-    });
-
-    // ==============================
-    // Lightbox Pinch-to-Zoom
-    // ==============================
-    let lbScale = 1, lbX = 0, lbY = 0, isDragging = false, startX = 0, startY = 0, initialPinchDist = null, initialPinchScale = 1;
-    function applyLightbox() {
-      document.getElementById('lightbox-img').style.transform = `translate(${lbX}px, ${lbY}px) scale(${lbScale})`;
-      document.getElementById('zoom-level-text').textContent = `${Math.round(lbScale * 100)}%`;
-    }
     function openLightbox(src) {
-      if (!src) return;
-      document.getElementById('lightbox-img').src = src;
-      lbScale = 1; lbX = 0; lbY = 0; applyLightbox();
-      document.getElementById('photo-lightbox').classList.remove('hidden');
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightboxModal').classList.add('open');
     }
-    function closeLightbox() { document.getElementById('photo-lightbox').classList.add('hidden'); }
-    document.getElementById('zoom-in').addEventListener('click', () => { lbScale = Math.min(5, lbScale + 0.5); applyLightbox(); });
-    document.getElementById('zoom-out').addEventListener('click', () => { lbScale = Math.max(1, lbScale - 0.5); if (lbScale === 1) { lbX = 0; lbY = 0; } applyLightbox(); });
-    document.getElementById('zoom-reset').addEventListener('click', () => { lbScale = 1; lbX = 0; lbY = 0; applyLightbox(); });
 
-    const stage = document.getElementById('lightbox-stage');
-    stage.addEventListener('touchstart', e => {
-      if (e.touches.length === 2) {
-        initialPinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-        initialPinchScale = lbScale;
-      } else if (e.touches.length === 1 && lbScale > 1) {
-        isDragging = true; startX = e.touches[0].clientX - lbX; startY = e.touches[0].clientY - lbY;
+    function clearAudio() {
+      const wrap = document.getElementById('audioWrap');
+      const player = document.getElementById('audioPlayer');
+      player.pause();
+      player.removeAttribute('src');
+      player.load();
+      wrap.classList.add('hidden');
+    }
+
+    function toggleVoice() {
+      const btn = document.getElementById('micBtn');
+      if (isRecording) {
+        stopVoice();
+        return;
       }
-    }, { passive: false });
-    stage.addEventListener('touchmove', e => {
-      if (e.touches.length === 2 && initialPinchDist) {
-        e.preventDefault();
-        const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-        lbScale = Math.min(5, Math.max(1, initialPinchScale * (dist / initialPinchDist)));
-        if (lbScale === 1) { lbX = 0; lbY = 0; }
-        applyLightbox();
-      } else if (e.touches.length === 1 && isDragging && lbScale > 1) {
-        e.preventDefault();
-        lbX = e.touches[0].clientX - startX; lbY = e.touches[0].clientY - startY;
-        applyLightbox();
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showToast('הדפדפן לא תומך בתמלול קולי חי');
+        return;
       }
-    }, { passive: false });
-    stage.addEventListener('touchend', () => { initialPinchDist = null; isDragging = false; });
+      isRecording = true;
+      btn.classList.add('recording');
+      btn.textContent = '⏹ עצור הקלטה';
 
-    let lastTap = 0;
-    stage.addEventListener('click', () => {
-      const now = Date.now();
-      if (now - lastTap < 300) {
-        lbScale = lbScale > 1 ? 1 : 2.5;
-        if (lbScale === 1) { lbX = 0; lbY = 0; }
-        applyLightbox();
-      }
-      lastTap = now;
-    });
-
-    // ==============================
-    // Voice Dictation + Audio Recording
-    // ==============================
-    let isRecording = false, recognition = null, mediaRecorder = null, audioChunks = [];
-    function initVoice() {
-      const btn = document.getElementById('btn-voice-toggle');
-      const btnText = document.getElementById('voice-btn-text');
-      const status = document.getElementById('voice-status');
-      const notesEl = document.getElementById('item-voice-notes');
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-      btn.addEventListener('click', async () => {
-        if (!isRecording) {
-          isRecording = true;
-          btn.classList.add('recording-pulse', 'bg-rose-700');
-          btnText.textContent = 'עצור הקלטה';
-          status.classList.remove('hidden');
-
-          if (SpeechRecognition) {
-            try {
-              recognition = new SpeechRecognition();
-              recognition.lang = 'he-IL';
-              recognition.continuous = true;
-              recognition.interimResults = true;
-              const baseText = notesEl.value ? notesEl.value + ' ' : '';
-              recognition.onresult = (event) => {
-                let finalT = '', interimT = '';
-                for (let i = 0; i < event.results.length; i++) {
-                  if (event.results[i].isFinal) finalT += event.results[i][0].transcript + ' ';
-                  else interimT += event.results[i][0].transcript;
-                }
-                notesEl.value = (baseText + finalT + interimT).trim();
-              };
-              recognition.start();
-            } catch (e) {}
+      // Start Speech Recognition
+      recognition = new SR();
+      recognition.lang = 'he-IL';
+      recognition.continuous = true;
+      recognition.interimResults = false;
+      recognition.onresult = (event) => {
+        const ta = document.getElementById('voiceText');
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) {
+            ta.value = (ta.value ? ta.value.trim() + ' ' : '') + event.results[i][0].transcript.trim();
           }
+        }
+      };
+      recognition.onerror = () => {};
+      recognition.onend = () => {
+        if (isRecording) {
+          try { recognition.start(); } catch (e) {}
+        }
+      };
+      try { recognition.start(); } catch (e) {}
 
-          if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-            try {
-              const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-              mediaRecorder = new MediaRecorder(stream);
-              audioChunks = [];
-              mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
-              mediaRecorder.onstop = () => {
-                const url = URL.createObjectURL(new Blob(audioChunks, { type: 'audio/webm' }));
-                document.getElementById('audio-playback').src = url;
-                document.getElementById('audio-playback-wrapper').classList.remove('hidden');
-                stream.getTracks().forEach(t => t.stop());
-              };
-              mediaRecorder.start();
-            } catch (e) {}
-          }
-        } else {
-          isRecording = false;
-          btn.classList.remove('recording-pulse', 'bg-rose-700');
-          btnText.textContent = 'דבר עכשיו (הקלט)';
-          status.classList.add('hidden');
-          if (recognition) try { recognition.stop(); } catch (e) {}
-          if (mediaRecorder && mediaRecorder.state !== 'inactive') try { mediaRecorder.stop(); } catch (e) {}
+      // Optional Audio Recording with safe iOS handling (never shows broken "שגיאה" bar)
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder) {
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+          audioChunks = [];
+          const opts = MediaRecorder.isTypeSupported('audio/mp4') ? { mimeType: 'audio/mp4' } : {};
+          mediaRecorder = new MediaRecorder(stream, opts);
+          mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
+          mediaRecorder.onstop = () => {
+            stream.getTracks().forEach(t => t.stop());
+            if (!audioChunks.length) return;
+            const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/mp4' });
+            if (blob.size < 800) return;
+            const url = URL.createObjectURL(blob);
+            const player = document.getElementById('audioPlayer');
+            const wrap = document.getElementById('audioWrap');
+            player.onerror = () => { wrap.classList.add('hidden'); };
+            player.src = url;
+            wrap.classList.remove('hidden');
+          };
+          mediaRecorder.start();
+        }).catch(() => {
+          // Silently continue with transcription only
+        });
+      }
+    }
+
+    function stopVoice() {
+      isRecording = false;
+      const btn = document.getElementById('micBtn');
+      btn.classList.remove('recording');
+      btn.textContent = '● דבר עכשיו (הקלט)';
+      if (recognition) {
+        try { recognition.stop(); } catch (e) {}
+        recognition = null;
+      }
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        try { mediaRecorder.stop(); } catch (e) {}
+      }
+    }
+
+    // Extract dimensions like 120x90 or "90 על מטר 20"
+    function extractDimensions(text) {
+      let m = text.match(/(\d{2,3})\s*[xX×*]\s*(\d{2,3})/);
+      if (m) return `${m[1]}×${m[2]} ס"מ`;
+      m = text.match(/(\d{2,3})\s*(?:ס"מ|סמ|סנטימטר|סנטים)?\s*על\s*מטר\s*(\d{1,2})/);
+      if (m) {
+        const second = m[2].length === 1 ? `1${m[2]}0` : `1${m[2]}`;
+        return `${m[1]}×${second} ס"מ`;
+      }
+      return '';
+    }
+
+    // Smart rule matcher for a single clause
+    function analyzeClause(clause, room, level) {
+      const t = clause.toLowerCase();
+      const dim = extractDimensions(clause);
+      const dimSuffix = dim ? ` (${dim})` : '';
+      const dimEn = dim ? ` (${dim.replace('ס"מ', 'cm')})` : '';
+
+      // 1. Shower tray / אגנית (including common speech-to-text typos like עגנית)
+      if (/אגנית|עגנית|תחתית מקלחון|אגן מקלחון/.test(t)) {
+        return {
+          room,
+          titleHe: `החלפת אגנית מקלחת${dimSuffix}`,
+          issueHe: `אגנית סדוקה / בלויה${dimSuffix} הדורשת פירוק והחלפה.`,
+          solutionHe: `פירוק האגנית הישנה, ניקוי והכנת תשתית ואיטום, התקנת אגנית חדשה${dimSuffix}, חיבור ניקוז וגימור סיליקון סניטרי.`,
+          titleEn: `Shower Tray Replacement${dimEn}`,
+          issueEn: `Cracked or worn shower tray${dimEn} requiring removal and replacement.`,
+          solutionEn: `Remove existing tray, prepare and waterproof base, install new${dimEn} shower tray, reconnect drain and seal with silicone.`,
+          mat: Math.round(1150 * level),
+          lab: Math.round(1650 * level)
+        };
+      }
+      // 2. Shower enclosure / מקלחון
+      if (/מקלחון|דלת זכוכית/.test(t)) {
+        return {
+          room,
+          titleHe: `החלפה / התקנת מקלחון${dimSuffix}`,
+          issueHe: `מקלחון ישן, תקול או דולף הדורש חידוש.`,
+          solutionHe: `פירוק המקלחון הקיים, אספקה והתקנת מקלחון זכוכית מחוסמת כולל פרופילים ואיטום סיליקון.`,
+          titleEn: `Shower Enclosure Installation${dimEn}`,
+          issueEn: `Damaged or leaking shower enclosure requiring replacement.`,
+          solutionEn: `Remove old unit, supply and install tempered glass shower enclosure with profiles and silicone sealing.`,
+          mat: Math.round(1800 * level),
+          lab: Math.round(900 * level)
+        };
+      }
+      // 3. Sealing / איטום / סיליקון
+      if (/איטום|סיליקון|רובה/.test(t) && !/אגנית|עגנית/.test(t)) {
+        return {
+          room,
+          titleHe: `איטום וחידוש סיליקון / רובה (${room})`,
+          issueHe: `שחיקת איטום או חדירת רטיבות בפינות ובחיבורים.`,
+          solutionHe: `הסרת איטום ישן, ניקוי וייבוש התפרים, יישום רובה אקרילית/אפוקסית וסיליקון אנטי-עובש.`,
+          titleEn: `Waterproofing & Silicone/Grout Renewal (${room})`,
+          issueEn: `Worn sealant or moisture penetration along edges and joints.`,
+          solutionEn: `Remove old sealant, clean and dry joints, apply fresh grout and anti-mold sanitary silicone.`,
+          mat: Math.round(350 * level),
+          lab: Math.round(750 * level)
+        };
+      }
+      // 4. Paint / Peeling / קילופים / צבע / שפכטל / תקרה
+      if (/קילוף|קילופים|לגרד|צבע|צביע|שפכטל|תקרה|טיח|רטיבות|עובש/.test(t)) {
+        return {
+          room,
+          titleHe: `עבודות הכנה, תיקון קילופים וצביעה (${room})`,
+          issueHe: `קילופי צבע, סדקים או סימני בלאי בקירות ובתקרה.`,
+          solutionHe: `גירוד אזורים רופפים, תיקוני שפכטל וטיח, שיוף, פריימר ו-2 שכבות צבע אקרילי איכותי (עמיד לחות במידת הצורך).`,
+          titleEn: `Surface Prep, Repair & Painting (${room})`,
+          issueEn: `Peeling paint, cracks, or wear on walls and ceiling.`,
+          solutionEn: `Scrape loose areas, patch with filler/plaster, sand smooth, prime, and apply 2 coats of acrylic paint.`,
+          mat: Math.round(550 * level),
+          lab: Math.round(1450 * level)
+        };
+      }
+      // 5. Plumbing / אינסטלציה
+      if (/נזילה|ברז|כיור|אסלה|ניאגרה|סיפון|צנרת|סתימה/.test(t)) {
+        return {
+          room,
+          titleHe: `עבודות אינסטלציה / החלפת אביזר (${room})`,
+          issueHe: `תקלה או בלאי במערכת המים/הניקוז (${clause.slice(0, 50)}).`,
+          solutionHe: `בדיקה, פירוק האביזר/קטע הפגום, החלפה והתקנה תקנית כולל בדיקת אטימות ולחץ.`,
+          titleEn: `Plumbing Repair / Fixture Replacement (${room})`,
+          issueEn: `Leak or worn plumbing fixture in ${room}.`,
+          solutionEn: `Inspect, remove faulty fixture/section, install new component and pressure-test for leaks.`,
+          mat: Math.round(650 * level),
+          lab: Math.round(950 * level)
+        };
+      }
+      // 6. Tiling / ריצוף / קרמיקה
+      if (/ריצוף|קרמיק|אריח|פנל|שבור/.test(t)) {
+        return {
+          room,
+          titleHe: `תיקון / החלפת ריצוף וחיפוי (${room})`,
+          issueHe: `אריחים שבורים, רופפים או בלויים הדורשים חידוש.`,
+          solutionHe: `פירוק אריחים קיימים, הכנת תשתית, הדבקת אריחים חדשים ומילוי רובה.`,
+          titleEn: `Tile Replacement / Repair (${room})`,
+          issueEn: `Cracked, loose, or worn tiles requiring replacement.`,
+          solutionEn: `Remove damaged tiles, level substrate, lay new tiles with adhesive, and grout.`,
+          mat: Math.round(900 * level),
+          lab: Math.round(1400 * level)
+        };
+      }
+      // 7. Electrical / חשמל
+      if (/חשמל|שקע|מפסק|תאור|מנור|נקודת חשמל|לוח/.test(t)) {
+        return {
+          room,
+          titleHe: `עבודת חשמל (${room})`,
+          issueHe: `התאמה או תקלה בנקודת חשמל / תאורה.`,
+          solutionHe: `ביצוע עבודת החשמל על ידי חשמלאי מוסמך בהתאם לתקן, כולל בדיקת תקינות ובטיחות.`,
+          titleEn: `Electrical Work (${room})`,
+          issueEn: `Electrical fault or fixture installation needed.`,
+          solutionEn: `Complete electrical work per code standards and perform safety testing.`,
+          mat: Math.round(280 * level),
+          lab: Math.round(520 * level)
+        };
+      }
+      return null;
+    }
+
+    // Split text into multiple logical clauses
+    function splitIntoClauses(raw) {
+      const cleaned = raw
+        .replace(/
++/g, ' | ')
+        .replace(/[.;]+/g, ' | ')
+        .replace(/\s+(וגם|ובנוסף|בנוסף|וחוץ מזה|כמו כן)\s+/g, ' | ')
+        .replace(/\s+וה(אגנית|עגנית|מקלחון|כיור|אסלה|ברז|תקרה|קיר|ריצוף)\s+/g, ' | ה$1 ');
+      return cleaned.split('|').map(s => s.trim()).filter(s => s.length >= 3);
+    }
+
+    function runSmartPricing() {
+      const text = document.getElementById('voiceText').value.trim();
+      const room = document.getElementById('itemRoom').value;
+      const level = parseFloat(document.getElementById('itemLevel').value) || 1;
+      if (!text) {
+        showToast('הקלט או כתוב תיאור קודם');
+        return;
+      }
+
+      const clauses = splitIntoClauses(text);
+      const found = [];
+      const seenTitles = new Set();
+
+      clauses.forEach(cl => {
+        const res = analyzeClause(cl, room, level);
+        if (res && !seenTitles.has(res.titleHe)) {
+          seenTitles.add(res.titleHe);
+          found.push(res);
         }
       });
 
-      document.getElementById('btn-clear-audio').addEventListener('click', () => {
-        document.getElementById('audio-playback').src = '';
-        document.getElementById('audio-playback-wrapper').classList.add('hidden');
-      });
+      // Fallback: if splitting found nothing, check full text
+      if (found.length === 0) {
+        const fallback = analyzeClause(text, room, level);
+        if (fallback) {
+          found.push(fallback);
+        } else {
+          found.push({
+            room,
+            titleHe: `עבודת שיפוץ כללית (${room})`,
+            issueHe: text,
+            solutionHe: `ביצוע העבודה בהתאם לתיאור בשטח, כולל חומרים וגימור מקצועי.`,
+            titleEn: `General Renovation Work (${room})`,
+            issueEn: text,
+            solutionEn: `Execute required renovation work on site including standard materials and clean finish.`,
+            mat: Math.round(500 * level),
+            lab: Math.round(1200 * level)
+          });
+        }
+      }
+
+      if (found.length === 1) {
+        fillForm(found[0]);
+        hideDrafts();
+        showToast('הסעיף תומחר בהצלחה!');
+      } else {
+        pendingDrafts = found;
+        renderDrafts();
+        fillForm(found[0]);
+        showToast(`זוהו ${found.length} סעיפים נפרדים!`);
+      }
     }
 
-    // ==============================
-    // Smart Pricing Engine
-    // ==============================
-    document.getElementById('btn-smart-estimate').addEventListener('click', () => {
-      const notes = (document.getElementById('item-voice-notes').value || '').trim();
-      const room = document.getElementById('item-room').value;
-      const finish = document.getElementById('item-finish').value;
-      const mult = FINISH_MULTIPLIER[finish] || 1.0;
+    function renderDrafts() {
+      const box = document.getElementById('splitDraftsBox');
+      const list = document.getElementById('splitDraftsList');
+      document.getElementById('splitDraftsTitle').textContent = `זוהו ${pendingDrafts.length} סעיפים נפרדים מהתיאור:`;
+      list.innerHTML = pendingDrafts.map((d, i) => `
+        <div class="draft-item">
+          <div style="font-weight:800; font-size:0.9rem;">${i + 1}. ${d.titleHe}</div>
+          <div style="font-size:0.8rem; color:#475569; margin:3px 0;">${d.solutionHe}</div>
+          <div style="font-size:0.8rem; font-weight:700; color:#0f172a;">חומרים: ₪${d.mat.toLocaleString()} • עבודה: ₪${d.lab.toLocaleString()} • סה"כ: ₪${(d.mat + d.lab).toLocaleString()}</div>
+        </div>
+      `).join('');
+      box.classList.remove('hidden');
+    }
 
-      if (!notes) {
-        showToast('כתוב או הקלט הסבר קצר כדי לתמחר אוטומטית', 'warn');
+    function hideDrafts() {
+      pendingDrafts = [];
+      document.getElementById('splitDraftsBox').classList.add('hidden');
+    }
+
+    function addAllDrafts() {
+      pendingDrafts.forEach((d, idx) => {
+        state.items.push({
+          ...d,
+          photo: idx === 0 ? currentPhoto : '',
+          videoName: idx === 0 ? currentVideoName : ''
+        });
+      });
+      saveState();
+      render();
+      hideDrafts();
+      clearForm();
+      showToast('כל הסעיפים נוספו להצעה!');
+    }
+
+    function fillForm(d) {
+      document.getElementById('itemTitleHe').value = d.titleHe || '';
+      document.getElementById('itemIssueHe').value = d.issueHe || '';
+      document.getElementById('itemSolutionHe').value = d.solutionHe || '';
+      document.getElementById('itemTitleEn').value = d.titleEn || '';
+      document.getElementById('itemIssueEn').value = d.issueEn || '';
+      document.getElementById('itemSolutionEn').value = d.solutionEn || '';
+      document.getElementById('itemMat').value = d.mat ?? 0;
+      document.getElementById('itemLab').value = d.lab ?? 0;
+      updateItemTotal();
+    }
+
+    function clearForm() {
+      document.getElementById('voiceText').value = '';
+      document.getElementById('itemTitleHe').value = '';
+      document.getElementById('itemIssueHe').value = '';
+      document.getElementById('itemSolutionHe').value = '';
+      document.getElementById('itemTitleEn').value = '';
+      document.getElementById('itemIssueEn').value = '';
+      document.getElementById('itemSolutionEn').value = '';
+      document.getElementById('itemMat').value = 0;
+      document.getElementById('itemLab').value = 0;
+      clearPhoto();
+      clearVideo();
+      clearAudio();
+      editingIndex = -1;
+      document.getElementById('addItemBtn').textContent = '+ הוסף סעיף להצעה';
+      updateItemTotal();
+    }
+
+    function updateItemTotal() {
+      const m = parseFloat(document.getElementById('itemMat').value) || 0;
+      const l = parseFloat(document.getElementById('itemLab').value) || 0;
+      document.getElementById('itemTotalDisplay').textContent = `₪ ${(m + l).toLocaleString()}`;
+    }
+
+    function saveCurrentItem() {
+      const titleHe = document.getElementById('itemTitleHe').value.trim();
+      if (!titleHe) {
+        showToast('הזן כותרת לסעיף או לחץ תמחור חכם');
         return;
       }
-
-      let detectedQty = Number(document.getElementById('item-qty').value) || 0;
-      const matchNum = notes.match(/(\d+(?:\.\d+)?)/);
-      if (detectedQty <= 1 && matchNum && Number(matchNum[1]) > 0) {
-        detectedQty = Number(matchNum[1]);
-      }
-
-      const matched = PRICING_RULES.filter(r => r.keywords.some(k => notes.includes(k)));
-      const primary = matched[0];
-
-      if (!primary) {
-        const q = detectedQty || 1;
-        document.getElementById('item-title').value = `עבודות שיפוץ ותיקון (${room})`;
-        document.getElementById('item-title-en').value = `Renovation & Repair Works (${ROOM_MAP_EN[room] || room})`;
-        document.getElementById('item-problem').value = notes;
-        document.getElementById('item-problem-en').value = notes;
-        document.getElementById('item-solution').value = 'בדיקת שטח, הכנת תשתית וביצוע העבודה כולל חומרים תקניים.';
-        document.getElementById('item-solution-en').value = 'Site inspection, surface preparation, and execution using standard materials.';
-        document.getElementById('item-materials').value = Math.round(250 * q * mult);
-        document.getElementById('item-labor').value = Math.round(550 * q * mult);
-        updateItemTotalPreview();
-        showToast('הופקה הערכה כללית (בעברית ובאנגלית)', 'info');
-        return;
-      }
-
-      const q = detectedQty || primary.defaultQty;
-      let mat = 0, lab = 0;
-      matched.forEach(r => {
-        const factor = r === primary ? q : Math.max(1, Math.round(q * 0.5));
-        mat += r.unitMat * factor * mult;
-        lab += r.unitLab * factor * mult;
-      });
-
-      document.getElementById('item-qty').value = q;
-      document.getElementById('item-unit').value = primary.unit;
-      document.getElementById('item-title').value = `${primary.title} (${room})`;
-      document.getElementById('item-title-en').value = `${primary.titleEn} (${ROOM_MAP_EN[room] || room})`;
-      document.getElementById('item-problem').value = primary.problem;
-      document.getElementById('item-problem-en').value = primary.problemEn;
-      document.getElementById('item-solution').value = primary.solution;
-      document.getElementById('item-solution-en').value = primary.solutionEn;
-      document.getElementById('item-materials').value = Math.round(mat);
-      document.getElementById('item-labor').value = Math.round(lab);
-      updateItemTotalPreview();
-      showToast('התמחור החכם והתרגום מולאו!', 'success');
-    });
-
-    function updateItemTotalPreview() {
-      const m = Number(document.getElementById('item-materials').value) || 0;
-      const l = Number(document.getElementById('item-labor').value) || 0;
-      document.getElementById('item-total-preview').textContent = formatNIS(m + l);
-    }
-    document.getElementById('item-materials').addEventListener('input', updateItemTotalPreview);
-    document.getElementById('item-labor').addEventListener('input', updateItemTotalPreview);
-
-    // ==============================
-    // Items CRUD
-    // ==============================
-    function resetItemForm() {
-      editingItemId = null;
-      currentImageData = '';
-      currentVideoUrl = '';
-      currentVideoName = '';
-      ['item-title','item-problem','item-solution','item-title-en','item-problem-en','item-solution-en','item-voice-notes'].forEach(id => {
-        document.getElementById(id).value = '';
-      });
-      document.getElementById('item-materials').value = '0';
-      document.getElementById('item-labor').value = '0';
-      document.getElementById('item-qty').value = '1';
-      document.getElementById('audio-playback-wrapper').classList.add('hidden');
-      document.getElementById('form-title').textContent = 'הוספת סעיף / צילום / וידאו';
-      document.getElementById('save-item-label').textContent = 'הוסף סעיף להצעה';
-      document.getElementById('btn-cancel-edit').classList.add('hidden');
-      updateMediaPreviews();
-      updateItemTotalPreview();
-    }
-
-    document.getElementById('btn-cancel-edit').addEventListener('click', resetItemForm);
-
-    document.getElementById('btn-save-item').addEventListener('click', () => {
-      const title = document.getElementById('item-title').value.trim();
-      if (!title) { showToast('נא להזין כותרת לסעיף', 'warn'); return; }
-
-      const itemObj = {
-        id: editingItemId || 'item_' + Date.now(),
-        title,
-        titleEn: document.getElementById('item-title-en').value.trim(),
-        room: document.getElementById('item-room').value,
-        qty: Number(document.getElementById('item-qty').value) || 1,
-        unit: document.getElementById('item-unit').value,
-        finish: document.getElementById('item-finish').value,
-        problem: document.getElementById('item-problem').value.trim() || 'לפי בדיקת שטח.',
-        problemEn: document.getElementById('item-problem-en').value.trim(),
-        solution: document.getElementById('item-solution').value.trim() || 'ביצוע עבודה תקנית כולל חומרים.',
-        solutionEn: document.getElementById('item-solution-en').value.trim(),
-        materials: Number(document.getElementById('item-materials').value) || 0,
-        labor: Number(document.getElementById('item-labor').value) || 0,
-        image: currentImageData,
-        videoUrl: currentVideoUrl,
+      const item = {
+        room: document.getElementById('itemRoom').value,
+        titleHe,
+        issueHe: document.getElementById('itemIssueHe').value.trim(),
+        solutionHe: document.getElementById('itemSolutionHe').value.trim(),
+        titleEn: document.getElementById('itemTitleEn').value.trim() || titleHe,
+        issueEn: document.getElementById('itemIssueEn').value.trim(),
+        solutionEn: document.getElementById('itemSolutionEn').value.trim(),
+        mat: parseFloat(document.getElementById('itemMat').value) || 0,
+        lab: parseFloat(document.getElementById('itemLab').value) || 0,
+        photo: currentPhoto,
         videoName: currentVideoName
       };
-
-      if (editingItemId) {
-        const idx = appState.items.findIndex(i => i.id === editingItemId);
-        if (idx !== -1) appState.items[idx] = itemObj;
-        showToast('הסעיף עודכן!', 'success');
+      if (editingIndex >= 0) {
+        state.items[editingIndex] = item;
+        showToast('הסעיף עודכן');
       } else {
-        appState.items.push(itemObj);
-        showToast('הסעיף נוסף להצעה!', 'success');
+        state.items.push(item);
+        showToast('הסעיף נוסף להצעה');
+      }
+      saveState();
+      render();
+      clearForm();
+    }
+
+    function editItem(i) {
+      const item = state.items[i];
+      editingIndex = i;
+      document.getElementById('itemRoom').value = item.room || 'כללי';
+      fillForm(item);
+      currentPhoto = item.photo || '';
+      if (currentPhoto) {
+        const box = document.getElementById('photoPreviewBox');
+        box.classList.remove('hidden');
+        box.innerHTML = `<img src="${currentPhoto}" onclick="openLightbox('${currentPhoto}')" /><button type="button" class="btn btn-red" style="width:auto; padding:4px 10px;" onclick="clearPhoto()">הסר תמונה</button>`;
+      }
+      document.getElementById('addItemBtn').textContent = '💾 שמור עדכון לסעיף';
+      window.scrollTo({ top: 180, behavior: 'smooth' });
+    }
+
+    function deleteItem(i) {
+      state.items.splice(i, 1);
+      saveState();
+      render();
+      showToast('הסעיף נמחק');
+    }
+
+    function render() {
+      const list = document.getElementById('itemsList');
+      document.getElementById('itemsCount').textContent = state.items.length;
+      if (!state.items.length) {
+        list.innerHTML = `<p style="text-align:center; color:var(--muted); font-size:0.9rem;">עדיין לא נוספו סעיפים. צלם תמונה או סרטון והתחל!</p>`;
+      } else {
+        list.innerHTML = state.items.map((it, i) => `
+          <div class="item-card">
+            <div class="item-head">
+              <p class="item-title">${i + 1}. ${it.titleHe}</p>
+              <span class="badge">${it.room}</span>
+            </div>
+            ${it.photo ? `<img src="${it.photo}" style="max-width:100%; max-height:140px; border-radius:8px; margin:6px 0; cursor:zoom-in;" onclick="openLightbox('${it.photo}')" />` : ''}
+            ${it.issueHe ? `<div class="item-meta"><strong>בעיה:</strong> ${it.issueHe}</div>` : ''}
+            ${it.solutionHe ? `<div class="item-meta"><strong>פתרון:</strong> ${it.solutionHe}</div>` : ''}
+            <div class="item-prices">
+              חומרים: ${it.mat.toLocaleString()} ₪ • עבודה: ${it.lab.toLocaleString()} ₪ • סה"כ: ${(it.mat + it.lab).toLocaleString()} ₪
+            </div>
+            <div class="item-actions">
+              <button type="button" class="btn btn-outline" onclick="editItem(${i})">ערוך</button>
+              <button type="button" class="btn btn-red" onclick="deleteItem(${i})">מחק</button>
+            </div>
+          </div>
+        `).join('');
       }
 
-      saveState();
-      resetItemForm();
-      renderItems();
-      updateTotals();
-    });
+      const sumMat = state.items.reduce((s, x) => s + (x.mat || 0), 0);
+      const sumLab = state.items.reduce((s, x) => s + (x.lab || 0), 0);
+      const sumSub = sumMat + sumLab;
+      const vatOn = document.getElementById('vatEnabled').checked;
+      const vatRate = parseFloat(document.getElementById('vatRate').value) || 0;
+      const sumVat = vatOn ? Math.round(sumSub * (vatRate / 100)) : 0;
+      const sumGrand = sumSub + sumVat;
 
-    function editItem(id) {
-      const item = appState.items.find(i => i.id === id);
-      if (!item) return;
-      editingItemId = item.id;
-      document.getElementById('item-title').value = item.title;
-      document.getElementById('item-title-en').value = item.titleEn || '';
-      document.getElementById('item-room').value = item.room;
-      document.getElementById('item-qty').value = item.qty;
-      document.getElementById('item-unit').value = item.unit;
-      document.getElementById('item-finish').value = item.finish || 'סטנדרטי';
-      document.getElementById('item-problem').value = item.problem;
-      document.getElementById('item-problem-en').value = item.problemEn || '';
-      document.getElementById('item-solution').value = item.solution;
-      document.getElementById('item-solution-en').value = item.solutionEn || '';
-      document.getElementById('item-materials').value = item.materials;
-      document.getElementById('item-labor').value = item.labor;
-      currentImageData = item.image || '';
-      currentVideoUrl = item.videoUrl || '';
-      currentVideoName = item.videoName || '';
-      updateMediaPreviews();
-      updateItemTotalPreview();
-      document.getElementById('form-title').textContent = 'עריכת סעיף קיים';
-      document.getElementById('save-item-label').textContent = 'שמור שינויים';
-      document.getElementById('btn-cancel-edit').classList.remove('hidden');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      document.getElementById('sumMat').textContent = `₪ ${sumMat.toLocaleString()}`;
+      document.getElementById('sumLab').textContent = `₪ ${sumLab.toLocaleString()}`;
+      document.getElementById('sumSub').textContent = `₪ ${sumSub.toLocaleString()}`;
+      document.getElementById('sumVat').textContent = `₪ ${sumVat.toLocaleString()}`;
+      document.getElementById('sumGrand').textContent = `₪ ${sumGrand.toLocaleString()}`;
     }
 
-    function deleteItem(id) {
-      appState.items = appState.items.filter(i => i.id !== id);
-      saveState();
-      renderItems();
-      updateTotals();
-      showToast('הסעיף נמחק', 'info');
-    }
-
-    function renderItems() {
-      const list = document.getElementById('items-list');
-      document.getElementById('items-count-badge').textContent = appState.items.length;
-
-      if (appState.items.length === 0) {
-        list.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 font-semibold">עדיין לא נוספו סעיפים. צלם תמונה או סרטון והתחל!</div>`;
-        return;
-      }
-
-      list.innerHTML = appState.items.map((item, idx) => {
-        const total = (Number(item.materials) || 0) + (Number(item.labor) || 0);
-        return `
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 space-y-2.5">
-            <div class="flex gap-3">
-              ${item.image ? `<img src="${item.image}" class="w-20 h-20 rounded-xl object-cover shrink-0 border cursor-zoom-in" onclick="openLightbox('${item.image}')" />` : ''}
-              <div class="flex-1 min-w-0">
-                <div class="flex items-start justify-between gap-2">
-                  <h4 class="font-extrabold text-slate-900 text-sm">${idx + 1}. ${item.title}</h4>
-                  <span class="bg-amber-100 text-amber-800 text-[11px] font-bold px-2 py-0.5 rounded-lg shrink-0">${item.room}</span>
-                </div>
-                <p class="text-xs text-slate-500 mt-1 line-clamp-2"><strong>בעיה:</strong> ${item.problem}</p>
-                <p class="text-xs text-slate-500 mt-0.5 line-clamp-2"><strong>פתרון:</strong> ${item.solution}</p>
-              </div>
-            </div>
-            ${item.videoUrl ? `<video src="${item.videoUrl}" controls playsinline class="w-full max-h-48 rounded-xl bg-black"></video>` : ''}
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
-              <div>חומרים: <strong>${formatNIS(item.materials)}</strong> • עבודה: <strong>${formatNIS(item.labor)}</strong> • <strong class="text-slate-900">סה״כ: ${formatNIS(total)}</strong></div>
-              <div class="flex gap-1.5">
-                <button type="button" onclick="editItem('${item.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold">ערוך</button>
-                <button type="button" onclick="deleteItem('${item.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold">מחק</button>
-              </div>
-            </div>
-          </div>`;
-      }).join('');
-    }
-
-    function updateTotals() {
-      let sumMat = 0, sumLab = 0;
-      appState.items.forEach(i => { sumMat += Number(i.materials) || 0; sumLab += Number(i.labor) || 0; });
-      const subtotal = sumMat + sumLab;
-      const vatEnabled = appState.project.vatEnabled !== false;
-      const vatRate = Number(appState.project.vatRate) ?? 18;
-      const vatAmount = vatEnabled ? subtotal * (vatRate / 100) : 0;
-      const grand = subtotal + vatAmount;
-
-      document.getElementById('sum-materials').textContent = formatNIS(sumMat);
-      document.getElementById('sum-labor').textContent = formatNIS(sumLab);
-      document.getElementById('sum-subtotal').textContent = formatNIS(subtotal);
-      document.getElementById('sum-vat').textContent = formatNIS(vatAmount);
-      document.getElementById('sum-grand-total').textContent = formatNIS(grand);
-      document.getElementById('footer-total').textContent = formatNIS(grand);
-    }
-
-    // ==============================
-    // Bilingual Report Renderer
-    // ==============================
-    function renderReport() {
-      const isEn = reportLang === 'en';
-      const content = document.getElementById('report-content');
-      content.setAttribute('dir', isEn ? 'ltr' : 'rtl');
-      content.classList.toggle('font-en', isEn);
-
-      document.getElementById('lang-btn-he').className = !isEn
-        ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-amber-500 text-slate-900 transition'
-        : 'px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-300 hover:text-white transition';
-      document.getElementById('lang-btn-en').className = isEn
-        ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-amber-500 text-slate-900 transition font-en'
-        : 'px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-300 hover:text-white transition font-en';
-
-      const p = appState.project;
-      let sumMat = 0, sumLab = 0;
-
-      const labels = isEn ? {
-        title: 'Renovation Quote & Inspection Report',
-        to: 'Prepared for:',
-        address: 'Property Address:',
-        date: 'Date:',
-        area: 'Area:',
-        problem: 'Identified Issue:',
-        solution: 'Proposed Solution:',
-        videoAttached: 'Video clip attached (playable in digital view)',
-        materials: 'Materials:',
-        labor: 'Labor:',
-        itemTotal: 'Item Total:',
-        subtotal: 'Subtotal (excl. VAT):',
-        vat: `VAT (${p.vatRate}%):`,
-        grandTotal: 'Grand Total:',
-        termsTitle: 'Terms & Notes:',
-        t1: '• This quote is valid for 30 days from issue date.',
-        t2: '• Any additional work requested during execution will be quoted separately.',
-        t3: '• Standard site cleanup is included upon completion.'
-      } : {
-        title: 'הצעת מחיר ודוח שיפוצים',
-        to: 'לכבוד:',
-        address: 'כתובת:',
-        date: 'תאריך:',
-        area: 'אזור:',
-        problem: 'הבעיה שאותרה:',
-        solution: 'הפתרון המוצע:',
-        videoAttached: 'מצורף סרטון וידאו (ניתן לצפייה בתצוגה הדיגיטלית)',
-        materials: 'סה״כ חומרים:',
-        labor: 'סה״כ עבודה:',
-        itemTotal: 'סה״כ לסעיף:',
-        subtotal: 'סה״כ לפני מע״מ:',
-        vat: `מע״מ (${p.vatRate}%):`,
-        grandTotal: 'סה״כ לתשלום:',
-        termsTitle: 'הערות ותנאים כלליים:',
-        t1: '• הצעת המחיר תקפה ל-30 ימים ממועד הנפקתה.',
-        t2: '• כל שינוי או תוספת עבודה יתומחרו בנפרד באישור מראש.',
-        t3: '• כולל פינוי פסולת קלה וניקיון בסיום העבודה.'
-      };
-
-      const itemsHtml = appState.items.map((item, idx) => {
-        const mat = Number(item.materials) || 0;
-        const lab = Number(item.labor) || 0;
-        sumMat += mat; sumLab += lab;
-
-        const title = isEn ? (item.titleEn || item.title) : item.title;
-        const room = isEn ? (ROOM_MAP_EN[item.room] || item.room) : item.room;
-        const unit = isEn ? (UNIT_MAP_EN[item.unit] || item.unit) : item.unit;
-        const prob = isEn ? (item.problemEn || item.problem) : item.problem;
-        const sol = isEn ? (item.solutionEn || item.solution) : item.solution;
-
-        return `
-          <div class="report-item-card border border-slate-200 rounded-xl p-4 bg-slate-50/50 space-y-3">
-            <div class="flex flex-col sm:flex-row gap-4">
-              ${item.image ? `<img src="${item.image}" class="w-full sm:w-40 h-36 object-cover rounded-lg border shrink-0" />` : ''}
-              <div class="flex-1 space-y-1.5">
-                <div class="flex items-start justify-between gap-2">
-                  <h4 class="font-extrabold text-base text-slate-900">${idx + 1}. ${title}</h4>
-                  <span class="bg-slate-900 text-white text-xs font-bold px-2.5 py-0.5 rounded-lg shrink-0">${item.qty} ${unit}</span>
-                </div>
-                <p class="text-xs text-slate-600"><strong class="text-slate-900">${labels.area}</strong> ${room}</p>
-                <p class="text-sm text-slate-700"><strong class="text-slate-900">${labels.problem}</strong> ${prob}</p>
-                <p class="text-sm text-slate-700"><strong class="text-slate-900">${labels.solution}</strong> ${sol}</p>
-              </div>
-            </div>
-            ${item.videoUrl ? `
-              <div>
-                <video src="${item.videoUrl}" controls playsinline class="w-full max-h-56 rounded-lg bg-black"></video>
-                <p class="print-video-note hidden text-xs font-bold text-indigo-700 mt-1">🎬 ${labels.videoAttached}</p>
-              </div>` : ''}
-            <div class="flex flex-wrap justify-between items-center border-t border-slate-200 pt-2 text-sm">
-              <div class="text-xs text-slate-500">${labels.materials} ${formatNIS(mat)} | ${labels.labor} ${formatNIS(lab)}</div>
-              <div class="font-black text-slate-900">${labels.itemTotal} ${formatNIS(mat + lab)}</div>
-            </div>
-          </div>`;
-      }).join('');
-
-      const subtotal = sumMat + sumLab;
-      const vatEnabled = p.vatEnabled !== false;
-      const vatAmount = vatEnabled ? subtotal * ((Number(p.vatRate) ?? 18) / 100) : 0;
-      const grandTotal = subtotal + vatAmount;
-
-      content.innerHTML = `
-        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b-2 border-slate-900 pb-4">
-          <div class="flex items-center gap-3.5">
-            <!-- Brand Logo in Report Header -->
-            <div class="w-14 h-14 rounded-2xl bg-slate-900 flex items-center justify-center shadow-sm shrink-0 print:border print:border-slate-300">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" class="w-12 h-12">
-                <rect width="180" height="180" rx="38" fill="#0f172a"/>
-                <path d="M90 26L30 76h19v68h82V76h19L90 26z" fill="none" stroke="#f59e0b" stroke-width="10" stroke-linejoin="round"/>
-                <path d="M58 144V86h64v58" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="4"/>
-                <path d="M98 58L70 100h22l-10 32 30-44H90l8-30z" fill="#f59e0b" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
-              </svg>
-            </div>
-            <div>
-              <h2 class="text-2xl font-black text-slate-900 leading-tight">${labels.title}</h2>
-              <p class="text-sm text-slate-600 font-semibold mt-0.5">${p.contractorName || (isEn ? 'Zohar & Zahran / Renovations' : 'זוהר&זהרן / שיפוצים')} ${p.contractorPhone ? ' | ' + p.contractorPhone : ''}</p>
-            </div>
-          </div>
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1 min-w-[210px]">
-            <div><span class="font-bold text-slate-500">${labels.to}</span> <span class="font-bold text-slate-900">${p.clientName || (isEn ? 'Valued Client' : 'לקוח יקר')}</span></div>
-            <div><span class="font-bold text-slate-500">${labels.address}</span> <span class="font-semibold text-slate-800">${p.clientAddress || '-'}</span></div>
-            <div><span class="font-bold text-slate-500">${labels.date}</span> <span class="font-semibold text-slate-800">${p.quoteDate}</span></div>
-          </div>
-        </div>
-        <div class="space-y-4">${itemsHtml || `<p class="text-center text-slate-400 text-sm py-6">${isEn ? 'No items added.' : 'אין סעיפים להצגה.'}</p>`}</div>
-        <div class="border-t-2 border-slate-200 pt-4 flex flex-col items-end">
-          <div class="w-full sm:w-80 space-y-2 text-sm">
-            <div class="flex justify-between text-slate-600"><span>${labels.materials}</span><span class="font-semibold">${formatNIS(sumMat)}</span></div>
-            <div class="flex justify-between text-slate-600"><span>${labels.labor}</span><span class="font-semibold">${formatNIS(sumLab)}</span></div>
-            <div class="flex justify-between text-slate-900 font-bold border-t border-slate-200 pt-2"><span>${labels.subtotal}</span><span>${formatNIS(subtotal)}</span></div>
-            ${vatEnabled ? `<div class="flex justify-between text-slate-700"><span>${labels.vat}</span><span class="font-semibold">${formatNIS(vatAmount)}</span></div>` : ''}
-            <div class="flex justify-between bg-slate-900 text-white p-3 rounded-xl font-black text-lg"><span>${labels.grandTotal}</span><span class="text-amber-400">${formatNIS(grandTotal)}</span></div>
-          </div>
-        </div>
-        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 text-xs text-slate-600 space-y-1">
-          <p class="font-bold text-slate-800">${labels.termsTitle}</p>
-          <p>${labels.t1}</p><p>${labels.t2}</p><p>${labels.t3}</p>
-        </div>`;
-    }
-
-    document.getElementById('lang-btn-he').addEventListener('click', () => { reportLang = 'he'; renderReport(); });
-    document.getElementById('lang-btn-en').addEventListener('click', () => { reportLang = 'en'; renderReport(); });
-
-    document.getElementById('btn-open-report').addEventListener('click', () => {
+    function openReport() {
+      document.getElementById('reportModal').classList.add('open');
       renderReport();
-      document.getElementById('report-modal').classList.remove('hidden');
-      document.body.classList.add('overflow-hidden');
-    });
-    document.getElementById('btn-close-report').addEventListener('click', () => {
-      document.getElementById('report-modal').classList.add('hidden');
-      document.body.classList.remove('overflow-hidden');
-    });
-    document.getElementById('btn-print-report').addEventListener('click', () => window.print());
-
-    document.getElementById('btn-share-whatsapp').addEventListener('click', () => {
-      const isEn = reportLang === 'en';
-      const p = appState.project;
-      let sumMat = 0, sumLab = 0;
-      let text = isEn ? `*Renovation Quote — ${p.contractorName}*\n` : `*הצעת מחיר — ${p.contractorName}*\n`;
-      if (p.clientName) text += (isEn ? `Client: ` : `לכבוד: `) + p.clientName + `\n`;
-      text += (isEn ? `Date: ` : `תאריך: `) + p.quoteDate + `\n\n`;
-
-      appState.items.forEach((item, idx) => {
-        const m = Number(item.materials) || 0, l = Number(item.labor) || 0;
-        sumMat += m; sumLab += l;
-        const t = isEn ? (item.titleEn || item.title) : item.title;
-        text += `${idx + 1}. *${t}* — ${formatNIS(m + l)}\n`;
-      });
-
-      const sub = sumMat + sumLab;
-      const vat = p.vatEnabled !== false ? sub * ((Number(p.vatRate) ?? 18) / 100) : 0;
-      text += `\n` + (isEn ? `*Grand Total:* ` : `*סה״כ לתשלום:* `) + formatNIS(sub + vat);
-      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
-    });
-
-    document.getElementById('btn-install-hint').addEventListener('click', () => {
-      showToast('באייפון: לחץ על כפתור השיתוף (Safari) ← הוסף למסך הבית', 'info');
-    });
-
-    // Dynamically render the SVG brand logo to a crisp 180x180 PNG for iOS Safari apple-touch-icon
-    function generateAppleTouchIcon() {
-      try {
-        const svgEl = document.getElementById('brand-logo-svg');
-        if (!svgEl) return;
-        const serializer = new XMLSerializer();
-        const svgStr = serializer.serializeToString(svgEl);
-        const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
-        const url = URL.createObjectURL(svgBlob);
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          canvas.width = 180;
-          canvas.height = 180;
-          const ctx = canvas.getContext('2d');
-          ctx.fillStyle = '#0f172a';
-          ctx.fillRect(0, 0, 180, 180);
-          ctx.drawImage(img, 0, 0, 180, 180);
-          const pngUrl = canvas.toDataURL('image/png');
-          const appleLink = document.getElementById('apple-touch-icon-link');
-          if (appleLink) appleLink.setAttribute('href', pngUrl);
-          URL.revokeObjectURL(url);
-        };
-        img.src = url;
-      } catch (e) {
-        // Fallback SVG data URI remains active
-      }
     }
 
-    document.getElementById('btn-reset-project').addEventListener('click', () => {
-      appState.items = [];
-      appState.project.clientName = '';
-      appState.project.clientAddress = '';
-      saveState(); loadState(); resetItemForm(); renderItems(); updateTotals();
-      showToast('פרויקט חדש אופס בהצלחה', 'success');
-    });
+    function closeReport() {
+      document.getElementById('reportModal').classList.remove('open');
+    }
 
-    window.addEventListener('load', () => {
-      generateAppleTouchIcon();
-      loadState();
-      bindProjectInputs();
-      initVoice();
-      renderItems();
-      updateTotals();
-    });
+    function setReportLang(lang) {
+      reportLang = lang;
+      renderReport();
+    }
+
+    function renderReport() {
+      const isHe = reportLang === 'he';
+      const dir = isHe ? 'rtl' : 'ltr';
+      const sumMat = state.items.reduce((s, x) => s + (x.mat || 0), 0);
+      const sumLab = state.items.reduce((s, x) => s + (x.lab || 0), 0);
+      const sumSub = sumMat + sumLab;
+      const vatOn = document.getElementById('vatEnabled').checked;
+      const vatRate = parseFloat(document.getElementById('vatRate').value) || 0;
+      const sumVat = vatOn ? Math.round(sumSub * (vatRate / 100)) : 0;
+      const sumGrand = sumSub + sumVat;
+
+      const logo = document.getElementById('appLogoSvg').outerHTML;
+      const contractor = isHe ? (state.contractorName || 'זוהר&זהרן') : 'Zohar & Zahran Renovations';
+      const rows = state.items.map((it, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>
+            <strong>${isHe ? it.titleHe : (it.titleEn || it.titleHe)}</strong>
+            ${it.photo ? `<br/><img src="${it.photo}" style="max-width:120px; max-height:90px; border-radius:6px; margin-top:6px;" />` : ''}
+          </td>
+          <td>${isHe ? it.issueHe : (it.issueEn || it.issueHe)}</td>
+          <td>${isHe ? it.solutionHe : (it.solutionEn || it.solutionHe)}</td>
+          <td style="white-space:nowrap;"><strong>₪ ${(it.mat + it.lab).toLocaleString()}</strong></td>
+        </tr>
+      `).join('');
+
+      document.getElementById('reportBody').innerHTML = `
+        <div dir="${dir}" style="text-align:${isHe ? 'right' : 'left'};">
+          <div class="report-header">
+            <div>
+              <h2 style="margin:0; color:var(--navy);">${contractor}</h2>
+              <p style="margin:4px 0 0; font-size:0.85rem; color:#475569;">
+                ${state.contractorPhone ? `Tel: ${state.contractorPhone} | ` : ''}${state.quoteDate}
+              </p>
+            </div>
+            <div style="width:48px; height:48px;">${logo}</div>
+          </div>
+          <p style="margin:6px 0;"><strong>${isHe ? 'לכבוד:' : 'Client:'}</strong> ${state.clientName || '-'} &nbsp;|&nbsp; <strong>${isHe ? 'כתובת:' : 'Address:'}</strong> ${state.clientAddress || '-'}</p>
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>${isHe ? 'סעיף' : 'Item'}</th>
+                <th>${isHe ? 'תיאור הבעיה' : 'Issue'}</th>
+                <th>${isHe ? 'פתרון מומלץ' : 'Solution'}</th>
+                <th>${isHe ? 'מחיר' : 'Price'}</th>
+              </tr>
+            </thead>
+            <tbody>${rows || `<tr><td colspan="5" style="text-align:center;">${isHe ? 'אין סעיפים בהצעה' : 'No items yet'}</td></tr>`}</tbody>
+          </table>
+          <div style="margin-top:14px; max-width:300px; ${isHe ? 'margin-right:auto;' : 'margin-left:auto;'}">
+            <div class="summary-row"><span>${isHe ? 'סה"כ חומרים:' : 'Materials:'}</span><strong>₪ ${sumMat.toLocaleString()}</strong></div>
+            <div class="summary-row"><span>${isHe ? 'סה"כ עבודה:' : 'Labor:'}</span><strong>₪ ${sumLab.toLocaleString()}</strong></div>
+            <div class="summary-row"><span>${isHe ? 'לפני מע"מ:' : 'Subtotal:'}</span><strong>₪ ${sumSub.toLocaleString()}</strong></div>
+            ${vatOn ? `<div class="summary-row"><span>${isHe ? `מע"מ (${vatRate}%):` : `VAT (${vatRate}%):`}</span><strong>₪ ${sumVat.toLocaleString()}</strong></div>` : ''}
+            <div class="summary-total" style="font-size:1.05rem; padding:10px 12px;">
+              <span>${isHe ? 'סה"כ לתשלום:' : 'Grand Total:'}</span>
+              <span>₪ ${sumGrand.toLocaleString()}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function shareWhatsApp() {
+      const sumSub = state.items.reduce((s, x) => s + (x.mat || 0) + (x.lab || 0), 0);
+      const vatOn = document.getElementById('vatEnabled').checked;
+      const vatRate = parseFloat(document.getElementById('vatRate').value) || 0;
+      const total = vatOn ? Math.round(sumSub * (1 + vatRate / 100)) : sumSub;
+      const lines = state.items.map((it, i) => `${i + 1}. ${reportLang === 'he' ? it.titleHe : (it.titleEn || it.titleHe)} - ₪${(it.mat + it.lab).toLocaleString()}`).join('
+');
+      const header = reportLang === 'he'
+        ? `הצעת מחיר - ${state.contractorName}
+לכבוד: ${state.clientName || '-'}
+
+`
+        : `Renovation Quote - Zohar & Zahran
+Client: ${state.clientName || '-'}
+
+`;
+      const footer = reportLang === 'he'
+        ? `
+
+סה"כ לתשלום: ₪${total.toLocaleString()}${vatOn ? ` (כולל מע"מ ${vatRate}%)` : ''}`
+        : `
+
+Total: ₪${total.toLocaleString()}${vatOn ? ` (incl. ${vatRate}% VAT)` : ''}`;
+      window.open('https://wa.me/?text=' + encodeURIComponent(header + lines + footer), '_blank');
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'zohar_zahran_backup.json';
+      a.click();
+    }
+
+    function clearAll() {
+      if (!confirm('למחוק את כל הסעיפים בהצעה?')) return;
+      state.items = [];
+      saveState();
+      render();
+      clearForm();
+    }
+
+    // Init
+    generateAppleIcon();
+    loadState();
+    render();
   </script>
 </body>
 </html>
