@@ -170,6 +170,10 @@
       font-size: 0.88rem; font-weight: 700; z-index: 120; display: none; box-shadow: 0 6px 20px rgba(0,0,0,0.25);
     }
     .toast.show { display: block; }
+    .status-note {
+      font-size: 0.8rem; color: #334155; background: #eef2ff; border: 1px solid #c7d2fe;
+      border-radius: 10px; padding: 8px 10px; margin-top: 8px;
+    }
     @media print {
       body > *:not(#reportModal) { display: none !important; }
       #reportModal { position: static; background: #fff; padding: 0; display: block !important; }
@@ -190,7 +194,7 @@
       </svg>
       <div>
         <h1>שפץ חכם <span>זוהר&amp;זהרן</span></h1>
-        <p>צילום, וידאו, תמחור קולי ופיצול סעיפים חכם</p>
+        <p>צילום, וידאו, קבצים, תמחור קולי ופיצול סעיפים</p>
       </div>
     </div>
     <div class="header-actions">
@@ -237,21 +241,27 @@
     <!-- Add Item Section -->
     <section class="card">
       <div class="card-header" style="background: var(--navy); color: #fff; margin: -16px -16px 14px; padding: 12px 16px; border-radius: 16px 16px 0 0;">
-        <h2 class="card-title" style="color: var(--amber);">📷 הוספת סעיף / צילום / וידאו</h2>
+        <h2 class="card-title" style="color: var(--amber);">📷 הוספת סעיף / צילום / וידאו / קבצים</h2>
       </div>
 
-      <!-- Photo & Video -->
-      <div class="grid-2" style="margin-bottom: 8px;">
+      <!-- Photo, Video & Files (no capture attribute so iOS always allows Files & Library) -->
+      <div class="grid-3" style="margin-bottom: 8px;">
         <div>
-          <label class="btn btn-amber" style="margin:0;">
-            📸 צלם / בחר תמונה
-            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhoto(event)" />
+          <label class="btn btn-amber" style="margin:0; padding:11px 8px; font-size:0.86rem;">
+            📸 תמונה / קובץ
+            <input type="file" accept="image/*" class="hidden" onchange="handlePhoto(event)" />
           </label>
         </div>
         <div>
-          <label class="btn btn-purple" style="margin:0;">
-            🎥 צלם / בחר סרטון
-            <input type="file" accept="video/*" capture="environment" class="hidden" onchange="handleVideo(event)" />
+          <label class="btn btn-purple" style="margin:0; padding:11px 8px; font-size:0.86rem;">
+            🎥 וידאו / קובץ
+            <input type="file" accept="video/*" class="hidden" onchange="handleVideo(event)" />
+          </label>
+        </div>
+        <div>
+          <label class="btn btn-outline" style="margin:0; padding:11px 8px; font-size:0.86rem;">
+            🎵 הקלטה מקובץ
+            <input type="file" accept="audio/*" class="hidden" onchange="handleAudioFile(event)" />
           </label>
         </div>
       </div>
@@ -300,15 +310,15 @@
       <!-- Voice Recording & Transcription -->
       <div style="background:#f8fafc; border:1.5px solid var(--border); border-radius:14px; padding:12px; margin-top:6px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <strong style="font-size:0.88rem;">🎙 הקלטה ותמלול קולי חי (עברית)</strong>
+          <strong style="font-size:0.88rem;">🎙 הקלטה ותמלול קולי (עברית)</strong>
         </div>
-        <button id="micBtn" type="button" class="btn btn-mic" onclick="toggleVoice()">● דבר עכשיו (הקלט)</button>
+        <button id="micBtn" type="button" class="btn btn-mic" onclick="toggleVoice()">● הקלט שמע / תמלול</button>
+        <div id="voiceStatus" class="status-note hidden"></div>
         <div class="field" style="margin-top:10px; margin-bottom:6px;">
-          <textarea id="voiceText" placeholder="לדוגמה: יש קילופים בצבע וצריך לגרד ולתקן וגם האגנית במידות 120x90 סדוקה וצריך להחליף אותה..."></textarea>
+          <textarea id="voiceText" placeholder="אפשר להקליט, לבחור קובץ שמע, להשתמש במיקרופון של המקלדת באייפון, או לכתוב כאן..."></textarea>
         </div>
-        <!-- Audio container only shown when recording actually succeeds and is playable -->
         <div id="audioWrap" class="hidden" style="display:flex; align-items:center; gap:8px; margin-top:6px;">
-          <audio id="audioPlayer" controls style="width:100%; height:36px;"></audio>
+          <audio id="audioPlayer" controls playsinline style="width:100%; height:36px;"></audio>
           <button type="button" class="btn btn-red" style="width:auto; padding:6px 10px;" onclick="clearAudio()">מחק</button>
         </div>
       </div>
@@ -386,7 +396,7 @@
         <h2 class="card-title">סעיפים בהצעה <span id="itemsCount" class="badge">0</span></h2>
       </div>
       <div id="itemsList">
-        <p style="text-align:center; color:var(--muted); font-size:0.9rem;">עדיין לא נוספו סעיפים. צלם תמונה או סרטון והתחל!</p>
+        <p style="text-align:center; color:var(--muted); font-size:0.9rem;">עדיין לא נוספו סעיפים. צלם או בחר קובץ והתחל!</p>
       </div>
     </section>
 
@@ -444,7 +454,7 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'zohar_zahran_shiputz_v2';
+    const STORAGE_KEY = 'zohar_zahran_shiputz_v3';
     let state = {
       contractorName: 'זוהר&זהרן / שיפוצים',
       contractorPhone: '',
@@ -464,8 +474,8 @@
     let isRecording = false;
     let mediaRecorder = null;
     let audioChunks = [];
+    let activeStream = null;
 
-    // Generate iOS apple-touch-icon PNG from inline SVG
     function generateAppleIcon() {
       try {
         const svg = document.getElementById('appLogoSvg');
@@ -487,7 +497,13 @@
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2600);
+      setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function setVoiceStatus(msg, show = true) {
+      const el = document.getElementById('voiceStatus');
+      el.textContent = msg;
+      el.classList.toggle('hidden', !show);
     }
 
     function loadState() {
@@ -530,6 +546,7 @@
         box.innerHTML = `<img src="${currentPhoto}" onclick="openLightbox('${currentPhoto}')" /><button type="button" class="btn btn-red" style="width:auto; padding:4px 10px;" onclick="clearPhoto()">הסר תמונה</button>`;
       };
       reader.readAsDataURL(file);
+      e.target.value = '';
     }
 
     function clearPhoto() {
@@ -546,7 +563,8 @@
       const url = URL.createObjectURL(file);
       const box = document.getElementById('videoPreviewBox');
       box.classList.remove('hidden');
-      box.innerHTML = `<video src="${url}" controls playsinline></video><button type="button" class="btn btn-red" style="width:auto; padding:4px 10px;" onclick="clearVideo()">הסר סרטון</button>`;
+      box.innerHTML = `<video src="${url}" controls playsinline></video><div style="font-size:0.78rem;">${file.name}</div><button type="button" class="btn btn-red" style="width:auto; padding:4px 10px;" onclick="clearVideo()">הסר סרטון</button>`;
+      e.target.value = '';
     }
 
     function clearVideo() {
@@ -554,6 +572,18 @@
       const box = document.getElementById('videoPreviewBox');
       box.innerHTML = '';
       box.classList.add('hidden');
+    }
+
+    function handleAudioFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const player = document.getElementById('audioPlayer');
+      const wrap = document.getElementById('audioWrap');
+      player.src = url;
+      wrap.classList.remove('hidden');
+      setVoiceStatus(`נטען קובץ שמע: ${file.name}. אפשר להשתמש במיקרופון המקלדת של האייפון לתמלול או להקליד.`);
+      e.target.value = '';
     }
 
     function openLightbox(src) {
@@ -570,51 +600,59 @@
       wrap.classList.add('hidden');
     }
 
-    function toggleVoice() {
+    async function toggleVoice() {
       const btn = document.getElementById('micBtn');
       if (isRecording) {
         stopVoice();
         return;
       }
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        showToast('הדפדפן לא תומך בתמלול קולי חי');
-        return;
-      }
+
       isRecording = true;
       btn.classList.add('recording');
       btn.textContent = '⏹ עצור הקלטה';
 
-      // Start Speech Recognition
-      recognition = new SR();
-      recognition.lang = 'he-IL';
-      recognition.continuous = true;
-      recognition.interimResults = false;
-      recognition.onresult = (event) => {
-        const ta = document.getElementById('voiceText');
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          if (event.results[i].isFinal) {
-            ta.value = (ta.value ? ta.value.trim() + ' ' : '') + event.results[i][0].transcript.trim();
-          }
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let srStarted = false;
+      if (SR) {
+        try {
+          recognition = new SR();
+          recognition.lang = 'he-IL';
+          recognition.continuous = true;
+          recognition.interimResults = false;
+          recognition.onresult = (event) => {
+            const ta = document.getElementById('voiceText');
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+              if (event.results[i].isFinal) {
+                ta.value = (ta.value ? ta.value.trim() + ' ' : '') + event.results[i][0].transcript.trim();
+              }
+            }
+          };
+          recognition.onerror = () => {};
+          recognition.onend = () => {
+            if (isRecording && srStarted) {
+              try { recognition.start(); } catch (e) {}
+            }
+          };
+          recognition.start();
+          srStarted = true;
+        } catch (e) {
+          srStarted = false;
         }
-      };
-      recognition.onerror = () => {};
-      recognition.onend = () => {
-        if (isRecording) {
-          try { recognition.start(); } catch (e) {}
-        }
-      };
-      try { recognition.start(); } catch (e) {}
+      }
 
-      // Optional Audio Recording with safe iOS handling (never shows broken "שגיאה" bar)
       if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder) {
-        navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+        try {
+          activeStream = await navigator.mediaDevices.getUserMedia({ audio: true });
           audioChunks = [];
-          const opts = MediaRecorder.isTypeSupported('audio/mp4') ? { mimeType: 'audio/mp4' } : {};
-          mediaRecorder = new MediaRecorder(stream, opts);
-          mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
+          const mime = MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4'
+            : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '');
+          mediaRecorder = mime ? new MediaRecorder(activeStream, { mimeType: mime }) : new MediaRecorder(activeStream);
+          mediaRecorder.ondataavailable = ev => { if (ev.data && ev.data.size > 0) audioChunks.push(ev.data); };
           mediaRecorder.onstop = () => {
-            stream.getTracks().forEach(t => t.stop());
+            if (activeStream) {
+              activeStream.getTracks().forEach(t => t.stop());
+              activeStream = null;
+            }
             if (!audioChunks.length) return;
             const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/mp4' });
             if (blob.size < 800) return;
@@ -626,9 +664,28 @@
             wrap.classList.remove('hidden');
           };
           mediaRecorder.start();
-        }).catch(() => {
-          // Silently continue with transcription only
-        });
+          setVoiceStatus(srStarted
+            ? 'מקליט שמע ותמלול חי...'
+            : 'מקליט שמע. ב-iOS Safari מומלץ גם ללחוץ על המיקרופון במקלדת לתמלול טקסט.');
+          return;
+        } catch (err) {
+          setVoiceStatus('אין גישה למיקרופון בדפדפן זה. אפשר ללחוץ על כפתור "הקלטה מקובץ" או על המיקרופון במקלדת.');
+          if (!srStarted) {
+            isRecording = false;
+            btn.classList.remove('recording');
+            btn.textContent = '● הקלט שמע / תמלול';
+            showToast('בדוק הרשאות מיקרופון או בחר קובץ שמע');
+          }
+          return;
+        }
+      }
+
+      if (!srStarted) {
+        isRecording = false;
+        btn.classList.remove('recording');
+        btn.textContent = '● הקלט שמע / תמלול';
+        setVoiceStatus('הדפדפן אינו תומך בהקלטה ישירה. השתמש ב"הקלטה מקובץ" או במיקרופון במקלדת.');
+        showToast('הקלטה ישירה לא נתמכת — השתמש בקובץ שמע');
       }
     }
 
@@ -636,7 +693,7 @@
       isRecording = false;
       const btn = document.getElementById('micBtn');
       btn.classList.remove('recording');
-      btn.textContent = '● דבר עכשיו (הקלט)';
+      btn.textContent = '● הקלט שמע / תמלול';
       if (recognition) {
         try { recognition.stop(); } catch (e) {}
         recognition = null;
@@ -644,9 +701,12 @@
       if (mediaRecorder && mediaRecorder.state !== 'inactive') {
         try { mediaRecorder.stop(); } catch (e) {}
       }
+      if (activeStream) {
+        activeStream.getTracks().forEach(t => t.stop());
+        activeStream = null;
+      }
     }
 
-    // Extract dimensions like 120x90 or "90 על מטר 20"
     function extractDimensions(text) {
       let m = text.match(/(\d{2,3})\s*[xX×*]\s*(\d{2,3})/);
       if (m) return `${m[1]}×${m[2]} ס"מ`;
@@ -658,14 +718,12 @@
       return '';
     }
 
-    // Smart rule matcher for a single clause
     function analyzeClause(clause, room, level) {
       const t = clause.toLowerCase();
       const dim = extractDimensions(clause);
       const dimSuffix = dim ? ` (${dim})` : '';
       const dimEn = dim ? ` (${dim.replace('ס"מ', 'cm')})` : '';
 
-      // 1. Shower tray / אגנית (including common speech-to-text typos like עגנית)
       if (/אגנית|עגנית|תחתית מקלחון|אגן מקלחון/.test(t)) {
         return {
           room,
@@ -679,7 +737,6 @@
           lab: Math.round(1650 * level)
         };
       }
-      // 2. Shower enclosure / מקלחון
       if (/מקלחון|דלת זכוכית/.test(t)) {
         return {
           room,
@@ -693,7 +750,6 @@
           lab: Math.round(900 * level)
         };
       }
-      // 3. Sealing / איטום / סיליקון
       if (/איטום|סיליקון|רובה/.test(t) && !/אגנית|עגנית/.test(t)) {
         return {
           room,
@@ -707,7 +763,6 @@
           lab: Math.round(750 * level)
         };
       }
-      // 4. Paint / Peeling / קילופים / צבע / שפכטל / תקרה
       if (/קילוף|קילופים|לגרד|צבע|צביע|שפכטל|תקרה|טיח|רטיבות|עובש/.test(t)) {
         return {
           room,
@@ -721,7 +776,6 @@
           lab: Math.round(1450 * level)
         };
       }
-      // 5. Plumbing / אינסטלציה
       if (/נזילה|ברז|כיור|אסלה|ניאגרה|סיפון|צנרת|סתימה/.test(t)) {
         return {
           room,
@@ -735,7 +789,6 @@
           lab: Math.round(950 * level)
         };
       }
-      // 6. Tiling / ריצוף / קרמיקה
       if (/ריצוף|קרמיק|אריח|פנל|שבור/.test(t)) {
         return {
           room,
@@ -749,7 +802,6 @@
           lab: Math.round(1400 * level)
         };
       }
-      // 7. Electrical / חשמל
       if (/חשמל|שקע|מפסק|תאור|מנור|נקודת חשמל|לוח/.test(t)) {
         return {
           room,
@@ -766,11 +818,9 @@
       return null;
     }
 
-    // Split text into multiple logical clauses
     function splitIntoClauses(raw) {
       const cleaned = raw
-        .replace(/
-+/g, ' | ')
+        .replace(/\n+/g, ' | ')
         .replace(/[.;]+/g, ' | ')
         .replace(/\s+(וגם|ובנוסף|בנוסף|וחוץ מזה|כמו כן)\s+/g, ' | ')
         .replace(/\s+וה(אגנית|עגנית|מקלחון|כיור|אסלה|ברז|תקרה|קיר|ריצוף)\s+/g, ' | ה$1 ');
@@ -798,7 +848,6 @@
         }
       });
 
-      // Fallback: if splitting found nothing, check full text
       if (found.length === 0) {
         const fallback = analyzeClause(text, room, level);
         if (fallback) {
@@ -889,6 +938,7 @@
       clearPhoto();
       clearVideo();
       clearAudio();
+      setVoiceStatus('', false);
       editingIndex = -1;
       document.getElementById('addItemBtn').textContent = '+ הוסף סעיף להצעה';
       updateItemTotal();
@@ -957,7 +1007,7 @@
       const list = document.getElementById('itemsList');
       document.getElementById('itemsCount').textContent = state.items.length;
       if (!state.items.length) {
-        list.innerHTML = `<p style="text-align:center; color:var(--muted); font-size:0.9rem;">עדיין לא נוספו סעיפים. צלם תמונה או סרטון והתחל!</p>`;
+        list.innerHTML = `<p style="text-align:center; color:var(--muted); font-size:0.9rem;">עדיין לא נוספו סעיפים. צלם או בחר קובץ והתחל!</p>`;
       } else {
         list.innerHTML = state.items.map((it, i) => `
           <div class="item-card">
@@ -1077,24 +1127,13 @@
       const vatOn = document.getElementById('vatEnabled').checked;
       const vatRate = parseFloat(document.getElementById('vatRate').value) || 0;
       const total = vatOn ? Math.round(sumSub * (1 + vatRate / 100)) : sumSub;
-      const lines = state.items.map((it, i) => `${i + 1}. ${reportLang === 'he' ? it.titleHe : (it.titleEn || it.titleHe)} - ₪${(it.mat + it.lab).toLocaleString()}`).join('
-');
+      const lines = state.items.map((it, i) => `${i + 1}. ${reportLang === 'he' ? it.titleHe : (it.titleEn || it.titleHe)} - ₪${(it.mat + it.lab).toLocaleString()}`).join('\n');
       const header = reportLang === 'he'
-        ? `הצעת מחיר - ${state.contractorName}
-לכבוד: ${state.clientName || '-'}
-
-`
-        : `Renovation Quote - Zohar & Zahran
-Client: ${state.clientName || '-'}
-
-`;
+        ? `הצעת מחיר - ${state.contractorName}\nלכבוד: ${state.clientName || '-'}\n\n`
+        : `Renovation Quote - Zohar & Zahran\nClient: ${state.clientName || '-'}\n\n`;
       const footer = reportLang === 'he'
-        ? `
-
-סה"כ לתשלום: ₪${total.toLocaleString()}${vatOn ? ` (כולל מע"מ ${vatRate}%)` : ''}`
-        : `
-
-Total: ₪${total.toLocaleString()}${vatOn ? ` (incl. ${vatRate}% VAT)` : ''}`;
+        ? `\n\nסה"כ לתשלום: ₪${total.toLocaleString()}${vatOn ? ` (כולל מע"מ ${vatRate}%)` : ''}`
+        : `\n\nTotal: ₪${total.toLocaleString()}${vatOn ? ` (incl. ${vatRate}% VAT)` : ''}`;
       window.open('https://wa.me/?text=' + encodeURIComponent(header + lines + footer), '_blank');
     }
 
@@ -1114,7 +1153,6 @@ Total: ₪${total.toLocaleString()}${vatOn ? ` (incl. ${vatRate}% VAT)` : ''}`;
       clearForm();
     }
 
-    // Init
     generateAppleIcon();
     loadState();
     render();
