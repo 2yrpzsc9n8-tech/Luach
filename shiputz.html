@@ -16,7 +16,6 @@
       --navy: #0f172a;
       --navy-2: #1e293b;
       --amber: #f59e0b;
-      --amber-dark: #d97706;
       --green: #059669;
       --red: #dc2626;
       --blue: #2563eb;
@@ -48,7 +47,7 @@
     }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-logo { width: 42px; height: 42px; flex-shrink: 0; }
-    .brand h1 { margin: 0; font-size: 1.15rem; font-weight: 800; letter-spacing: -0.2px; }
+    .brand h1 { margin: 0; font-size: 1.15rem; font-weight: 800; }
     .brand h1 span { color: var(--amber); }
     .brand p { margin: 0; font-size: 0.72rem; color: #cbd5e1; }
     .header-actions { display: flex; gap: 8px; }
@@ -66,16 +65,13 @@
       display: flex; align-items: center; justify-content: space-between;
       margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
     }
-    .card-title { font-weight: 800; font-size: 1rem; display: flex; align-items: center; gap: 8px; margin: 0; }
-    .btn-link {
-      background: none; border: none; color: var(--blue); font-weight: 600; font-size: 0.85rem; cursor: pointer; padding: 4px 6px;
-    }
+    .card-title { font-weight: 800; font-size: 1rem; margin: 0; }
+    .btn-link { background: none; border: none; color: var(--blue); font-weight: 600; font-size: 0.85rem; cursor: pointer; }
     label { display: block; font-size: 0.82rem; font-weight: 700; color: #334155; margin-bottom: 4px; }
     input, select, textarea {
       width: 100%; padding: 11px 12px; border-radius: 12px; border: 1.5px solid var(--border);
       font-size: 16px; font-family: inherit; background: #fff; color: var(--text); outline: none;
     }
-    input:focus, select:focus, textarea:focus { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(245,158,11,0.16); }
     textarea { resize: vertical; min-height: 76px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
@@ -83,9 +79,8 @@
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       padding: 12px 16px; border-radius: 12px; border: none; font-size: 0.95rem;
-      font-weight: 700; cursor: pointer; width: 100%; transition: transform 0.08s ease;
+      font-weight: 700; cursor: pointer; width: 100%;
     }
-    .btn:active { transform: scale(0.98); }
     .btn-navy { background: var(--navy); color: #fff; }
     .btn-amber { background: var(--amber); color: var(--navy); }
     .btn-green { background: var(--green); color: #fff; }
@@ -93,133 +88,57 @@
     .btn-outline { background: #f8fafc; color: var(--text); border: 1.5px solid var(--border); }
     .btn-purple { background: #4f46e5; color: #fff; }
     .btn-mic { background: #e11d48; color: #fff; }
-    .btn-mic.recording { animation: pulse 1.2s infinite; background: #be123c; }
-    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.72; } 100% { opacity: 1; } }
-
     .media-preview {
       margin-top: 8px; border: 2px dashed var(--border); border-radius: 12px; padding: 10px;
-      text-align: center; color: var(--muted); font-size: 0.85rem; min-height: 68px;
+      text-align: center; color: var(--muted); font-size: 0.85rem;
       display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px;
     }
-    .media-preview img { max-width: 100%; max-height: 220px; border-radius: 10px; cursor: zoom-in; }
-    .media-preview video { max-width: 100%; max-height: 240px; border-radius: 10px; }
-
-    .badge {
-      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
-      background: #fef3c7; color: #92400e;
-    }
-    .item-card {
-      border: 1.5px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 10px; background: #f8fafc;
-    }
-    .item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+    .media-preview img, .media-preview video { max-width: 100%; max-height: 220px; border-radius: 10px; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; background: #fef3c7; color: #92400e; }
+    .item-card { border: 1.5px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 10px; background: #f8fafc; }
+    .item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .item-title { font-weight: 800; font-size: 0.96rem; margin: 0; }
     .item-meta { font-size: 0.84rem; color: #334155; margin: 4px 0; }
     .item-prices { font-size: 0.84rem; font-weight: 700; color: var(--navy); margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--border); }
     .item-actions { display: flex; gap: 8px; margin-top: 8px; }
-    .item-actions .btn { padding: 8px 10px; font-size: 0.84rem; }
-
-    .draft-box {
-      background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 14px; padding: 12px; margin-top: 12px;
-    }
-    .draft-item {
-      background: #fff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 10px; margin-bottom: 8px;
-    }
-    .price-box {
-      background: #fefce8; border: 1.5px solid #fde047; border-radius: 14px; padding: 12px; margin: 12px 0;
-    }
-    .total-pill {
-      background: var(--navy); color: var(--amber); border-radius: 12px; padding: 10px;
-      text-align: center; font-weight: 800; font-size: 1.05rem; display: flex; align-items: center; justify-content: center;
-    }
+    .draft-box { background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 14px; padding: 12px; margin-top: 12px; }
+    .draft-item { background: #fff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 10px; margin-bottom: 8px; }
+    .price-box { background: #fefce8; border: 1.5px solid #fde047; border-radius: 14px; padding: 12px; margin: 12px 0; }
+    .total-pill { background: var(--navy); color: var(--amber); border-radius: 12px; padding: 10px; font-weight: 800; font-size: 1.05rem; display: flex; align-items: center; justify-content: center; }
     .summary-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 0.95rem; }
-    .summary-total {
-      background: var(--navy); color: #fff; padding: 14px 16px; border-radius: 14px;
-      display: flex; justify-content: space-between; align-items: center; margin-top: 8px;
-      font-size: 1.2rem; font-weight: 800;
-    }
+    .summary-total { background: var(--navy); color: #fff; padding: 14px 16px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 1.2rem; font-weight: 800; }
     .summary-total span:last-child { color: var(--amber); }
-
-    .sticky-footer {
-      position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,0.95);
-      backdrop-filter: blur(8px); padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
-      border-top: 1px solid var(--border); z-index: 35;
-    }
+    .sticky-footer { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,0.95); padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); z-index: 35; }
     .sticky-inner { max-width: 720px; margin: 0 auto; }
-
-    /* Modal / Lightbox / Report */
-    .modal {
-      position: fixed; inset: 0; background: rgba(15,23,42,0.85); z-index: 100;
-      display: none; align-items: center; justify-content: center; padding: 12px; overflow-y: auto;
-    }
+    .modal { position: fixed; inset: 0; background: rgba(15,23,42,0.85); z-index: 100; display: none; align-items: center; justify-content: center; padding: 12px; overflow-y: auto; }
     .modal.open { display: flex; }
-    .modal-content {
-      background: #fff; width: 100%; max-width: 780px; max-height: 92vh; overflow-y: auto;
-      border-radius: 18px; padding: 18px; position: relative;
-    }
-    .report-header {
-      display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 3px solid var(--navy); padding-bottom: 12px; margin-bottom: 14px;
-    }
+    .modal-content { background: #fff; width: 100%; max-width: 780px; max-height: 92vh; overflow-y: auto; border-radius: 18px; padding: 18px; }
+    .report-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid var(--navy); padding-bottom: 12px; margin-bottom: 14px; }
     .report-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.88rem; }
     .report-table th, .report-table td { border: 1px solid var(--border); padding: 8px; vertical-align: top; }
     .report-table th { background: var(--navy); color: #fff; text-align: start; }
     .hidden { display: none !important; }
-    .toast {
-      position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
-      background: var(--navy); color: #fff; padding: 10px 16px; border-radius: 999px;
-      font-size: 0.88rem; font-weight: 700; z-index: 120; display: none; box-shadow: 0 6px 20px rgba(0,0,0,0.25);
-    }
+    .toast { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 0.88rem; font-weight: 700; z-index: 120; display: none; }
     .toast.show { display: block; }
-    .status-note {
-      font-size: 0.8rem; color: #334155; background: #eef2ff; border: 1px solid #c7d2fe;
-      border-radius: 10px; padding: 8px 10px; margin-top: 8px;
-    }
-    .report-toolbar {
-      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
-      padding-bottom: 10px; border-bottom: 1px solid var(--border);
-    }
+    .status-note { font-size: 0.8rem; color: #334155; background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 10px; padding: 8px 10px; margin-top: 8px; }
+    .report-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
     .report-toolbar .btn { width: auto; flex: 1 1 auto; padding: 10px 12px; font-size: 0.86rem; }
-
-    /* Print Mode - Dedicated container for reliable iOS Safari Print Preview */
-    body.printing-mode {
-      background: #fff !important;
-      padding: 0 !important;
-    }
-    body.printing-mode > *:not(#reportModal) {
-      display: none !important;
-    }
-    body.printing-mode #reportModal {
-      position: static !important;
-      display: block !important;
-      background: #fff !important;
-      padding: 0 !important;
-      overflow: visible !important;
-    }
-    body.printing-mode .modal-content {
-      max-height: none !important;
-      overflow: visible !important;
-      box-shadow: none !important;
-      border-radius: 0 !important;
-      padding: 12px !important;
-      width: 100% !important;
-      max-width: 100% !important;
-    }
-    body.printing-mode .no-print {
-      display: none !important;
-    }
+    body.printing-mode { background: #fff !important; padding: 0 !important; }
+    body.printing-mode > *:not(#reportModal) { display: none !important; }
+    body.printing-mode #reportModal { position: static !important; display: block !important; background: #fff !important; padding: 0 !important; }
+    body.printing-mode .modal-content { max-height: none !important; box-shadow: none !important; border-radius: 0 !important; padding: 12px !important; width: 100% !important; max-width: 100% !important; }
+    body.printing-mode .no-print { display: none !important; }
     @media print {
       @page { margin: 12mm; }
       body { background: #fff !important; padding: 0 !important; }
       body > *:not(#reportModal) { display: none !important; }
-      #reportModal { position: static !important; background: #fff !important; padding: 0 !important; display: block !important; overflow: visible !important; }
-      .modal-content { max-height: none !important; overflow: visible !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
+      #reportModal { position: static !important; background: #fff !important; padding: 0 !important; display: block !important; }
+      .modal-content { max-height: none !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
       .no-print { display: none !important; }
     }
   </style>
 </head>
 <body>
-
-  <!-- Header -->
   <header class="header">
     <div class="brand">
       <svg id="appLogoSvg" class="brand-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
@@ -229,17 +148,16 @@
       </svg>
       <div>
         <h1>שפץ חכם <span>זוהר&amp;זהרן</span></h1>
-        <p>צילום, וידאו, קבצים, תמחור קולי ופיצול סעיפים</p>
+        <p>פנים וחוץ • קבצים, תמחור קולי, פיצול והזנה ידנית</p>
       </div>
     </div>
     <div class="header-actions">
-      <button class="icon-btn" title="ייצוא/שמירה" onclick="exportBackup()">⬇</button>
+      <button class="icon-btn" title="גיבוי" onclick="exportBackup()">⬇</button>
       <button class="icon-btn" title="נקה הכל" onclick="clearAll()">🗑</button>
     </div>
   </header>
 
   <main class="container">
-    <!-- Client & Contractor Details -->
     <section class="card">
       <div class="card-header">
         <h2 class="card-title">👷 פרטי עסק ולקוח</h2>
@@ -247,80 +165,60 @@
       </div>
       <div id="detailsBody">
         <div class="grid-2">
-          <div class="field">
-            <label>שם העסק / קבלן</label>
-            <input id="contractorName" type="text" value="זוהר&זהרן / שיפוצים" oninput="saveState()" />
-          </div>
-          <div class="field">
-            <label>טלפון קבלן</label>
-            <input id="contractorPhone" type="tel" placeholder="050-0000000" oninput="saveState()" />
-          </div>
+          <div class="field"><label>שם העסק / קבלן</label><input id="contractorName" type="text" value="זוהר&זהרן / שיפוצים" oninput="saveState()" /></div>
+          <div class="field"><label>טלפון קבלן</label><input id="contractorPhone" type="tel" placeholder="050-0000000" oninput="saveState()" /></div>
         </div>
         <div class="grid-2">
-          <div class="field">
-            <label>שם הלקוח</label>
-            <input id="clientName" type="text" placeholder="ישראל ישראלי" oninput="saveState()" />
-          </div>
-          <div class="field">
-            <label>כתובת הנכס</label>
-            <input id="clientAddress" type="text" placeholder="רחוב, עיר, דירה" oninput="saveState()" />
-          </div>
+          <div class="field"><label>שם הלקוח</label><input id="clientName" type="text" placeholder="ישראל ישראלי" oninput="saveState()" /></div>
+          <div class="field"><label>כתובת הנכס</label><input id="clientAddress" type="text" placeholder="רחוב, עיר, דירה" oninput="saveState()" /></div>
         </div>
-        <div class="field">
-          <label>תאריך הצעה</label>
-          <input id="quoteDate" type="date" oninput="saveState()" />
-        </div>
+        <div class="field"><label>תאריך הצעה</label><input id="quoteDate" type="date" oninput="saveState()" /></div>
       </div>
     </section>
 
-    <!-- Add Item Section -->
     <section class="card">
       <div class="card-header" style="background: var(--navy); color: #fff; margin: -16px -16px 14px; padding: 12px 16px; border-radius: 16px 16px 0 0;">
-        <h2 class="card-title" style="color: var(--amber);">📷 הוספת סעיף / צילום / וידאו / קבצים</h2>
+        <h2 class="card-title" style="color: var(--amber);">📷 הוספת סעיף (פנים / חוץ / ידני)</h2>
       </div>
 
       <div class="grid-3" style="margin-bottom: 8px;">
-        <div>
-          <label class="btn btn-amber" style="margin:0; padding:11px 8px; font-size:0.86rem;">
-            📸 תמונה / קובץ
-            <input type="file" accept="image/*" class="hidden" onchange="handlePhoto(event)" />
-          </label>
-        </div>
-        <div>
-          <label class="btn btn-purple" style="margin:0; padding:11px 8px; font-size:0.86rem;">
-            🎥 וידאו / קובץ
-            <input type="file" accept="video/*" class="hidden" onchange="handleVideo(event)" />
-          </label>
-        </div>
-        <div>
-          <label class="btn btn-outline" style="margin:0; padding:11px 8px; font-size:0.86rem;">
-            🎵 הקלטה מקובץ
-            <input type="file" accept="audio/*" class="hidden" onchange="handleAudioFile(event)" />
-          </label>
-        </div>
+        <label class="btn btn-amber" style="margin:0; padding:11px 8px; font-size:0.86rem;">📸 תמונה / קובץ<input type="file" accept="image/*" class="hidden" onchange="handlePhoto(event)" /></label>
+        <label class="btn btn-purple" style="margin:0; padding:11px 8px; font-size:0.86rem;">🎥 וידאו / קובץ<input type="file" accept="video/*" class="hidden" onchange="handleVideo(event)" /></label>
+        <label class="btn btn-outline" style="margin:0; padding:11px 8px; font-size:0.86rem;">🎵 שמע מקובץ<input type="file" accept="audio/*" class="hidden" onchange="handleAudioFile(event)" /></label>
       </div>
 
       <div id="photoPreviewBox" class="media-preview hidden"></div>
       <div id="videoPreviewBox" class="media-preview hidden"></div>
 
-      <!-- Room, Qty, Unit, Finish -->
       <div class="grid-2" style="margin-top: 12px;">
         <div class="field">
-          <label>חדר / אזור</label>
-          <select id="itemRoom">
+          <label>חדר / אזור (פנים או חוץ)</label>
+          <select id="itemRoom" onchange="toggleCustomRoom()">
             <option value="חדר רחצה">חדר רחצה</option>
             <option value="מטבח">מטבח</option>
             <option value="סלון">סלון</option>
             <option value="חדר שינה">חדר שינה</option>
             <option value="מרפסת">מרפסת</option>
+            <option value="חצר / גינה">חצר / גינה (חוץ)</option>
+            <option value="חניה / שביל">חניה / שביל (חוץ)</option>
+            <option value="גג / איטום חוץ">גג / איטום חוץ</option>
+            <option value="חזית / כניסה">חזית / כניסה (חוץ)</option>
+            <option value="מחסן / חדר שירות">מחסן / חדר שירות</option>
             <option value="כללי">כללי</option>
+            <option value="אחר (הזנה ידנית)">אחר (הזנה ידנית)</option>
           </select>
         </div>
         <div class="field">
-          <label>כמות / מ"ר (אופציונלי)</label>
+          <label>כמות / מ"ר</label>
           <input id="itemQty" type="number" step="0.5" min="1" value="1" />
         </div>
       </div>
+
+      <div id="customRoomField" class="field hidden">
+        <label>שם אזור ידני (למשל: חצר אחורית, פרגולה, שער)</label>
+        <input id="itemCustomRoom" type="text" placeholder="הקלד אזור..." />
+      </div>
+
       <div class="grid-2">
         <div class="field">
           <label>יחידה</label>
@@ -341,15 +239,12 @@
         </div>
       </div>
 
-      <!-- Voice Recording & Transcription -->
       <div style="background:#f8fafc; border:1.5px solid var(--border); border-radius:14px; padding:12px; margin-top:6px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <strong style="font-size:0.88rem;">🎙 הקלטה ותמלול קולי (עברית)</strong>
-        </div>
+        <strong style="font-size:0.88rem; display:block; margin-bottom:8px;">🎙 הקלטה / תמלול / הערות שטח (אופציונלי)</strong>
         <button id="micBtn" type="button" class="btn btn-mic" onclick="toggleVoice()">● הקלט שמע / תמלול</button>
         <div id="voiceStatus" class="status-note hidden"></div>
         <div class="field" style="margin-top:10px; margin-bottom:6px;">
-          <textarea id="voiceText" placeholder="אפשר להקליט, לבחור קובץ שמע, להשתמש במיקרופון של המקלדת באייפון, או לכתוב כאן..."></textarea>
+          <textarea id="voiceText" placeholder="אפשר להקליט, להשתמש במיקרופון המקלדת, או לדלג ולהזין ידנית למטה..."></textarea>
         </div>
         <div id="audioWrap" class="hidden" style="display:flex; align-items:center; gap:8px; margin-top:6px;">
           <audio id="audioPlayer" controls playsinline style="width:100%; height:36px;"></audio>
@@ -357,12 +252,8 @@
         </div>
       </div>
 
-      <!-- Smart Pricing & Split Button -->
-      <button type="button" class="btn btn-navy" style="margin-top:12px;" onclick="runSmartPricing()">
-        ✨ תמחור חכם ופיצול לסעיפים (עברית + אנגלית)
-      </button>
+      <button type="button" class="btn btn-navy" style="margin-top:12px;" onclick="runSmartPricing()">✨ תמחור חכם ופיצול לסעיפים (עברית + אנגלית)</button>
 
-      <!-- Multi-item Auto-Split Preview -->
       <div id="splitDraftsBox" class="draft-box hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
           <strong id="splitDraftsTitle" style="font-size:0.9rem; color:#1e3a8a;">זוהו מספר סעיפים:</strong>
@@ -372,51 +263,23 @@
         <button type="button" class="btn btn-green" onclick="addAllDrafts()">+ הוסף את כל הסעיפים להצעה</button>
       </div>
 
-      <!-- Manual / Single Item Editor -->
       <div style="margin-top:14px;">
-        <div class="field">
-          <label>כותרת הסעיף (עברית)</label>
-          <input id="itemTitleHe" type="text" placeholder="לדוגמה: החלפת אגנית מקלחת (120×90 ס״מ)" />
-        </div>
-        <div class="field">
-          <label>תיאור הבעיה (עברית)</label>
-          <textarea id="itemIssueHe" placeholder="תאר את הבעיה או הליקוי..."></textarea>
-        </div>
-        <div class="field">
-          <label>הפתרון המומלץ (עברית)</label>
-          <textarea id="itemSolutionHe" placeholder="תאר את העבודה והחומרים..."></textarea>
-        </div>
+        <div class="field"><label>כותרת הסעיף (עברית)</label><input id="itemTitleHe" type="text" placeholder="לדוגמה: החלפת אגנית / תיקון שביל חוץ / איטום גג" /></div>
+        <div class="field"><label>תיאור הבעיה (עברית)</label><textarea id="itemIssueHe" placeholder="תאר את הבעיה או הליקוי..."></textarea></div>
+        <div class="field"><label>הפתרון המומלץ (עברית)</label><textarea id="itemSolutionHe" placeholder="תאר את העבודה והחומרים..."></textarea></div>
 
         <details style="margin:10px 0; background:#eff6ff; padding:10px; border-radius:12px; border:1px solid #bfdbfe;">
-          <summary style="font-weight:700; font-size:0.86rem; color:#1e40af; cursor:pointer;">עריכת תרגום לאנגלית לדוח (אופציונלי — נטען אוטומטית בתמחור חכם)</summary>
-          <div class="field" style="margin-top:8px;">
-            <label>Title (English)</label>
-            <input id="itemTitleEn" dir="ltr" type="text" />
-          </div>
-          <div class="field">
-            <label>Issue (English)</label>
-            <textarea id="itemIssueEn" dir="ltr"></textarea>
-          </div>
-          <div class="field">
-            <label>Recommended Solution (English)</label>
-            <textarea id="itemSolutionEn" dir="ltr"></textarea>
-          </div>
+          <summary style="font-weight:700; font-size:0.86rem; color:#1e40af; cursor:pointer;">תרגום לאנגלית לדוח (אופציונלי)</summary>
+          <div class="field" style="margin-top:8px;"><label>Title (English)</label><input id="itemTitleEn" dir="ltr" type="text" /></div>
+          <div class="field"><label>Issue (English)</label><textarea id="itemIssueEn" dir="ltr"></textarea></div>
+          <div class="field"><label>Recommended Solution (English)</label><textarea id="itemSolutionEn" dir="ltr"></textarea></div>
         </details>
 
         <div class="price-box">
           <div class="grid-3">
-            <div class="field" style="margin:0;">
-              <label>חומרים (₪)</label>
-              <input id="itemMat" type="number" min="0" value="0" oninput="updateItemTotal()" />
-            </div>
-            <div class="field" style="margin:0;">
-              <label>עבודה (₪)</label>
-              <input id="itemLab" type="number" min="0" value="0" oninput="updateItemTotal()" />
-            </div>
-            <div class="field" style="margin:0;">
-              <label>סה"כ לסעיף</label>
-              <div id="itemTotalDisplay" class="total-pill">₪ 0</div>
-            </div>
+            <div class="field" style="margin:0;"><label>חומרים (₪)</label><input id="itemMat" type="number" min="0" value="0" oninput="updateItemTotal()" /></div>
+            <div class="field" style="margin:0;"><label>עבודה (₪)</label><input id="itemLab" type="number" min="0" value="0" oninput="updateItemTotal()" /></div>
+            <div class="field" style="margin:0;"><label>סה"כ לסעיף</label><div id="itemTotalDisplay" class="total-pill">₪ 0</div></div>
           </div>
         </div>
 
@@ -424,49 +287,33 @@
       </div>
     </section>
 
-    <!-- Items List -->
     <section class="card">
-      <div class="card-header">
-        <h2 class="card-title">סעיפים בהצעה <span id="itemsCount" class="badge">0</span></h2>
-      </div>
-      <div id="itemsList">
-        <p style="text-align:center; color:var(--muted); font-size:0.9rem;">עדיין לא נוספו סעיפים. צלם או בחר קובץ והתחל!</p>
-      </div>
+      <div class="card-header"><h2 class="card-title">סעיפים בהצעה <span id="itemsCount" class="badge">0</span></h2></div>
+      <div id="itemsList"><p style="text-align:center; color:var(--muted);">עדיין לא נוספו סעיפים.</p></div>
     </section>
 
-    <!-- Summary -->
     <section class="card">
-      <div class="card-header">
-        <h2 class="card-title">סיכום הצעת המחיר</h2>
-      </div>
+      <div class="card-header"><h2 class="card-title">סיכום הצעת המחיר</h2></div>
       <div class="summary-row"><span>סה"כ חומרים:</span><strong id="sumMat">₪ 0</strong></div>
       <div class="summary-row"><span>סה"כ עבודה:</span><strong id="sumLab">₪ 0</strong></div>
       <div class="summary-row"><span>סה"כ לפני מע"מ:</span><strong id="sumSub">₪ 0</strong></div>
       <div class="summary-row">
         <label style="display:flex; align-items:center; gap:6px; margin:0; font-size:0.92rem;">
-          <input id="vatEnabled" type="checkbox" checked style="width:18px; height:18px;" onchange="render()" />
-          כולל מע"מ (%)
+          <input id="vatEnabled" type="checkbox" checked style="width:18px; height:18px;" onchange="render()" /> כולל מע"מ (%)
         </label>
         <div style="display:flex; align-items:center; gap:8px;">
           <input id="vatRate" type="number" value="18" min="0" max="30" style="width:68px; padding:6px 8px; text-align:center;" oninput="render()" />
           <strong id="sumVat">₪ 0</strong>
         </div>
       </div>
-      <div class="summary-total">
-        <span>סה"כ לתשלום:</span>
-        <span id="sumGrand">₪ 0</span>
-      </div>
+      <div class="summary-total"><span>סה"כ לתשלום:</span><span id="sumGrand">₪ 0</span></div>
     </section>
   </main>
 
-  <!-- Sticky Footer -->
   <div class="sticky-footer">
-    <div class="sticky-inner">
-      <button type="button" class="btn btn-navy" onclick="openReport()">📄 הפק דוח ללקוח (עברית / English)</button>
-    </div>
+    <div class="sticky-inner"><button type="button" class="btn btn-navy" onclick="openReport()">📄 הפק דוח ללקוח (עברית / English)</button></div>
   </div>
 
-  <!-- Report Modal -->
   <div id="reportModal" class="modal">
     <div class="modal-content">
       <div class="no-print report-toolbar">
@@ -476,76 +323,56 @@
         <button class="btn btn-green" onclick="shareWhatsAppPro()">💬 שלח לוואטסאפ</button>
         <button class="btn btn-red" style="flex:0 0 auto;" onclick="closeReport()">✕</button>
       </div>
-      <div class="no-print status-note" style="margin-bottom:12px;">
-        <strong>טיפ לשליחה מקצועית:</strong> לחיצה על <strong>תצוגת הדפסה</strong> תפתח את מסך ההדפסה של האייפון (אפשר לבחור גם שמירה ל-PDF ושליחה לוואטסאפ). לחיצה על <strong>שלח לוואטסאפ</strong> שולחת הצעה מעוצבת ומפורטת עם כל הסעיפים והתמחור.
-      </div>
       <div id="reportBody"></div>
     </div>
   </div>
 
-  <!-- Photo Lightbox -->
   <div id="lightboxModal" class="modal" onclick="this.classList.remove('open')">
     <img id="lightboxImg" style="max-width:96%; max-height:92vh; border-radius:12px;" alt="preview" />
   </div>
-
   <div id="toast" class="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'zohar_zahran_shiputz_v4';
-    let state = {
-      contractorName: 'זוהר&זהרן / שיפוצים',
-      contractorPhone: '',
-      clientName: '',
-      clientAddress: '',
-      quoteDate: new Date().toISOString().slice(0, 10),
-      vatEnabled: true,
-      vatRate: 18,
-      items: []
-    };
-    let currentPhoto = '';
-    let currentVideoName = '';
-    let editingIndex = -1;
-    let pendingDrafts = [];
-    let reportLang = 'he';
-    let recognition = null;
-    let isRecording = false;
-    let mediaRecorder = null;
-    let audioChunks = [];
-    let activeStream = null;
+    const STORAGE_KEY = 'zohar_zahran_shiputz_v5';
+    let state = { contractorName: 'זוהר&זהרן / שיפוצים', contractorPhone: '', clientName: '', clientAddress: '', quoteDate: new Date().toISOString().slice(0, 10), vatEnabled: true, vatRate: 18, items: [] };
+    let currentPhoto = '', currentVideoName = '', editingIndex = -1, pendingDrafts = [], reportLang = 'he';
+    let recognition = null, isRecording = false, mediaRecorder = null, audioChunks = [], activeStream = null;
 
     function generateAppleIcon() {
       try {
         const svg = document.getElementById('appLogoSvg');
         const svgData = new XMLSerializer().serializeToString(svg);
         const canvas = document.createElement('canvas');
-        canvas.width = 180;
-        canvas.height = 180;
+        canvas.width = 180; canvas.height = 180;
         const ctx = canvas.getContext('2d');
         const img = new Image();
-        img.onload = function() {
-          ctx.drawImage(img, 0, 0, 180, 180);
-          document.getElementById('apple-touch-icon').href = canvas.toDataURL('image/png');
-        };
+        img.onload = () => { ctx.drawImage(img, 0, 0, 180, 180); document.getElementById('apple-touch-icon').href = canvas.toDataURL('image/png'); };
         img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgData);
       } catch (e) {}
     }
 
     function showToast(msg) {
       const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2800);
+      t.textContent = msg; t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2600);
     }
 
-    function setVoiceStatus(msg, show = true) {
-      const el = document.getElementById('voiceStatus');
-      el.textContent = msg;
-      el.classList.toggle('hidden', !show);
+    function toggleCustomRoom() {
+      const sel = document.getElementById('itemRoom').value;
+      document.getElementById('customRoomField').classList.toggle('hidden', sel !== 'אחר (הזנה ידנית)');
+    }
+
+    function getSelectedRoom() {
+      const sel = document.getElementById('itemRoom').value;
+      if (sel === 'אחר (הזנה ידנית)') {
+        return document.getElementById('itemCustomRoom').value.trim() || 'חוץ / ידני';
+      }
+      return sel;
     }
 
     function loadState() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('zohar_zahran_shiputz_v3');
+        const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('zohar_zahran_shiputz_v4') || localStorage.getItem('zohar_zahran_shiputz_v3');
         if (saved) state = { ...state, ...JSON.parse(saved) };
       } catch (e) {}
       document.getElementById('contractorName').value = state.contractorName || 'זוהר&זהרן / שיפוצים';
@@ -568,13 +395,10 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
-    function toggleDetails() {
-      document.getElementById('detailsBody').classList.toggle('hidden');
-    }
+    function toggleDetails() { document.getElementById('detailsBody').classList.toggle('hidden'); }
 
     function handlePhoto(e) {
-      const file = e.target.files[0];
-      if (!file) return;
+      const file = e.target.files[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         currentPhoto = reader.result;
@@ -582,20 +406,13 @@
         box.classList.remove('hidden');
         box.innerHTML = `<img src="${currentPhoto}" onclick="openLightbox('${currentPhoto}')" /><button type="button" class="btn btn-red" style="width:auto; padding:4px 10px;" onclick="clearPhoto()">הסר תמונה</button>`;
       };
-      reader.readAsDataURL(file);
-      e.target.value = '';
+      reader.readAsDataURL(file); e.target.value = '';
     }
 
-    function clearPhoto() {
-      currentPhoto = '';
-      const box = document.getElementById('photoPreviewBox');
-      box.innerHTML = '';
-      box.classList.add('hidden');
-    }
+    function clearPhoto() { currentPhoto = ''; const box = document.getElementById('photoPreviewBox'); box.innerHTML = ''; box.classList.add('hidden'); }
 
     function handleVideo(e) {
-      const file = e.target.files[0];
-      if (!file) return;
+      const file = e.target.files[0]; if (!file) return;
       currentVideoName = file.name;
       const url = URL.createObjectURL(file);
       const box = document.getElementById('videoPreviewBox');
@@ -604,154 +421,79 @@
       e.target.value = '';
     }
 
-    function clearVideo() {
-      currentVideoName = '';
-      const box = document.getElementById('videoPreviewBox');
-      box.innerHTML = '';
-      box.classList.add('hidden');
-    }
+    function clearVideo() { currentVideoName = ''; const box = document.getElementById('videoPreviewBox'); box.innerHTML = ''; box.classList.add('hidden'); }
 
     function handleAudioFile(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const url = URL.createObjectURL(file);
+      const file = e.target.files[0]; if (!file) return;
       const player = document.getElementById('audioPlayer');
-      const wrap = document.getElementById('audioWrap');
-      player.src = url;
-      wrap.classList.remove('hidden');
-      setVoiceStatus(`נטען קובץ שמע: ${file.name}. אפשר להשתמש במיקרופון המקלדת של האייפון לתמלול או להקליד.`);
+      player.src = URL.createObjectURL(file);
+      document.getElementById('audioWrap').classList.remove('hidden');
       e.target.value = '';
     }
 
-    function openLightbox(src) {
-      document.getElementById('lightboxImg').src = src;
-      document.getElementById('lightboxModal').classList.add('open');
+    function clearAudio() {
+      const player = document.getElementById('audioPlayer');
+      player.pause(); player.removeAttribute('src'); player.load();
+      document.getElementById('audioWrap').classList.add('hidden');
     }
 
-    function clearAudio() {
-      const wrap = document.getElementById('audioWrap');
-      const player = document.getElementById('audioPlayer');
-      player.pause();
-      player.removeAttribute('src');
-      player.load();
-      wrap.classList.add('hidden');
-    }
+    function openLightbox(src) { document.getElementById('lightboxImg').src = src; document.getElementById('lightboxModal').classList.add('open'); }
 
     async function toggleVoice() {
       const btn = document.getElementById('micBtn');
-      if (isRecording) {
-        stopVoice();
-        return;
-      }
-
-      isRecording = true;
-      btn.classList.add('recording');
-      btn.textContent = '⏹ עצור הקלטה';
-
+      if (isRecording) { stopVoice(); return; }
+      isRecording = true; btn.textContent = '⏹ עצור הקלטה';
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      let srStarted = false;
       if (SR) {
         try {
-          recognition = new SR();
-          recognition.lang = 'he-IL';
-          recognition.continuous = true;
-          recognition.interimResults = false;
+          recognition = new SR(); recognition.lang = 'he-IL'; recognition.continuous = true;
           recognition.onresult = (event) => {
             const ta = document.getElementById('voiceText');
             for (let i = event.resultIndex; i < event.results.length; i++) {
-              if (event.results[i].isFinal) {
-                ta.value = (ta.value ? ta.value.trim() + ' ' : '') + event.results[i][0].transcript.trim();
-              }
-            }
-          };
-          recognition.onerror = () => {};
-          recognition.onend = () => {
-            if (isRecording && srStarted) {
-              try { recognition.start(); } catch (e) {}
+              if (event.results[i].isFinal) ta.value = (ta.value ? ta.value.trim() + ' ' : '') + event.results[i][0].transcript.trim();
             }
           };
           recognition.start();
-          srStarted = true;
-        } catch (e) {
-          srStarted = false;
-        }
+        } catch (e) {}
       }
-
       if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder) {
         try {
           activeStream = await navigator.mediaDevices.getUserMedia({ audio: true });
           audioChunks = [];
-          const mime = MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4'
-            : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '');
-          mediaRecorder = mime ? new MediaRecorder(activeStream, { mimeType: mime }) : new MediaRecorder(activeStream);
-          mediaRecorder.ondataavailable = ev => { if (ev.data && ev.data.size > 0) audioChunks.push(ev.data); };
+          mediaRecorder = new MediaRecorder(activeStream);
+          mediaRecorder.ondataavailable = ev => { if (ev.data.size > 0) audioChunks.push(ev.data); };
           mediaRecorder.onstop = () => {
-            if (activeStream) {
-              activeStream.getTracks().forEach(t => t.stop());
-              activeStream = null;
+            activeStream.getTracks().forEach(t => t.stop());
+            if (audioChunks.length > 0) {
+              const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/mp4' });
+              if (blob.size >= 800) {
+                const player = document.getElementById('audioPlayer');
+                player.onerror = () => document.getElementById('audioWrap').classList.add('hidden');
+                player.src = URL.createObjectURL(blob);
+                document.getElementById('audioWrap').classList.remove('hidden');
+              }
             }
-            if (!audioChunks.length) return;
-            const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/mp4' });
-            if (blob.size < 800) return;
-            const url = URL.createObjectURL(blob);
-            const player = document.getElementById('audioPlayer');
-            const wrap = document.getElementById('audioWrap');
-            player.onerror = () => { wrap.classList.add('hidden'); };
-            player.src = url;
-            wrap.classList.remove('hidden');
           };
           mediaRecorder.start();
-          setVoiceStatus(srStarted
-            ? 'מקליט שמע ותמלול חי...'
-            : 'מקליט שמע. ב-iOS Safari מומלץ גם ללחוץ על המיקרופון במקלדת לתמלול טקסט.');
-          return;
-        } catch (err) {
-          setVoiceStatus('אין גישה למיקרופון בדפדפן זה. אפשר ללחוץ על כפתור "הקלטה מקובץ" או על המיקרופון במקלדת.');
-          if (!srStarted) {
-            isRecording = false;
-            btn.classList.remove('recording');
-            btn.textContent = '● הקלט שמע / תמלול';
-            showToast('בדוק הרשאות מיקרופון או בחר קובץ שמע');
-          }
-          return;
+        } catch (e) {
+          document.getElementById('voiceStatus').textContent = 'אין הרשאת מיקרופון — אפשר להקליד או להשתמש במיקרופון המקלדת.';
+          document.getElementById('voiceStatus').classList.remove('hidden');
         }
-      }
-
-      if (!srStarted) {
-        isRecording = false;
-        btn.classList.remove('recording');
-        btn.textContent = '● הקלט שמע / תמלול';
-        setVoiceStatus('הדפדפן אינו תומך בהקלטה ישירה. השתמש ב"הקלטה מקובץ" או במיקרופון במקלדת.');
-        showToast('הקלטה ישירה לא נתמכת — השתמש בקובץ שמע');
       }
     }
 
     function stopVoice() {
-      isRecording = false;
-      const btn = document.getElementById('micBtn');
-      btn.classList.remove('recording');
-      btn.textContent = '● הקלט שמע / תמלול';
-      if (recognition) {
-        try { recognition.stop(); } catch (e) {}
-        recognition = null;
-      }
-      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-        try { mediaRecorder.stop(); } catch (e) {}
-      }
-      if (activeStream) {
-        activeStream.getTracks().forEach(t => t.stop());
-        activeStream = null;
-      }
+      isRecording = false; document.getElementById('micBtn').textContent = '● הקלט שמע / תמלול';
+      if (recognition) { try { recognition.stop(); } catch (e) {} recognition = null; }
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') { try { mediaRecorder.stop(); } catch (e) {} }
+      if (activeStream) { activeStream.getTracks().forEach(t => t.stop()); activeStream = null; }
     }
 
     function extractDimensions(text) {
       let m = text.match(/(\d{2,3})\s*[xX×*]\s*(\d{2,3})/);
       if (m) return `${m[1]}×${m[2]} ס"מ`;
       m = text.match(/(\d{2,3})\s*(?:ס"מ|סמ|סנטימטר|סנטים)?\s*על\s*מטר\s*(\d{1,2})/);
-      if (m) {
-        const second = m[2].length === 1 ? `1${m[2]}0` : `1${m[2]}`;
-        return `${m[1]}×${second} ס"מ`;
-      }
+      if (m) return `${m[1]}×1${m[2]}0 ס"מ`;
       return '';
     }
 
@@ -760,196 +502,38 @@
       const dim = extractDimensions(clause);
       const dimSuffix = dim ? ` (${dim})` : '';
       const dimEn = dim ? ` (${dim.replace('ס"מ', 'cm')})` : '';
-
-      if (/אגנית|עגנית|תחתית מקלחון|אגן מקלחון/.test(t)) {
-        return {
-          room,
-          titleHe: `החלפת אגנית מקלחת${dimSuffix}`,
-          issueHe: `אגנית סדוקה / בלויה${dimSuffix} הדורשת פירוק והחלפה.`,
-          solutionHe: `פירוק האגנית הישנה, ניקוי והכנת תשתית ואיטום, התקנת אגנית חדשה${dimSuffix}, חיבור ניקוז וגימור סיליקון סניטרי.`,
-          titleEn: `Shower Tray Replacement${dimEn}`,
-          issueEn: `Cracked or worn shower tray${dimEn} requiring removal and replacement.`,
-          solutionEn: `Remove existing tray, prepare and waterproof base, install new${dimEn} shower tray, reconnect drain and seal with silicone.`,
-          mat: Math.round(1150 * level),
-          lab: Math.round(1650 * level)
-        };
-      }
-      if (/מקלחון|דלת זכוכית/.test(t)) {
-        return {
-          room,
-          titleHe: `החלפה / התקנת מקלחון${dimSuffix}`,
-          issueHe: `מקלחון ישן, תקול או דולף הדורש חידוש.`,
-          solutionHe: `פירוק המקלחון הקיים, אספקה והתקנת מקלחון זכוכית מחוסמת כולל פרופילים ואיטום סיליקון.`,
-          titleEn: `Shower Enclosure Installation${dimEn}`,
-          issueEn: `Damaged or leaking shower enclosure requiring replacement.`,
-          solutionEn: `Remove old unit, supply and install tempered glass shower enclosure with profiles and silicone sealing.`,
-          mat: Math.round(1800 * level),
-          lab: Math.round(900 * level)
-        };
-      }
-      if (/איטום|סיליקון|רובה/.test(t) && !/אגנית|עגנית/.test(t)) {
-        return {
-          room,
-          titleHe: `איטום וחידוש סיליקון / רובה (${room})`,
-          issueHe: `שחיקת איטום או חדירת רטיבות בפינות ובחיבורים.`,
-          solutionHe: `הסרת איטום ישן, ניקוי וייבוש התפרים, יישום רובה אקרילית/אפוקסית וסיליקון אנטי-עובש.`,
-          titleEn: `Waterproofing & Silicone/Grout Renewal (${room})`,
-          issueEn: `Worn sealant or moisture penetration along edges and joints.`,
-          solutionEn: `Remove old sealant, clean and dry joints, apply fresh grout and anti-mold sanitary silicone.`,
-          mat: Math.round(350 * level),
-          lab: Math.round(750 * level)
-        };
-      }
-      if (/קילוף|קילופים|לגרד|צבע|צביע|שפכטל|תקרה|טיח|רטיבות|עובש/.test(t)) {
-        return {
-          room,
-          titleHe: `עבודות הכנה, תיקון קילופים וצביעה (${room})`,
-          issueHe: `קילופי צבע, סדקים או סימני בלאי בקירות ובתקרה.`,
-          solutionHe: `גירוד אזורים רופפים, תיקוני שפכטל וטיח, שיוף, פריימר ו-2 שכבות צבע אקרילי איכותי (עמיד לחות במידת הצורך).`,
-          titleEn: `Surface Prep, Repair & Painting (${room})`,
-          issueEn: `Peeling paint, cracks, or wear on walls and ceiling.`,
-          solutionEn: `Scrape loose areas, patch with filler/plaster, sand smooth, prime, and apply 2 coats of acrylic paint.`,
-          mat: Math.round(550 * level),
-          lab: Math.round(1450 * level)
-        };
-      }
-      if (/נזילה|ברז|כיור|אסלה|ניאגרה|סיפון|צנרת|סתימה/.test(t)) {
-        return {
-          room,
-          titleHe: `עבודות אינסטלציה / החלפת אביזר (${room})`,
-          issueHe: `תקלה או בלאי במערכת המים/הניקוז (${clause.slice(0, 50)}).`,
-          solutionHe: `בדיקה, פירוק האביזר/קטע הפגום, החלפה והתקנה תקנית כולל בדיקת אטימות ולחץ.`,
-          titleEn: `Plumbing Repair / Fixture Replacement (${room})`,
-          issueEn: `Leak or worn plumbing fixture in ${room}.`,
-          solutionEn: `Inspect, remove faulty fixture/section, install new component and pressure-test for leaks.`,
-          mat: Math.round(650 * level),
-          lab: Math.round(950 * level)
-        };
-      }
-      if (/ריצוף|קרמיק|אריח|פנל|שבור/.test(t)) {
-        return {
-          room,
-          titleHe: `תיקון / החלפת ריצוף וחיפוי (${room})`,
-          issueHe: `אריחים שבורים, רופפים או בלויים הדורשים חידוש.`,
-          solutionHe: `פירוק אריחים קיימים, הכנת תשתית, הדבקת אריחים חדשים ומילוי רובה.`,
-          titleEn: `Tile Replacement / Repair (${room})`,
-          issueEn: `Cracked, loose, or worn tiles requiring replacement.`,
-          solutionEn: `Remove damaged tiles, level substrate, lay new tiles with adhesive, and grout.`,
-          mat: Math.round(900 * level),
-          lab: Math.round(1400 * level)
-        };
-      }
-      if (/חשמל|שקע|מפסק|תאור|מנור|נקודת חשמל|לוח/.test(t)) {
-        return {
-          room,
-          titleHe: `עבודת חשמל (${room})`,
-          issueHe: `התאמה או תקלה בנקודת חשמל / תאורה.`,
-          solutionHe: `ביצוע עבודת החשמל על ידי חשמלאי מוסמך בהתאם לתקן, כולל בדיקת תקינות ובטיחות.`,
-          titleEn: `Electrical Work (${room})`,
-          issueEn: `Electrical fault or fixture installation needed.`,
-          solutionEn: `Complete electrical work per code standards and perform safety testing.`,
-          mat: Math.round(280 * level),
-          lab: Math.round(520 * level)
-        };
-      }
+      if (/אגנית|עגנית|תחתית מקלחון/.test(t)) return { room, titleHe: `החלפת אגנית מקלחת${dimSuffix}`, issueHe: `אגנית סדוקה / בלויה${dimSuffix}.`, solutionHe: `פירוק, איטום, התקנת אגנית חדשה${dimSuffix} וסיליקון.`, titleEn: `Shower Tray Replacement${dimEn}`, issueEn: `Cracked/worn tray${dimEn}.`, solutionEn: `Remove, waterproof, install tray${dimEn} and seal.`, mat: Math.round(1150 * level), lab: Math.round(1650 * level) };
+      if (/קילוף|קילופים|לגרד|צבע|צביע|שפכטל|תקרה/.test(t)) return { room, titleHe: `הכנה, תיקון קילופים וצביעה (${room})`, issueHe: `קילופי צבע או סדקים.`, solutionHe: `גירוד, שפכטל, שיוף, פריימר ו-2 שכבות צבע.`, titleEn: `Prep & Painting (${room})`, issueEn: `Peeling paint or cracks.`, solutionEn: `Scrape, patch, sand, prime and paint 2 coats.`, mat: Math.round(550 * level), lab: Math.round(1450 * level) };
+      if (/איטום|זפת|יריעות|גג/.test(t)) return { room, titleHe: `עבודות איטום (${room})`, issueHe: `חדירת רטיבות או בלאי איטום.`, solutionHe: `ניקוי תשתית ויישום שכבות איטום תקניות.`, titleEn: `Waterproofing (${room})`, issueEn: `Moisture or worn waterproofing.`, solutionEn: `Clean surface and apply waterproofing.`, mat: Math.round(700 * level), lab: Math.round(1300 * level) };
       return null;
     }
 
     function splitIntoClauses(raw) {
-      const cleaned = raw
-        .replace(/
-+/g, ' | ')
-        .replace(/[.;]+/g, ' | ')
-        .replace(/\s+(וגם|ובנוסף|בנוסף|וחוץ מזה|כמו כן)\s+/g, ' | ')
-        .replace(/\s+וה(אגנית|עגנית|מקלחון|כיור|אסלה|ברז|תקרה|קיר|ריצוף)\s+/g, ' | ה$1 ');
-      return cleaned.split('|').map(s => s.trim()).filter(s => s.length >= 3);
+      return raw.replace(/
++/g, ' | ').replace(/[.;]+/g, ' | ').replace(/\s+(וגם|ובנוסף|בנוסף)\s+/g, ' | ').split('|').map(s => s.trim()).filter(s => s.length >= 3);
     }
 
     function runSmartPricing() {
       const text = document.getElementById('voiceText').value.trim();
-      const room = document.getElementById('itemRoom').value;
+      const room = getSelectedRoom();
       const level = parseFloat(document.getElementById('itemLevel').value) || 1;
-      if (!text) {
-        showToast('הקלט או כתוב תיאור קודם');
-        return;
-      }
-
+      if (!text) { showToast('הקלט או כתוב תיאור (או מלא שדות ידנית)'); return; }
       const clauses = splitIntoClauses(text);
-      const found = [];
-      const seenTitles = new Set();
-
-      clauses.forEach(cl => {
-        const res = analyzeClause(cl, room, level);
-        if (res && !seenTitles.has(res.titleHe)) {
-          seenTitles.add(res.titleHe);
-          found.push(res);
-        }
-      });
-
-      if (found.length === 0) {
-        const fallback = analyzeClause(text, room, level);
-        if (fallback) {
-          found.push(fallback);
-        } else {
-          found.push({
-            room,
-            titleHe: `עבודת שיפוץ כללית (${room})`,
-            issueHe: text,
-            solutionHe: `ביצוע העבודה בהתאם לתיאור בשטח, כולל חומרים וגימור מקצועי.`,
-            titleEn: `General Renovation Work (${room})`,
-            issueEn: text,
-            solutionEn: `Execute required renovation work on site including standard materials and clean finish.`,
-            mat: Math.round(500 * level),
-            lab: Math.round(1200 * level)
-          });
-        }
-      }
-
-      if (found.length === 1) {
-        fillForm(found[0]);
-        hideDrafts();
-        showToast('הסעיף תומחר בהצלחה!');
-      } else {
-        pendingDrafts = found;
-        renderDrafts();
-        fillForm(found[0]);
-        showToast(`זוהו ${found.length} סעיפים נפרדים!`);
-      }
+      const found = []; const seen = new Set();
+      clauses.forEach(cl => { const r = analyzeClause(cl, room, level); if (r && !seen.has(r.titleHe)) { seen.add(r.titleHe); found.push(r); } });
+      if (!found.length) found.push({ room, titleHe: `עבודת שיפוץ (${room})`, issueHe: text, solutionHe: `ביצוע העבודה בשטח כולל חומרים וגימור.`, titleEn: `Renovation Work (${room})`, issueEn: text, solutionEn: `Execute on-site work with materials.`, mat: Math.round(500 * level), lab: Math.round(1200 * level) });
+      if (found.length === 1) { fillForm(found[0]); hideDrafts(); }
+      else { pendingDrafts = found; renderDrafts(); fillForm(found[0]); }
     }
 
     function renderDrafts() {
       const box = document.getElementById('splitDraftsBox');
-      const list = document.getElementById('splitDraftsList');
-      document.getElementById('splitDraftsTitle').textContent = `זוהו ${pendingDrafts.length} סעיפים נפרדים מהתיאור:`;
-      list.innerHTML = pendingDrafts.map((d, i) => `
-        <div class="draft-item">
-          <div style="font-weight:800; font-size:0.9rem;">${i + 1}. ${d.titleHe}</div>
-          <div style="font-size:0.8rem; color:#475569; margin:3px 0;">${d.solutionHe}</div>
-          <div style="font-size:0.8rem; font-weight:700; color:#0f172a;">חומרים: ₪${d.mat.toLocaleString()} • עבודה: ₪${d.lab.toLocaleString()} • סה"כ: ₪${(d.mat + d.lab).toLocaleString()}</div>
-        </div>
-      `).join('');
+      document.getElementById('splitDraftsTitle').textContent = `זוהו ${pendingDrafts.length} סעיפים:`;
+      document.getElementById('splitDraftsList').innerHTML = pendingDrafts.map((d, i) => `<div class="draft-item"><strong>${i + 1}. ${d.titleHe}</strong><div style="font-size:0.8rem;">סה"כ: ₪${(d.mat + d.lab).toLocaleString()}</div></div>`).join('');
       box.classList.remove('hidden');
     }
-
-    function hideDrafts() {
-      pendingDrafts = [];
-      document.getElementById('splitDraftsBox').classList.add('hidden');
-    }
-
-    function addAllDrafts() {
-      pendingDrafts.forEach((d, idx) => {
-        state.items.push({
-          ...d,
-          photo: idx === 0 ? currentPhoto : '',
-          videoName: idx === 0 ? currentVideoName : ''
-        });
-      });
-      saveState();
-      render();
-      hideDrafts();
-      clearForm();
-      showToast('כל הסעיפים נוספו להצעה!');
-    }
+    function hideDrafts() { pendingDrafts = []; document.getElementById('splitDraftsBox').classList.add('hidden'); }
+    function addAllDrafts() { pendingDrafts.forEach((d, idx) => state.items.push({ ...d, photo: idx === 0 ? currentPhoto : '', videoName: idx === 0 ? currentVideoName : '' })); saveState(); render(); hideDrafts(); clearForm(); showToast('הסעיפים נוספו'); }
 
     function fillForm(d) {
       document.getElementById('itemTitleHe').value = d.titleHe || '';
@@ -964,20 +548,9 @@
     }
 
     function clearForm() {
-      document.getElementById('voiceText').value = '';
-      document.getElementById('itemTitleHe').value = '';
-      document.getElementById('itemIssueHe').value = '';
-      document.getElementById('itemSolutionHe').value = '';
-      document.getElementById('itemTitleEn').value = '';
-      document.getElementById('itemIssueEn').value = '';
-      document.getElementById('itemSolutionEn').value = '';
-      document.getElementById('itemMat').value = 0;
-      document.getElementById('itemLab').value = 0;
-      clearPhoto();
-      clearVideo();
-      clearAudio();
-      setVoiceStatus('', false);
-      editingIndex = -1;
+      ['voiceText','itemTitleHe','itemIssueHe','itemSolutionHe','itemTitleEn','itemIssueEn','itemSolutionEn','itemCustomRoom'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('itemMat').value = 0; document.getElementById('itemLab').value = 0;
+      clearPhoto(); clearVideo(); clearAudio(); editingIndex = -1;
       document.getElementById('addItemBtn').textContent = '+ הוסף סעיף להצעה';
       updateItemTotal();
     }
@@ -990,13 +563,9 @@
 
     function saveCurrentItem() {
       const titleHe = document.getElementById('itemTitleHe').value.trim();
-      if (!titleHe) {
-        showToast('הזן כותרת לסעיף או לחץ תמחור חכם');
-        return;
-      }
+      if (!titleHe) { showToast('הזן כותרת לסעיף'); return; }
       const item = {
-        room: document.getElementById('itemRoom').value,
-        titleHe,
+        room: getSelectedRoom(), titleHe,
         issueHe: document.getElementById('itemIssueHe').value.trim(),
         solutionHe: document.getElementById('itemSolutionHe').value.trim(),
         titleEn: document.getElementById('itemTitleEn').value.trim() || titleHe,
@@ -1004,324 +573,93 @@
         solutionEn: document.getElementById('itemSolutionEn').value.trim(),
         mat: parseFloat(document.getElementById('itemMat').value) || 0,
         lab: parseFloat(document.getElementById('itemLab').value) || 0,
-        photo: currentPhoto,
-        videoName: currentVideoName
+        photo: currentPhoto, videoName: currentVideoName
       };
-      if (editingIndex >= 0) {
-        state.items[editingIndex] = item;
-        showToast('הסעיף עודכן');
-      } else {
-        state.items.push(item);
-        showToast('הסעיף נוסף להצעה');
-      }
-      saveState();
-      render();
-      clearForm();
+      if (editingIndex >= 0) state.items[editingIndex] = item; else state.items.push(item);
+      saveState(); render(); clearForm(); showToast('נשמר להצעה');
     }
 
     function editItem(i) {
-      const item = state.items[i];
-      editingIndex = i;
-      document.getElementById('itemRoom').value = item.room || 'כללי';
-      fillForm(item);
-      currentPhoto = item.photo || '';
-      if (currentPhoto) {
-        const box = document.getElementById('photoPreviewBox');
-        box.classList.remove('hidden');
-        box.innerHTML = `<img src="${currentPhoto}" onclick="openLightbox('${currentPhoto}')" /><button type="button" class="btn btn-red" style="width:auto; padding:4px 10px;" onclick="clearPhoto()">הסר תמונה</button>`;
-      }
-      document.getElementById('addItemBtn').textContent = '💾 שמור עדכון לסעיף';
+      const it = state.items[i]; editingIndex = i; fillForm(it);
+      document.getElementById('addItemBtn').textContent = '💾 שמור עדכון';
       window.scrollTo({ top: 180, behavior: 'smooth' });
     }
-
-    function deleteItem(i) {
-      state.items.splice(i, 1);
-      saveState();
-      render();
-      showToast('הסעיף נמחק');
-    }
+    function deleteItem(i) { state.items.splice(i, 1); saveState(); render(); }
 
     function render() {
       const list = document.getElementById('itemsList');
       document.getElementById('itemsCount').textContent = state.items.length;
-      if (!state.items.length) {
-        list.innerHTML = `<p style="text-align:center; color:var(--muted); font-size:0.9rem;">עדיין לא נוספו סעיפים. צלם או בחר קובץ והתחל!</p>`;
-      } else {
-        list.innerHTML = state.items.map((it, i) => `
-          <div class="item-card">
-            <div class="item-head">
-              <p class="item-title">${i + 1}. ${it.titleHe}</p>
-              <span class="badge">${it.room}</span>
-            </div>
-            ${it.photo ? `<img src="${it.photo}" style="max-width:100%; max-height:140px; border-radius:8px; margin:6px 0; cursor:zoom-in;" onclick="openLightbox('${it.photo}')" />` : ''}
-            ${it.issueHe ? `<div class="item-meta"><strong>בעיה:</strong> ${it.issueHe}</div>` : ''}
-            ${it.solutionHe ? `<div class="item-meta"><strong>פתרון:</strong> ${it.solutionHe}</div>` : ''}
-            <div class="item-prices">
-              חומרים: ${it.mat.toLocaleString()} ₪ • עבודה: ${it.lab.toLocaleString()} ₪ • סה"כ: ${(it.mat + it.lab).toLocaleString()} ₪
-            </div>
-            <div class="item-actions">
-              <button type="button" class="btn btn-outline" onclick="editItem(${i})">ערוך</button>
-              <button type="button" class="btn btn-red" onclick="deleteItem(${i})">מחק</button>
-            </div>
+      if (!state.items.length) list.innerHTML = `<p style="text-align:center; color:var(--muted);">עדיין לא נוספו סעיפים.</p>`;
+      else list.innerHTML = state.items.map((it, i) => `
+        <div class="item-card">
+          <div class="item-head"><p class="item-title">${i + 1}. ${it.titleHe}</p><span class="badge">${it.room}</span></div>
+          ${it.issueHe ? `<div class="item-meta"><strong>בעיה:</strong> ${it.issueHe}</div>` : ''}
+          ${it.solutionHe ? `<div class="item-meta"><strong>פתרון:</strong> ${it.solutionHe}</div>` : ''}
+          <div class="item-prices">חומרים: ${it.mat.toLocaleString()} ₪ • עבודה: ${it.lab.toLocaleString()} ₪ • סה"כ: ${(it.mat + it.lab).toLocaleString()} ₪</div>
+          <div class="item-actions">
+            <button type="button" class="btn btn-outline" onclick="editItem(${i})">ערוך</button>
+            <button type="button" class="btn btn-red" onclick="deleteItem(${i})">מחק</button>
           </div>
-        `).join('');
-      }
-
+        </div>
+      `).join('');
       const sumMat = state.items.reduce((s, x) => s + (x.mat || 0), 0);
       const sumLab = state.items.reduce((s, x) => s + (x.lab || 0), 0);
       const sumSub = sumMat + sumLab;
       const vatOn = document.getElementById('vatEnabled').checked;
       const vatRate = parseFloat(document.getElementById('vatRate').value) || 0;
       const sumVat = vatOn ? Math.round(sumSub * (vatRate / 100)) : 0;
-      const sumGrand = sumSub + sumVat;
-
       document.getElementById('sumMat').textContent = `₪ ${sumMat.toLocaleString()}`;
       document.getElementById('sumLab').textContent = `₪ ${sumLab.toLocaleString()}`;
       document.getElementById('sumSub').textContent = `₪ ${sumSub.toLocaleString()}`;
       document.getElementById('sumVat').textContent = `₪ ${sumVat.toLocaleString()}`;
-      document.getElementById('sumGrand').textContent = `₪ ${sumGrand.toLocaleString()}`;
+      document.getElementById('sumGrand').textContent = `₪ ${(sumSub + sumVat).toLocaleString()}`;
     }
 
-    function openReport() {
-      document.getElementById('reportModal').classList.add('open');
-      renderReport();
-    }
-
-    function closeReport() {
-      document.body.classList.remove('printing-mode');
-      document.getElementById('reportModal').classList.remove('open');
-    }
-
-    function setReportLang(lang) {
-      reportLang = lang;
-      renderReport();
-    }
-
+    function openReport() { document.getElementById('reportModal').classList.add('open'); renderReport(); }
+    function closeReport() { document.body.classList.remove('printing-mode'); document.getElementById('reportModal').classList.remove('open'); }
+    function setReportLang(lang) { reportLang = lang; renderReport(); }
     function triggerPrint() {
-      renderReport();
-      document.body.classList.add('printing-mode');
-      // Small timeout so iOS Safari recalculates layout before opening Print Preview
-      setTimeout(() => {
-        try {
-          window.print();
-        } catch (e) {
-          showToast('להדפסה באייפון לחץ על שיתוף -> הדפס');
-        }
-        setTimeout(() => {
-          document.body.classList.remove('printing-mode');
-        }, 600);
-      }, 250);
+      renderReport(); document.body.classList.add('printing-mode');
+      setTimeout(() => { try { window.print(); } catch (e) {} setTimeout(() => document.body.classList.remove('printing-mode'), 600); }, 250);
     }
 
     function renderReport() {
       const isHe = reportLang === 'he';
-      const dir = isHe ? 'rtl' : 'ltr';
       const sumMat = state.items.reduce((s, x) => s + (x.mat || 0), 0);
       const sumLab = state.items.reduce((s, x) => s + (x.lab || 0), 0);
       const sumSub = sumMat + sumLab;
       const vatOn = document.getElementById('vatEnabled').checked;
       const vatRate = parseFloat(document.getElementById('vatRate').value) || 0;
       const sumVat = vatOn ? Math.round(sumSub * (vatRate / 100)) : 0;
-      const sumGrand = sumSub + sumVat;
-
-      const logo = document.getElementById('appLogoSvg').outerHTML;
-      const contractor = isHe ? (state.contractorName || 'זוהר&זהרן') : 'Zohar & Zahran Renovations';
-      const rows = state.items.map((it, i) => `
-        <tr>
-          <td>${i + 1}</td>
-          <td>
-            <strong>${isHe ? it.titleHe : (it.titleEn || it.titleHe)}</strong>
-            ${it.photo ? `<br/><img src="${it.photo}" style="max-width:120px; max-height:90px; border-radius:6px; margin-top:6px;" />` : ''}
-          </td>
-          <td>${isHe ? it.issueHe : (it.issueEn || it.issueHe)}</td>
-          <td>${isHe ? it.solutionHe : (it.solutionEn || it.solutionHe)}</td>
-          <td style="white-space:nowrap;"><strong>₪ ${(it.mat + it.lab).toLocaleString()}</strong></td>
-        </tr>
-      `).join('');
-
-      document.getElementById('reportBody').innerHTML = `
-        <div dir="${dir}" style="text-align:${isHe ? 'right' : 'left'};">
-          <div class="report-header">
-            <div>
-              <h2 style="margin:0; color:var(--navy);">${contractor}</h2>
-              <p style="margin:4px 0 0; font-size:0.85rem; color:#475569;">
-                ${state.contractorPhone ? `${isHe ? 'טלפון' : 'Tel'}: ${state.contractorPhone} | ` : ''}${state.quoteDate}
-              </p>
-            </div>
-            <div style="width:48px; height:48px;">${logo}</div>
-          </div>
-          <p style="margin:6px 0; font-size:0.92rem;">
-            <strong>${isHe ? 'לכבוד:' : 'Client:'}</strong> ${state.clientName || '-'}
-            &nbsp;|&nbsp;
-            <strong>${isHe ? 'כתובת:' : 'Address:'}</strong> ${state.clientAddress || '-'}
-          </p>
-          <table class="report-table">
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>${isHe ? 'סעיף' : 'Item'}</th>
-                <th>${isHe ? 'תיאור הבעיה' : 'Issue'}</th>
-                <th>${isHe ? 'פתרון מומלץ' : 'Solution'}</th>
-                <th>${isHe ? 'מחיר' : 'Price'}</th>
-              </tr>
-            </thead>
-            <tbody>${rows || `<tr><td colspan="5" style="text-align:center;">${isHe ? 'אין סעיפים בהצעה' : 'No items yet'}</td></tr>`}</tbody>
-          </table>
-          <div style="margin-top:14px; max-width:300px; ${isHe ? 'margin-right:auto;' : 'margin-left:auto;'}">
-            <div class="summary-row"><span>${isHe ? 'סה"כ חומרים:' : 'Materials:'}</span><strong>₪ ${sumMat.toLocaleString()}</strong></div>
-            <div class="summary-row"><span>${isHe ? 'סה"כ עבודה:' : 'Labor:'}</span><strong>₪ ${sumLab.toLocaleString()}</strong></div>
-            <div class="summary-row"><span>${isHe ? 'לפני מע"מ:' : 'Subtotal:'}</span><strong>₪ ${sumSub.toLocaleString()}</strong></div>
-            ${vatOn ? `<div class="summary-row"><span>${isHe ? `מע"מ (${vatRate}%):` : `VAT (${vatRate}%):`}</span><strong>₪ ${sumVat.toLocaleString()}</strong></div>` : ''}
-            <div class="summary-total" style="font-size:1.05rem; padding:10px 12px;">
-              <span>${isHe ? 'סה"כ לתשלום:' : 'Grand Total:'}</span>
-              <span>₪ ${sumGrand.toLocaleString()}</span>
-            </div>
-          </div>
-        </div>
-      `;
+      const rows = state.items.map((it, i) => `<tr><td>${i + 1}</td><td><strong>${isHe ? it.titleHe : (it.titleEn || it.titleHe)}</strong></td><td>${isHe ? it.issueHe : (it.issueEn || it.issueHe)}</td><td>${isHe ? it.solutionHe : (it.solutionEn || it.solutionHe)}</td><td><strong>₪ ${(it.mat + it.lab).toLocaleString()}</strong></td></tr>`).join('');
+      document.getElementById('reportBody').innerHTML = `<div dir="${isHe ? 'rtl' : 'ltr'}"><div class="report-header"><div><h2 style="margin:0;">${state.contractorName || 'זוהר&זהרן'}</h2><p style="margin:4px 0 0; font-size:0.85rem;">${state.quoteDate}</p></div><div>${document.getElementById('appLogoSvg').outerHTML}</div></div><p><strong>${isHe ? 'לכבוד:' : 'Client:'}</strong> ${state.clientName || '-'} | <strong>${isHe ? 'כתובת:' : 'Address:'}</strong> ${state.clientAddress || '-'}</p><table class="report-table"><thead><tr><th>#</th><th>${isHe ? 'סעיף' : 'Item'}</th><th>${isHe ? 'בעיה' : 'Issue'}</th><th>${isHe ? 'פתרון' : 'Solution'}</th><th>${isHe ? 'מחיר' : 'Price'}</th></tr></thead><tbody>${rows || '<tr><td colspan="5">אין סעיפים</td></tr>'}</tbody></table><div class="summary-total"><span>${isHe ? 'סה"כ לתשלום:' : 'Total:'}</span><span>₪ ${(sumSub + sumVat).toLocaleString()}</span></div></div>`;
     }
 
     function shareWhatsAppPro() {
-      const isHe = reportLang === 'he';
-      const sumMat = state.items.reduce((s, x) => s + (x.mat || 0), 0);
-      const sumLab = state.items.reduce((s, x) => s + (x.lab || 0), 0);
-      const sumSub = sumMat + sumLab;
+      const sumSub = state.items.reduce((s, x) => s + (x.mat || 0) + (x.lab || 0), 0);
       const vatOn = document.getElementById('vatEnabled').checked;
       const vatRate = parseFloat(document.getElementById('vatRate').value) || 0;
-      const sumVat = vatOn ? Math.round(sumSub * (vatRate / 100)) : 0;
-      const total = sumSub + sumVat;
+      const total = vatOn ? Math.round(sumSub * (1 + vatRate / 100)) : sumSub;
+      const lines = state.items.map((it, i) => `*${i + 1}. ${it.titleHe}* (${it.room}) — ₪${(it.mat + it.lab).toLocaleString()}`).join('
+');
+      const msg = `*הצעת מחיר | ${state.contractorName}*
+לכבוד: ${state.clientName || '-'}
+כתובת: ${state.clientAddress || '-'}
 
-      const line = '━━━━━━━━━━━━━━━━━━━━';
-      let msg = '';
+${lines}
 
-      if (isHe) {
-        msg += `*הצעת מחיר מפורטת | ${state.contractorName || 'זוהר&זהרן'}*
-`;
-        if (state.contractorPhone) msg += `📞 טלפון: ${state.contractorPhone}
-`;
-        msg += `📅 תאריך: ${state.quoteDate}
-`;
-        msg += `${line}
-`;
-        msg += `👤 *לכבוד:* ${state.clientName || '-'}
-`;
-        if (state.clientAddress) msg += `📍 *כתובת:* ${state.clientAddress}
-`;
-        msg += `${line}
-
-`;
-        msg += `*פירוט הסעיפים:*
-
-`;
-
-        state.items.forEach((it, i) => {
-          msg += `*${i + 1}. ${it.titleHe}* (${it.room})
-`;
-          if (it.issueHe) msg += `• _בעיה:_ ${it.issueHe}
-`;
-          if (it.solutionHe) msg += `• _פתרון:_ ${it.solutionHe}
-`;
-          msg += `💰 *סכום לסעיף:* ₪${(it.mat + it.lab).toLocaleString()} (חומרים: ₪${it.mat.toLocaleString()} | עבודה: ₪${it.lab.toLocaleString()})
-
-`;
-        });
-
-        msg += `${line}
-`;
-        msg += `*סיכום הצעת המחיר:*
-`;
-        msg += `• סה"כ חומרים: ₪${sumMat.toLocaleString()}
-`;
-        msg += `• סה"כ עבודה: ₪${sumLab.toLocaleString()}
-`;
-        msg += `• לפני מע"מ: ₪${sumSub.toLocaleString()}
-`;
-        if (vatOn) msg += `• מע"מ (${vatRate}%): ₪${sumVat.toLocaleString()}
-`;
-        msg += `
-✅ *סה"כ לתשלום: ₪${total.toLocaleString()}*
-`;
-        msg += `${line}
-`;
-        msg += `_נשמח לעמוד לרשותכם לכל שאלה!_
-`;
-        msg += `*${state.contractorName || 'זוהר&זהרן'}*`;
-      } else {
-        msg += `*Detailed Renovation Quote | Zohar & Zahran*
-`;
-        if (state.contractorPhone) msg += `📞 Tel: ${state.contractorPhone}
-`;
-        msg += `📅 Date: ${state.quoteDate}
-`;
-        msg += `${line}
-`;
-        msg += `👤 *Client:* ${state.clientName || '-'}
-`;
-        if (state.clientAddress) msg += `📍 *Address:* ${state.clientAddress}
-`;
-        msg += `${line}
-
-`;
-        msg += `*Scope of Work:*
-
-`;
-
-        state.items.forEach((it, i) => {
-          msg += `*${i + 1}. ${it.titleEn || it.titleHe}* (${it.room})
-`;
-          if (it.issueEn || it.issueHe) msg += `• _Issue:_ ${it.issueEn || it.issueHe}
-`;
-          if (it.solutionEn || it.solutionHe) msg += `• _Solution:_ ${it.solutionEn || it.solutionHe}
-`;
-          msg += `💰 *Item Total:* ₪${(it.mat + it.lab).toLocaleString()} (Materials: ₪${it.mat.toLocaleString()} | Labor: ₪${it.lab.toLocaleString()})
-
-`;
-        });
-
-        msg += `${line}
-`;
-        msg += `*Summary:*
-`;
-        msg += `• Materials: ₪${sumMat.toLocaleString()}
-`;
-        msg += `• Labor: ₪${sumLab.toLocaleString()}
-`;
-        msg += `• Subtotal: ₪${sumSub.toLocaleString()}
-`;
-        if (vatOn) msg += `• VAT (${vatRate}%): ₪${sumVat.toLocaleString()}
-`;
-        msg += `
-✅ *Grand Total: ₪${total.toLocaleString()}*
-`;
-        msg += `${line}
-`;
-        msg += `_Feel free to reach out with any questions!_
-`;
-        msg += `*Zohar & Zahran*`;
-      }
-
+*סה"כ לתשלום: ₪${total.toLocaleString()}*`;
       window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
     }
 
     function exportBackup() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'zohar_zahran_backup.json';
-      a.click();
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+      a.download = 'zohar_zahran_backup.json'; a.click();
     }
+    function clearAll() { if (!confirm('למחוק הכל?')) return; state.items = []; saveState(); render(); clearForm(); }
 
-    function clearAll() {
-      if (!confirm('למחוק את כל הסעיפים בהצעה?')) return;
-      state.items = [];
-      saveState();
-      render();
-      clearForm();
-    }
-
-    generateAppleIcon();
-    loadState();
-    render();
+    generateAppleIcon(); loadState(); render();
   </script>
 </body>
 </html>
