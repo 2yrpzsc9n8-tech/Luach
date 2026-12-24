@@ -71,7 +71,9 @@
     input, select, textarea {
       width: 100%; padding: 11px 12px; border-radius: 12px; border: 1.5px solid var(--border);
       font-size: 16px; font-family: inherit; background: #fff; color: var(--text); outline: none;
+      -webkit-user-select: text; user-select: text;
     }
+    input:focus, select:focus, textarea:focus { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(245,158,11,0.16); }
     textarea { resize: vertical; min-height: 76px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
@@ -120,7 +122,7 @@
     .hidden { display: none !important; }
     .toast { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 0.88rem; font-weight: 700; z-index: 120; display: none; }
     .toast.show { display: block; }
-    .status-note { font-size: 0.8rem; color: #334155; background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 10px; padding: 8px 10px; margin-top: 8px; }
+    .status-note { font-size: 0.82rem; color: #1e293b; background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 10px; padding: 8px 10px; margin-top: 8px; }
     .report-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
     .report-toolbar .btn { width: auto; flex: 1 1 auto; padding: 10px 12px; font-size: 0.86rem; }
     body.printing-mode { background: #fff !important; padding: 0 !important; }
@@ -214,9 +216,10 @@
         </div>
       </div>
 
+      <!-- Always accessible custom room input so iOS keyboard always opens on tap -->
       <div id="customRoomField" class="field hidden">
         <label>שם אזור ידני (למשל: חצר אחורית, פרגולה, שער)</label>
-        <input id="itemCustomRoom" type="text" placeholder="הקלד אזור..." />
+        <input id="itemCustomRoom" type="text" placeholder="הקלד אזור..." autocomplete="off" />
       </div>
 
       <div class="grid-2">
@@ -244,7 +247,7 @@
         <button id="micBtn" type="button" class="btn btn-mic" onclick="toggleVoice()">● הקלט שמע / תמלול</button>
         <div id="voiceStatus" class="status-note hidden"></div>
         <div class="field" style="margin-top:10px; margin-bottom:6px;">
-          <textarea id="voiceText" placeholder="אפשר להקליט, להשתמש במיקרופון המקלדת, או לדלג ולהזין ידנית למטה..."></textarea>
+          <textarea id="voiceText" placeholder="אפשר להקליט, ללחוץ על המיקרופון במקלדת של האייפון, או להזין ידנית למטה..."></textarea>
         </div>
         <div id="audioWrap" class="hidden" style="display:flex; align-items:center; gap:8px; margin-top:6px;">
           <audio id="audioPlayer" controls playsinline style="width:100%; height:36px;"></audio>
@@ -333,7 +336,7 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'zohar_zahran_shiputz_v5';
+    const STORAGE_KEY = 'zohar_zahran_shiputz_v6';
     let state = { contractorName: 'זוהר&זהרן / שיפוצים', contractorPhone: '', clientName: '', clientAddress: '', quoteDate: new Date().toISOString().slice(0, 10), vatEnabled: true, vatRate: 18, items: [] };
     let currentPhoto = '', currentVideoName = '', editingIndex = -1, pendingDrafts = [], reportLang = 'he';
     let recognition = null, isRecording = false, mediaRecorder = null, audioChunks = [], activeStream = null;
@@ -354,12 +357,26 @@
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg; t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2600);
+      setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function setVoiceStatus(msg) {
+      const el = document.getElementById('voiceStatus');
+      el.textContent = msg;
+      el.classList.remove('hidden');
     }
 
     function toggleCustomRoom() {
       const sel = document.getElementById('itemRoom').value;
-      document.getElementById('customRoomField').classList.toggle('hidden', sel !== 'אחר (הזנה ידנית)');
+      const box = document.getElementById('customRoomField');
+      const input = document.getElementById('itemCustomRoom');
+      const isCustom = sel === 'אחר (הזנה ידנית)';
+      box.classList.toggle('hidden', !isCustom);
+      if (isCustom) {
+        setTimeout(() => {
+          try { input.focus(); input.click(); } catch (e) {}
+        }, 80);
+      }
     }
 
     function getSelectedRoom() {
@@ -372,7 +389,7 @@
 
     function loadState() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('zohar_zahran_shiputz_v4') || localStorage.getItem('zohar_zahran_shiputz_v3');
+        const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('zohar_zahran_shiputz_v5') || localStorage.getItem('zohar_zahran_shiputz_v4') || localStorage.getItem('zohar_zahran_shiputz_v3');
         if (saved) state = { ...state, ...JSON.parse(saved) };
       } catch (e) {}
       document.getElementById('contractorName').value = state.contractorName || 'זוהר&זהרן / שיפוצים';
@@ -428,6 +445,7 @@
       const player = document.getElementById('audioPlayer');
       player.src = URL.createObjectURL(file);
       document.getElementById('audioWrap').classList.remove('hidden');
+      setVoiceStatus(`נטען קובץ שמע: ${file.name}`);
       e.target.value = '';
     }
 
@@ -439,51 +457,91 @@
 
     function openLightbox(src) { document.getElementById('lightboxImg').src = src; document.getElementById('lightboxModal').classList.add('open'); }
 
+    function resetMicUi(statusMsg) {
+      isRecording = false;
+      document.getElementById('micBtn').textContent = '● הקלט שמע / תמלול';
+      if (statusMsg) setVoiceStatus(statusMsg);
+    }
+
     async function toggleVoice() {
       const btn = document.getElementById('micBtn');
       if (isRecording) { stopVoice(); return; }
-      isRecording = true; btn.textContent = '⏹ עצור הקלטה';
+
+      if (!window.isSecureContext) {
+        resetMicUi('הקלטת שמע דורשת חיבור HTTPS מאובטח. אפשר להקליד או להשתמש במיקרופון במקלדת.');
+        showToast('נדרש חיבור מאובטח להקלטה');
+        return;
+      }
+
+      isRecording = true;
+      btn.textContent = '⏹ עצור הקלטה';
+      setVoiceStatus('מבקש הרשאת מיקרופון...');
+
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let srStarted = false;
       if (SR) {
         try {
-          recognition = new SR(); recognition.lang = 'he-IL'; recognition.continuous = true;
+          recognition = new SR();
+          recognition.lang = 'he-IL';
+          recognition.continuous = true;
           recognition.onresult = (event) => {
             const ta = document.getElementById('voiceText');
             for (let i = event.resultIndex; i < event.results.length; i++) {
               if (event.results[i].isFinal) ta.value = (ta.value ? ta.value.trim() + ' ' : '') + event.results[i][0].transcript.trim();
             }
           };
+          recognition.onerror = () => {};
           recognition.start();
-        } catch (e) {}
+          srStarted = true;
+        } catch (e) {
+          srStarted = false;
+        }
       }
-      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder) {
+
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
         try {
           activeStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          audioChunks = [];
-          mediaRecorder = new MediaRecorder(activeStream);
-          mediaRecorder.ondataavailable = ev => { if (ev.data.size > 0) audioChunks.push(ev.data); };
-          mediaRecorder.onstop = () => {
-            activeStream.getTracks().forEach(t => t.stop());
-            if (audioChunks.length > 0) {
-              const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/mp4' });
-              if (blob.size >= 800) {
-                const player = document.getElementById('audioPlayer');
-                player.onerror = () => document.getElementById('audioWrap').classList.add('hidden');
-                player.src = URL.createObjectURL(blob);
-                document.getElementById('audioWrap').classList.remove('hidden');
+          if (window.MediaRecorder) {
+            audioChunks = [];
+            const mime = MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '');
+            mediaRecorder = mime ? new MediaRecorder(activeStream, { mimeType: mime }) : new MediaRecorder(activeStream);
+            mediaRecorder.ondataavailable = ev => { if (ev.data && ev.data.size > 0) audioChunks.push(ev.data); };
+            mediaRecorder.onstop = () => {
+              if (activeStream) activeStream.getTracks().forEach(t => t.stop());
+              activeStream = null;
+              if (audioChunks.length > 0) {
+                const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/mp4' });
+                if (blob.size >= 800) {
+                  const player = document.getElementById('audioPlayer');
+                  player.onerror = () => document.getElementById('audioWrap').classList.add('hidden');
+                  player.src = URL.createObjectURL(blob);
+                  document.getElementById('audioWrap').classList.remove('hidden');
+                }
               }
-            }
-          };
-          mediaRecorder.start();
+            };
+            mediaRecorder.start();
+          }
+          setVoiceStatus(srStarted ? 'מקליט שמע ותמלול חי...' : 'מקליט שמע. לתמלול באייפון אפשר ללחוץ גם על המיקרופון במקלדת.');
+          return;
         } catch (e) {
-          document.getElementById('voiceStatus').textContent = 'אין הרשאת מיקרופון — אפשר להקליד או להשתמש במיקרופון המקלדת.';
-          document.getElementById('voiceStatus').classList.remove('hidden');
+          if (recognition) { try { recognition.stop(); } catch (err) {} recognition = null; }
+          const reason = (e && e.name === 'NotAllowedError')
+            ? 'המיקרופון חסום בהגדרות האתר/אייפון. אפשר להקליד או ללחוץ על המיקרופון במקלדת.'
+            : 'לא ניתן לפתוח מיקרופון במכשיר זה. אפשר להשתמש ב"שמע מקובץ" או במקלדת.';
+          resetMicUi(reason);
+          showToast('המיקרופון לא זמין — הקלד או בחר קובץ');
+          return;
         }
+      }
+
+      if (!srStarted) {
+        resetMicUi('הדפדפן לא תומך בהקלטת שמע ישירה. השתמש ב"שמע מקובץ" או במיקרופון במקלדת.');
+        showToast('הקלטה ישירה לא נתמכת');
       }
     }
 
     function stopVoice() {
-      isRecording = false; document.getElementById('micBtn').textContent = '● הקלט שמע / תמלול';
+      resetMicUi('ההקלטה הסתיימה.');
       if (recognition) { try { recognition.stop(); } catch (e) {} recognition = null; }
       if (mediaRecorder && mediaRecorder.state !== 'inactive') { try { mediaRecorder.stop(); } catch (e) {} }
       if (activeStream) { activeStream.getTracks().forEach(t => t.stop()); activeStream = null; }
