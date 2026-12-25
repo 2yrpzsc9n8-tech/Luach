@@ -30,7 +30,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 96px;
+      padding-bottom: 108px;
       line-height: 1.45;
     }
     .header {
@@ -90,6 +90,8 @@
     .btn-outline { background: #f8fafc; color: var(--text); border: 1.5px solid var(--border); }
     .btn-purple { background: #4f46e5; color: #fff; }
     .btn-mic { background: #e11d48; color: #fff; }
+    .btn-mic.recording { background: #9f1239; animation: pulse 1.2s infinite; }
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.72; } 100% { opacity: 1; } }
     .media-preview {
       margin-top: 8px; border: 2px dashed var(--border); border-radius: 12px; padding: 10px;
       text-align: center; color: var(--muted); font-size: 0.85rem;
@@ -110,8 +112,15 @@
     .summary-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 0.95rem; }
     .summary-total { background: var(--navy); color: #fff; padding: 14px 16px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 1.2rem; font-weight: 800; }
     .summary-total span:last-child { color: var(--amber); }
-    .sticky-footer { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,0.95); padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); z-index: 35; }
-    .sticky-inner { max-width: 720px; margin: 0 auto; }
+    .sticky-footer {
+      position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,0.96);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border); z-index: 35;
+      backdrop-filter: blur(8px);
+    }
+    .sticky-inner { max-width: 720px; margin: 0 auto; display: flex; gap: 8px; align-items: center; }
+    .sticky-inner .btn-navy { flex: 1; }
+    .sticky-inner .btn-mic { width: auto; flex: 0 0 auto; padding: 12px 14px; font-size: 0.9rem; white-space: nowrap; }
     .modal { position: fixed; inset: 0; background: rgba(15,23,42,0.85); z-index: 100; display: none; align-items: center; justify-content: center; padding: 12px; overflow-y: auto; }
     .modal.open { display: flex; }
     .modal-content { background: #fff; width: 100%; max-width: 780px; max-height: 92vh; overflow-y: auto; border-radius: 18px; padding: 18px; }
@@ -242,7 +251,7 @@
         </div>
       </div>
 
-      <div style="background:#f8fafc; border:1.5px solid var(--border); border-radius:14px; padding:12px; margin-top:6px;">
+      <div id="voiceSection" style="background:#f8fafc; border:1.5px solid var(--border); border-radius:14px; padding:12px; margin-top:6px;">
         <strong style="font-size:0.88rem; display:block; margin-bottom:8px;">🎙 הקלטה / תמלול / הערות שטח (אופציונלי)</strong>
         <button id="micBtn" type="button" class="btn btn-mic" onclick="toggleVoice()">● הקלט שמע / תמלול</button>
         <div id="voiceStatus" class="status-note hidden"></div>
@@ -291,8 +300,12 @@
     </section>
 
     <section class="card">
-      <div class="card-header"><h2 class="card-title">סעיפים בהצעה <span id="itemsCount" class="badge">0</span></h2></div>
+      <div class="card-header">
+        <h2 class="card-title">סעיפים בהצעה <span id="itemsCount" class="badge">0</span></h2>
+        <button type="button" class="btn-link" onclick="jumpToRecordNew()">+ הוסף בהקלטה</button>
+      </div>
       <div id="itemsList"><p style="text-align:center; color:var(--muted);">עדיין לא נוספו סעיפים.</p></div>
+      <button type="button" class="btn btn-mic" style="margin-top:6px;" onclick="jumpToRecordNew()">🎙 הוסף עוד סעיף בהקלטה</button>
     </section>
 
     <section class="card">
@@ -314,7 +327,10 @@
   </main>
 
   <div class="sticky-footer">
-    <div class="sticky-inner"><button type="button" class="btn btn-navy" onclick="openReport()">📄 הפק דוח ללקוח (עברית / English)</button></div>
+    <div class="sticky-inner">
+      <button type="button" class="btn btn-mic" onclick="jumpToRecordNew()" title="הוסף סעיף בהקלטה">🎙 הקלט סעיף</button>
+      <button type="button" class="btn btn-navy" onclick="openReport()">📄 הפק דוח ללקוח</button>
+    </div>
   </div>
 
   <div id="reportModal" class="modal">
@@ -336,7 +352,7 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'zohar_zahran_shiputz_v7';
+    const STORAGE_KEY = 'zohar_zahran_shiputz';
     let state = { contractorName: 'זוהר&זהרן / שיפוצים', contractorPhone: '', clientName: '', clientAddress: '', quoteDate: new Date().toISOString().slice(0, 10), vatEnabled: true, vatRate: 18, items: [] };
     let currentPhoto = '', currentVideoName = '', editingIndex = -1, pendingDrafts = [], reportLang = 'he';
     let recognition = null, isRecording = false, mediaRecorder = null, audioChunks = [], activeStream = null;
@@ -366,6 +382,16 @@
       el.classList.remove('hidden');
     }
 
+    function jumpToRecordNew() {
+      const el = document.getElementById('voiceSection');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      setTimeout(() => {
+        if (!isRecording) toggleVoice();
+      }, 300);
+    }
+
     function getSelectedRoom() {
       const custom = document.getElementById('itemCustomRoom').value.trim();
       if (custom) return custom;
@@ -375,6 +401,7 @@
     function loadState() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY)
+          || localStorage.getItem('zohar_zahran_shiputz_v7')
           || localStorage.getItem('zohar_zahran_shiputz_v6')
           || localStorage.getItem('zohar_zahran_shiputz_v5')
           || localStorage.getItem('zohar_zahran_shiputz_v4')
@@ -448,7 +475,9 @@
 
     function resetMicUi(statusMsg) {
       isRecording = false;
-      document.getElementById('micBtn').textContent = '● הקלט שמע / תמלול';
+      const btn = document.getElementById('micBtn');
+      btn.classList.remove('recording');
+      btn.textContent = '● הקלט שמע / תמלול';
       if (statusMsg) setVoiceStatus(statusMsg);
     }
 
@@ -463,6 +492,7 @@
       }
 
       isRecording = true;
+      btn.classList.add('recording');
       btn.textContent = '⏹ עצור הקלטה';
       setVoiceStatus('מבקש הרשאת מיקרופון...');
 
